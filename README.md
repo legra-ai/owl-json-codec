@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml)
 [![GraphArch](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/legra-ai/owl-json-codec/blob/main/LICENSE)
 
 OWL/JSON is a JSON serialization of the
 [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/). Each
