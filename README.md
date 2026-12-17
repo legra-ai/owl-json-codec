@@ -25,7 +25,7 @@ crate is `publish = false`.
 ## Contents
 
 - [`spec/`](https://github.com/legra-ai/owl-json-codec/tree/main/spec): the specification as Markdown sources, with the GraphArch
-  publication definitions in [`spec/publication.ttl`](https://github.com/legra-ai/owl-json-codec/tree/main/spec/publication.ttl).
+  publication definitions in [`publication/`](https://github.com/legra-ai/owl-json-codec/tree/main/publication).
   The GraphArch workflow renders it as a standards-style specification and
   publishes it to the
   [project site](https://legra-ai.github.io/owl-json-codec/).

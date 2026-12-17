@@ -1,0 +1,13 @@
+# The project website the generated site stands for: its address lets the
+# specification derive its version IRI.
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix owj: <urn:owl-json:site:> .
+
+owj:project a ga:Project ; dct:title "owl-json-codec" ;
+    ga:scope owj:scope ; ga:target owj:website .
+owj:scope a ga:Scope .
+owj:profile a ga:Profile .
+owj:website a ga:Target ; ga:scope owj:scope ; ga:profile owj:profile ;
+    ga:renderer ga:WebsiteRenderer ; ga:destination "site" ;
+    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/> .
