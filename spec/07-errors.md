@@ -1,0 +1,42 @@
+# Errors
+
+A reader stops at the first error and reports its code, the line number (line
+form) or byte offset (pretty form), and the JSON path of the offending value.
+A reader MUST NOT skip an invalid line and continue. The codes are stable
+across minor revisions of this specification.
+
+| Code | Invalid input |
+| --- | --- |
+| `E01` | The first JSON value is not a header object (`"type": "Ontology"`), or the document is empty. |
+| `E02` | Encoding: a byte order mark, invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
+| `E03` | `owlJson` is missing or names a version the reader does not implement. |
+| `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
+| `E05` | An object has a member that its `type` does not define. |
+| `E06` | An unknown `type`, or a construct of the wrong category in a position, such as a data range where a class expression is required. |
+| `E07` | A required member is missing. |
+| `E08` | An array is shorter than the construct's minimum arity (for example, `EquivalentClasses` with one class expression), or an optional array is empty. `HasKey` needs at least one property across its two arrays. |
+| `E09` | A JSON `null`, `true`, `false` or number anywhere in the document. |
+| `E10` | An IRI reference is not a `fullIri` or a `prefixedName`, the IRI is not absolute, or a prefixed name expands to something other than an absolute IRI. |
+| `E11` | A prefixed name uses an undeclared prefix, a prefix label is not `PN_PREFIX`, or a standard prefix is bound to a non-standard IRI. |
+| `E12` | A literal has both `langTag` and `datatype`, has `direction` without `langTag`, has an invalid language tag, or has a `direction` other than `ltr` or `rtl`. |
+| `E13` | A cardinality is not a string of decimal digits without leading zeros. |
+| `E14` | An anonymous individual label does not match `BLANK_NODE_LABEL`. |
+| `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line, or a header line with an `axioms` member. |
+| `E16` | Pretty form: `axioms` is not the last member, or there is content after the closing brace. |
+| `E17` | `versionIRI` without `ontologyIRI`. |
+| `E18` | An entity object whose `type` is not one of the six entity kinds. |
+| `E19` | An `extensions` entry that the reader does not know, or a duplicate entry. |
+| `E20` | A `graph` member in a document whose header does not declare the `graph` extension, or a `graph` member outside an axiom object. |
+| `E21` | An OWL 2 reader, not asked to flatten, reads a header that declares the `graph` extension. |
+| `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal `direction`, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
+| `E23` | Canonical writer: the canonical labelling of anonymous individuals is ambiguous. |
+| `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, or number of prefixes. Readers MUST bound all of these, and the limits SHOULD be configurable. |
+
+| Notice | Meaning |
+| --- | --- |
+| `N01` | Named graphs flattened: an explicitly requested union of graphs. It reports the number of distinct graphs. |
+
+Global restrictions of the structural specification (§11) are not syntax
+errors. Examples are the restriction on simple roles and the restrictions on
+the use of reserved vocabulary. Validating them is the job of a validator such
+as `owl-profile-validator`, as it is for Functional-Style Syntax.

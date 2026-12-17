@@ -1,0 +1,153 @@
+# GraphArch publication definitions for the OWL/JSON specification.
+# Edition: develop (Editor's Draft). Sources are the Markdown files in spec/;
+# the JSON Schemas and examples are linked from the specification as
+# downloadable artifacts.
+@prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owj: <urn:owl-json:spec:> .
+
+owj:project a ga:Project ; dct:title "OWL/JSON" ;
+    ga:repository <https://github.com/legra-ai/owl-json-codec> ;
+    ga:scope owj:scope ;
+    ga:target owj:specification ;
+    ga:collector owj:source:abstract,
+        owj:source:status,
+        owj:source:introduction,
+        owj:source:documents,
+        owj:source:terms,
+        owj:source:constructs,
+        owj:source:named-graphs,
+        owj:source:canonical,
+        owj:source:errors,
+        owj:source:schema,
+        owj:source:comparison,
+        owj:source:examples,
+        owj:source:references .
+
+owj:scope a ga:Scope .
+owj:profile a ga:Profile ; ga:disableRenderer ga:OwlClassDiagramRenderer ;
+    ga:placement owj:placement:abstract,
+        owj:placement:status,
+        owj:placement:introduction,
+        owj:placement:documents,
+        owj:placement:terms,
+        owj:placement:constructs,
+        owj:placement:named-graphs,
+        owj:placement:canonical,
+        owj:placement:errors,
+        owj:placement:schema,
+        owj:placement:comparison,
+        owj:placement:examples,
+        owj:placement:references .
+
+owj:specification a ga:Target ;
+    dct:title "OWL/JSON: a JSON serialization of the OWL 2 Structural Specification" ;
+    dct:description "OWL/JSON, a streaming JSON Lines serialization that mirrors the OWL 2 structural specification construct by construct." ;
+    rdfs:comment "Editor's Draft, develop edition." ;
+    ga:scope owj:scope ; ga:profile owj:profile ;
+    ga:renderer ga:SpecificationRenderer ; ga:documentType ga:SpecificationDocument ;
+    ga:slug "owl-json" ; ga:destination "specification" ;
+    ga:conformanceLanguage ga:Bcp14 ;
+    ga:publisher <urn:uuid:d5447d48-58f2-4b79-ad04-4d548d107d41> ;
+    ga:publicationStatus "Editor's Draft" ;
+    ga:publicationDate "2026-12-17"^^xsd:date ;
+    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/spec/owl-json/> ;
+    ga:editorDraft <https://github.com/legra-ai/owl-json-codec/tree/main/spec> ;
+    ga:license <https://www.apache.org/licenses/LICENSE-2.0> .
+
+<urn:uuid:d5447d48-58f2-4b79-ad04-4d548d107d41> a <https://ekgf.org/ontology/artifact-governance#Authority> ;
+    rdfs:label "Legra"@en ; ga:shortName "Legra" ; ga:slug "legra" ;
+    ga:accentColor "#2b5f9f" ; ga:url "https://github.com/legra-ai" .
+
+owj:source:abstract a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/abstract.md" ; ga:source "spec/abstract.md" ;
+    ga:fragment owj:fragment:abstract ; dct:identifier "abstract" ; ga:includedIn owj:scope .
+owj:component:abstract a ga:Component ; dct:title "Abstract" ; ga:fragment owj:fragment:abstract .
+owj:placement:abstract a ga:Placement ; ga:component owj:component:abstract ;
+    ga:sectionKind "abstract" ; ga:sectionRole "abstract" ; ga:order 0 .
+
+owj:source:status a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/status.md" ; ga:source "spec/status.md" ;
+    ga:fragment owj:fragment:status ; dct:identifier "status" ; ga:includedIn owj:scope .
+owj:component:status a ga:Component ; dct:title "Status of This Document" ; ga:fragment owj:fragment:status .
+owj:placement:status a ga:Placement ; ga:component owj:component:status ;
+    ga:sectionKind "status" ; ga:sectionRole "status" ; ga:order 1 .
+
+owj:source:introduction a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/01-introduction.md" ; ga:source "spec/01-introduction.md" ;
+    ga:fragment owj:fragment:introduction ; dct:identifier "introduction" ; ga:includedIn owj:scope .
+owj:component:introduction a ga:Component ; dct:title "Introduction" ; ga:fragment owj:fragment:introduction .
+owj:placement:introduction a ga:Placement ; ga:component owj:component:introduction ;
+    ga:sectionKind "section" ; ga:sectionRole "introduction" ; ga:order 2 .
+
+owj:source:documents a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/02-documents.md" ; ga:source "spec/02-documents.md" ;
+    ga:fragment owj:fragment:documents ; dct:identifier "documents" ; ga:includedIn owj:scope .
+owj:component:documents a ga:Component ; dct:title "Documents" ; ga:fragment owj:fragment:documents .
+owj:placement:documents a ga:Placement ; ga:component owj:component:documents ;
+    ga:sectionKind "section" ; ga:sectionRole "documents" ; ga:order 3 .
+
+owj:source:terms a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/03-terms.md" ; ga:source "spec/03-terms.md" ;
+    ga:fragment owj:fragment:terms ; dct:identifier "terms" ; ga:includedIn owj:scope .
+owj:component:terms a ga:Component ; dct:title "IRIs, literals and individuals" ; ga:fragment owj:fragment:terms .
+owj:placement:terms a ga:Placement ; ga:component owj:component:terms ;
+    ga:sectionKind "section" ; ga:sectionRole "terms" ; ga:order 4 .
+
+owj:source:constructs a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/04-constructs.md" ; ga:source "spec/04-constructs.md" ;
+    ga:fragment owj:fragment:constructs ; dct:identifier "constructs" ; ga:includedIn owj:scope .
+owj:component:constructs a ga:Component ; dct:title "Constructs" ; ga:fragment owj:fragment:constructs .
+owj:placement:constructs a ga:Placement ; ga:component owj:component:constructs ;
+    ga:sectionKind "section" ; ga:sectionRole "constructs" ; ga:order 5 .
+
+owj:source:named-graphs a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/05-named-graphs.md" ; ga:source "spec/05-named-graphs.md" ;
+    ga:fragment owj:fragment:named-graphs ; dct:identifier "named-graphs" ; ga:includedIn owj:scope .
+owj:component:named-graphs a ga:Component ; dct:title "Named-graph extension" ; ga:fragment owj:fragment:named-graphs .
+owj:placement:named-graphs a ga:Placement ; ga:component owj:component:named-graphs ;
+    ga:sectionKind "section" ; ga:sectionRole "named-graphs" ; ga:order 6 .
+
+owj:source:canonical a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/06-canonical.md" ; ga:source "spec/06-canonical.md" ;
+    ga:fragment owj:fragment:canonical ; dct:identifier "canonical" ; ga:includedIn owj:scope .
+owj:component:canonical a ga:Component ; dct:title "Canonical form" ; ga:fragment owj:fragment:canonical .
+owj:placement:canonical a ga:Placement ; ga:component owj:component:canonical ;
+    ga:sectionKind "section" ; ga:sectionRole "canonical" ; ga:order 7 .
+
+owj:source:errors a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/07-errors.md" ; ga:source "spec/07-errors.md" ;
+    ga:fragment owj:fragment:errors ; dct:identifier "errors" ; ga:includedIn owj:scope .
+owj:component:errors a ga:Component ; dct:title "Errors" ; ga:fragment owj:fragment:errors .
+owj:placement:errors a ga:Placement ; ga:component owj:component:errors ;
+    ga:sectionKind "section" ; ga:sectionRole "errors" ; ga:order 8 .
+
+owj:source:schema a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/08-schema.md" ; ga:source "spec/08-schema.md" ;
+    ga:fragment owj:fragment:schema ; dct:identifier "schema" ; ga:includedIn owj:scope .
+owj:component:schema a ga:Component ; dct:title "JSON Schema" ; ga:fragment owj:fragment:schema .
+owj:placement:schema a ga:Placement ; ga:component owj:component:schema ;
+    ga:sectionKind "section" ; ga:sectionRole "schema" ; ga:order 9 .
+
+owj:source:comparison a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/09-comparison.md" ; ga:source "spec/09-comparison.md" ;
+    ga:fragment owj:fragment:comparison ; dct:identifier "comparison" ; ga:includedIn owj:scope .
+owj:component:comparison a ga:Component ; dct:title "Relation to other formats" ; ga:fragment owj:fragment:comparison .
+owj:placement:comparison a ga:Placement ; ga:component owj:component:comparison ;
+    ga:sectionKind "section" ; ga:sectionRole "comparison" ; ga:order 10 .
+
+owj:source:examples a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/appendix-a-examples.md" ; ga:source "spec/appendix-a-examples.md" ;
+    ga:fragment owj:fragment:examples ; dct:identifier "examples" ; ga:includedIn owj:scope .
+owj:component:examples a ga:Component ; dct:title "Worked examples" ; ga:fragment owj:fragment:examples .
+owj:placement:examples a ga:Placement ; ga:component owj:component:examples ;
+    ga:sectionKind "appendix" ; ga:sectionRole "examples" ; ga:order 11 .
+
+owj:source:references a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
+    ga:sourcePath "spec/appendix-b-references.md" ; ga:source "spec/appendix-b-references.md" ;
+    ga:fragment owj:fragment:references ; dct:identifier "references" ; ga:includedIn owj:scope .
+owj:component:references a ga:Component ; dct:title "References" ; ga:fragment owj:fragment:references .
+owj:placement:references a ga:Placement ; ga:component owj:component:references ;
+    ga:sectionKind "appendix" ; ga:sectionRole "references" ; ga:order 12 .

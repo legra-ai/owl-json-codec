@@ -1,0 +1,2 @@
+{"owlJson":"1","type":"Ontology"}
+{"type":"SubClassOf","subClassExpression":":A","superClassExpression":":B","comment":"x"}
