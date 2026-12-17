@@ -107,7 +107,7 @@ IRI with a percent-encoded space, and `HasKey` with an empty group:
 ```
 
 The named-graph example [examples/graph-extension.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/graph-extension.owj)
-is shown in [Named-graph extension](#named-graph-extension).
+is shown in *Named-graph extension*.
 
 ## Invalid documents
 

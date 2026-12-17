@@ -24,17 +24,17 @@ crate is `publish = false`.
 
 ## Contents
 
-- [`spec/`](spec): the specification as Markdown sources, with the GraphArch
-  publication definitions in [`spec/publication.ttl`](spec/publication.ttl).
+- [`spec/`](https://github.com/legra-ai/owl-json-codec/tree/main/spec): the specification as Markdown sources, with the GraphArch
+  publication definitions in [`spec/publication.ttl`](https://github.com/legra-ai/owl-json-codec/tree/main/spec/publication.ttl).
   The GraphArch workflow renders it as a standards-style specification and
   publishes it to the
   [project site](https://legra-ai.github.io/owl-json-codec/).
-- [`schema/`](schema): JSON Schema 2020-12 for the header line, the axiom line
+- [`schema/`](https://github.com/legra-ai/owl-json-codec/tree/main/schema): JSON Schema 2020-12 for the header line, the axiom line
   and the single-document pretty form.
-- [`examples/`](examples): the complete OWL 2 Primer ontology in both forms,
+- [`examples/`](https://github.com/legra-ai/owl-json-codec/tree/main/examples): the complete OWL 2 Primer ontology in both forms,
   tricky cases, the named-graph extension, and invalid documents with their
   expected error codes.
-- [`scripts/test_spec_artifacts.py`](scripts/test_spec_artifacts.py): validates
+- [`scripts/test_spec_artifacts.py`](https://github.com/legra-ai/owl-json-codec/tree/main/scripts/test_spec_artifacts.py): validates
   the examples against the schemas. CI runs it.
 
 ## Related projects

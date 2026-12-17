@@ -5,12 +5,12 @@
 - An **OWL/JSON document** conforms when it satisfies every MUST in this
   specification that applies to documents.
 - An **OWL/JSON reader** accepts every conforming document. It rejects every
-  non-conforming input with one of the typed errors in [Errors](#errors).
+  non-conforming input with one of the typed errors in *Errors*.
   It MUST NOT repair or skip invalid input.
 - An **OWL/JSON writer** produces only conforming documents. A **canonical
-  writer** produces the [canonical form](#canonical-form).
+  writer** produces the *canonical form*.
 - A **graph-aware reader** additionally implements the
-  [named-graph extension](#named-graph-extension).
+  *named-graph extension*.
 
 ## Encoding
 
@@ -28,9 +28,9 @@ The line form is [JSON Lines](https://jsonlines.org/):
    followed by one U+000A LINE FEED, including the last line. A line contains
    no unescaped U+000A.
 2. Line 1 is the **header line**: an object with `"type": "Ontology"`. See
-   [Header](#header).
+   *Header*.
 3. Every following line is an **axiom line**: exactly one axiom object. See
-   [Constructs](#constructs).
+   *Constructs*.
 4. Empty lines, whitespace-only lines and a second header line are errors.
 5. A document with no axioms consists of the header line alone.
 6. The order of axiom lines is the document order. Readers report axioms in
@@ -41,7 +41,7 @@ The line form is [JSON Lines](https://jsonlines.org/):
 A reader needs only the current line and the header's prefix table. It holds
 no other state between lines. Anonymous individual labels are scoped to the
 document, but resolving them is a matter of equality of labels, not of a
-table (see [Anonymous individuals](#anonymous-individuals)).
+table (see *Anonymous individuals*).
 
 ## Pretty form
 
@@ -79,7 +79,7 @@ The header line carries everything about the ontology that is not an axiom.
 | --- | --- | --- | --- |
 | `owlJson` | the string `"1"` | yes | none: format version |
 | `type` | the string `"Ontology"` | yes | class `Ontology` |
-| `extensions` | non-empty array of distinct extension names | no | none; see [Named-graph extension](#named-graph-extension) |
+| `extensions` | non-empty array of distinct extension names | no | none; see *Named-graph extension* |
 | `prefixes` | object mapping prefix labels to absolute IRIs | no | none: syntax only, as in Functional-Style Syntax |
 | `ontologyIRI` | IRI reference | no | `ontologyIRI` |
 | `versionIRI` | IRI reference | no; requires `ontologyIRI` | `versionIRI` |

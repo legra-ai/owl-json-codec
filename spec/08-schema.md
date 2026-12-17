@@ -49,4 +49,4 @@ enums. It is not OWL/JSON. The codec maps between the two explicitly.
 The repository's `scripts/test_spec_artifacts.py` validates every example
 against these schemas. It checks that every file in `examples/invalid/` is
 rejected, and that the pretty Primer document is equivalent to its line form
-under the rule in [Pretty form](#pretty-form). CI runs the script.
+under the rule in *Pretty form*. CI runs the script.

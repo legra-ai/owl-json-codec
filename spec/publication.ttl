@@ -11,7 +11,7 @@
 owj:project a ga:Project ; dct:title "OWL/JSON" ;
     ga:repository <https://github.com/legra-ai/owl-json-codec> ;
     ga:scope owj:scope ;
-    ga:target owj:specification ;
+    ga:target owj:specification, owj:website ;
     ga:collector owj:source:abstract,
         owj:source:status,
         owj:source:introduction,
@@ -27,6 +27,15 @@ owj:project a ga:Project ; dct:title "OWL/JSON" ;
         owj:source:references .
 
 owj:scope a ga:Scope .
+
+# The project website the generated site stands for; its address lets the
+# specification derive its version IRI.
+owj:website a ga:Target ; dct:title "owl-json-codec" ;
+    ga:scope owj:website-scope ; ga:profile owj:website-profile ;
+    ga:renderer ga:WebsiteRenderer ; ga:destination "site" ;
+    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/> .
+owj:website-scope a ga:Scope .
+owj:website-profile a ga:Profile .
 owj:profile a ga:Profile ; ga:disableRenderer ga:OwlClassDiagramRenderer ;
     ga:placement owj:placement:abstract,
         owj:placement:status,

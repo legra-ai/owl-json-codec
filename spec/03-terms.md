@@ -122,7 +122,7 @@ never an IRI reference, because `_` is not a valid `PN_PREFIX`.
   `with_blank_node_scope`.
 - Writers MUST NOT rely on the spelling of labels: a round trip may rename
   labels consistently within a document. A canonical writer renames them as
-  described in [Canonical form](#canonical-form).
+  described in *Canonical form*.
 
 An anonymous individual may appear wherever the structural specification
 allows an `Individual`, an `AnnotationSubject` or an `AnnotationValue`.

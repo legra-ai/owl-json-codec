@@ -16,17 +16,17 @@ anonymous individual or an IRI is one JSON object:
   be present (error `E07`).
 - Arrays preserve order and repetition as written. Associations that the
   structural specification defines as sets are still written as arrays, in
-  document order. Only the [canonical form](#canonical-form) sorts them.
+  document order. Only the *canonical form* sorts them.
 - `null`, `true`, `false` and JSON numbers do not occur anywhere in a
   document (error `E09`).
 
-Every axiom object MAY carry `axiomAnnotations` (see [Annotations](#annotations)),
+Every axiom object MAY carry `axiomAnnotations` (see *Annotations*),
 and, with the named-graph extension, `graph`. These two members are left out
 of the tables below.
 
 The member names in the tables are this specification's rendering of the
 structural association names. They are normative. The JSON Schema in
-[JSON Schema](#json-schema) is generated from the same table.
+*JSON Schema* is generated from the same table.
 
 ### Unqualified cardinalities
 
