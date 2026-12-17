@@ -1,5 +1,3 @@
-# Canonical form
-
 The canonical form gives each ontology document exactly one byte sequence, so
 that two documents are structurally equivalent (structural specification,
 §3.5) exactly when their canonical forms are byte-identical. Its intended uses

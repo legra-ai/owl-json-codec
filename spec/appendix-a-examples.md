@@ -1,5 +1,3 @@
-# Worked examples
-
 ## The OWL 2 Primer ontology
 
 The complete Functional-Syntax sample ontology of the

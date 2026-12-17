@@ -1,5 +1,3 @@
-# Named-graph extension
-
 ## Purpose
 
 OWL 2 maps an ontology to and from a single RDF graph. Legra's

@@ -1,5 +1,3 @@
-# JSON Schema
-
 Three [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) documents
 describe the format. Each is self-contained, with all shared definitions under
 `$defs`:

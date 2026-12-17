@@ -1,9 +1,7 @@
-# Errors
-
 A reader stops at the first error and reports its code, the line number (line
 form) or byte offset (pretty form), and the JSON path of the offending value.
 A reader MUST NOT skip an invalid line and continue. The codes are stable
-across minor revisions of this specification.
+across editorial revisions of this specification.
 
 | Code | Invalid input |
 | --- | --- |

@@ -1,5 +1,3 @@
-# References
-
 ## Normative
 
 - [OWL 2 Web Ontology Language Structural Specification and Functional-Style Syntax (Second Edition)](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/). W3C Recommendation, 11 December 2012.

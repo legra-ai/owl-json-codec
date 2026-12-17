@@ -1,5 +1,3 @@
-# Constructs
-
 ## Rules
 
 Every construct of the structural specification that is not an entity, an

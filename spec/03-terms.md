@@ -1,5 +1,3 @@
-# IRIs, literals and individuals
-
 ## IRI references
 
 Wherever the structural specification has an IRI, OWL/JSON has a JSON string

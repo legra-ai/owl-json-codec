@@ -1,5 +1,3 @@
-# Introduction
-
 ## Why a new format
 
 OWL 2 has normative or informative exchange syntaxes for RDF graphs (via the

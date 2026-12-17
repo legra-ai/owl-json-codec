@@ -1,5 +1,3 @@
-# Documents
-
 ## Conformance classes
 
 - An **OWL/JSON document** conforms when it satisfies every MUST in this

@@ -56,7 +56,7 @@ owj:specification a ga:Target ;
     ga:publisher <urn:uuid:d5447d48-58f2-4b79-ad04-4d548d107d41> ;
     ga:publicationStatus "Editor's Draft" ;
     ga:publicationDate "2026-12-17"^^xsd:date ;
-    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/spec/owl-json/> ;
+    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/spec/owljson/> ;
     ga:editorDraft <https://github.com/legra-ai/owl-json-codec/tree/main/spec> ;
     ga:license <https://www.apache.org/licenses/LICENSE-2.0> .
 

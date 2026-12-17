@@ -1,5 +1,3 @@
-# Relation to other formats
-
 | | Functional-Style Syntax | OWL/XML | JSON-LD of the RDF mapping | obographs | **OWL/JSON** |
 | --- | --- | --- | --- | --- | --- |
 | Follows the structural specification | yes, by definition | yes, element per construct | no: follows the RDF mapping | no: graph-oriented | yes, object per construct |
