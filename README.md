@@ -18,7 +18,7 @@ crate is `publish = false`.
 
 | Item | Value |
 | --- | --- |
-| Media type | `application/owl+json` |
+| Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (canonical line form) |
 | File extension | `.owj` |
 | Format version | `1` (Editor's Draft) |
 

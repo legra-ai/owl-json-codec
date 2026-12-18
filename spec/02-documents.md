@@ -61,7 +61,8 @@ equivalent when both of these hold:
 
 "Equal as JSON" means same member names and values, ignoring member order and
 whitespace. Converting between the two forms changes no value, no member and
-no axiom order. Both forms use the same media type and extension.
+no axiom order. Both forms use the file extension `.owj`; each has its own
+media type (see *Media types and file extension*).
 A reader tells them apart from the first JSON value: a header that contains
 `axioms` starts a pretty document, and a header without `axioms` starts a line
 document.
@@ -93,16 +94,70 @@ The `prefixes` member belongs to the header line, not to individual axiom
 lines. It is the only way to declare a prefix, and it applies to every line of
 the document, including the header itself.
 
-## Media type and file extension
+## Media types and file extension
 
-The media type is `application/owl+json` for both forms, and the file
-extension is `.owj`. Registration with IANA requires a template following
-[RFC 6838](https://www.rfc-editor.org/rfc/rfc6838). The registration needs
-to address one point: the `+json` structured syntax suffix
-([RFC 6839 §3.1](https://www.rfc-editor.org/rfc/rfc6839#section-3.1))
-describes content that is a single JSON text, which is true of the pretty
-form but not of the line form. A generic JSON processor given a line document
-under this media type will not parse it as one value.
+Each form has its own media type:
+
+| Form | Media type |
+| --- | --- |
+| Pretty form (one JSON text) | `application/owl+json` |
+| Line form (canonical JSON Lines) | `application/owl+jsonl` |
+
+Both forms use the file extension `.owj`. A reader that is told the media type
+still checks the first JSON value, as above, and rejects a document whose form
+does not match.
+
+## IANA considerations
+
+This section holds one registration template per media type, following
+[RFC 6838](https://www.rfc-editor.org/rfc/rfc6838).
+
+### `application/owl+json`
+
+- Type name: `application`
+- Subtype name: `owl+json`
+- Required parameters: none
+- Optional parameters: none
+- Encoding considerations: binary; the content is UTF-8 JSON text
+  ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259))
+- Security considerations: the content is data, not code. Reading a document
+  does not require dereferencing any IRI it contains. A document can be large; readers
+  should bound the memory they spend on it.
+- Interoperability considerations: the content is one JSON text, the pretty
+  form of OWL/JSON version `"1"`.
+- Published specification: this document
+- Applications that use this media type: OWL 2 ontology tools that exchange
+  ontologies as JSON
+- Fragment identifier considerations: none
+- Additional information: file extension `.owj`; no magic number
+- Person and email address to contact for further information: the editors
+  of this document
+- Intended usage: COMMON
+- Restrictions on usage: none
+- Author and change controller: the editors of this document
+
+### `application/owl+jsonl`
+
+- Type name: `application`
+- Subtype name: `owl+jsonl`
+- Required parameters: none
+- Optional parameters: none
+- Encoding considerations: binary; the content is UTF-8 JSON Lines, one JSON
+  text per line, each line ended by LF
+- Security considerations: as for `application/owl+json`. A reader can stream
+  the content one line at a time and need not hold the document in memory.
+- Interoperability considerations: the content is the canonical line form of
+  OWL/JSON version `"1"`: a header line followed by one axiom per line.
+- Published specification: this document
+- Applications that use this media type: OWL 2 ontology tools that stream,
+  hash or diff ontologies
+- Fragment identifier considerations: none
+- Additional information: file extension `.owj`; no magic number
+- Person and email address to contact for further information: the editors
+  of this document
+- Intended usage: COMMON
+- Restrictions on usage: none
+- Author and change controller: the editors of this document
 
 ## Versioning
 
