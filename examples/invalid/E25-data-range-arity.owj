@@ -1,0 +1,2 @@
+{"owlJson":"1"}
+{"SubClassOf":["<http://e/A>",{"DataSomeValuesFrom":["<http://e/p>","<http://e/q>",{"DataOneOf":[{"lexicalForm":"x"}]}]}]}

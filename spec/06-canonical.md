@@ -14,25 +14,29 @@ A canonical writer produces the line form with these rules applied, in order:
    or as an `xsd:string` literal when it has no language tag. Write `langTag`
    in lower case: language tags compare without regard to case. The
    `lexicalForm` is not changed.
-3. **Defaults.** Leave out `classExpression` when it is `owl:Thing` on the
-   object cardinalities. Leave out `dataRange` when it is `rdfs:Literal` on
-   the data cardinalities. Leave out every optional member whose association
-   is empty.
-4. **Sets.** Sort every array whose association is a set in the structural
-   specification, and remove duplicate elements. The sort key of an element is
-   the UTF-8 byte sequence of its own canonical JSON (rule 7). If removing
-   duplicates leaves fewer elements than the construct's minimum arity,
-   repeat the least element until the minimum is reached. For example,
-   `DisjointClasses(:A :A)` keeps two elements.
-   The set-valued associations are: `classExpressions`,
-   `disjointClassExpressions`, `objectPropertyExpressions` (except in
-   `ObjectPropertyChain`), `dataPropertyExpressions` of the n-ary property
-   axioms and of `HasKey`, `individuals`, `dataRanges`, `literals`,
-   `restrictions`, `directlyImportsDocuments`, `ontologyAnnotations`,
-   `axiomAnnotations` and `annotationAnnotations`. The following are lists,
-   and keep their order: the chain of `ObjectPropertyChain`, and the
-   `dataPropertyExpressions` of `DataSomeValuesFrom` and
-   `DataAllValuesFrom`, whose order fixes the arity of the data range.
+3. **Defaults.** Leave out the filler of an object cardinality when it is
+   `owl:Thing`, and of a data cardinality when it is `rdfs:Literal`.
+4. **Sets.** Sort the arguments that form a set in the structural
+   specification, and remove duplicates. The sort key of an element is the
+   UTF-8 byte sequence of its own canonical JSON (rule 7). If removing
+   duplicates leaves fewer elements than the construct's minimum, repeat the
+   least element until the minimum is reached: `DisjointClasses(:A :A)` keeps
+   two elements. The sets are:
+   - all arguments of `EquivalentClasses`, `DisjointClasses`,
+     `ObjectIntersectionOf`, `ObjectUnionOf`, `ObjectOneOf`,
+     `EquivalentObjectProperties`, `DisjointObjectProperties`,
+     `InverseObjectProperties`, `EquivalentDataProperties`,
+     `DisjointDataProperties`, `SameIndividual`, `DifferentIndividuals`,
+     `DataIntersectionOf`, `DataUnionOf` and `DataOneOf`;
+   - the arguments of `DisjointUnion` after the first;
+   - each of the two lists of `HasKey`, separately;
+   - the facet and value pairs of `DatatypeRestriction`. A pair moves as a
+     unit, and its sort key is that of the two-element array `[F, lt]`;
+   - `annotations`, `ontologyAnnotations` and `directlyImportsDocuments`.
+
+   All other arguments keep their positions. In particular, the members of
+   `ObjectPropertyChain` and the properties of `DataSomeValuesFrom` and
+   `DataAllValuesFrom` are ordered lists.
 5. **Anonymous individuals.** Rename labels to `_:b0`, `_:b1`, … in order of
    first occurrence in the document after the other rules are applied. To
    avoid a dependency on the old labels, sort first with every label replaced
@@ -54,3 +58,17 @@ A canonical writer produces the line form with these rules applied, in order:
 
 The canonical form of a pretty document is the canonical form of the
 equivalent line document.
+
+## Member order under JCS
+
+JCS and the rule that the construct key comes first agree, without any
+exception to RFC 8785. Every construct name starts with an uppercase ASCII
+letter (U+0041 to U+005A). The only other members of a construct object,
+`annotations` and `graph`, start with a lowercase letter (U+0061 to U+007A).
+JCS compares UTF-16 code units, so it always puts the construct key first, then
+`annotations`, then `graph`. Any future member of a construct object MUST keep
+this property. The repository's validation script checks it for every construct
+in the schemas.
+
+Header lines and literals have only lowercase member names and no ordering
+requirement, so JCS applies to them without conflict.

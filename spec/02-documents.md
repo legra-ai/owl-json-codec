@@ -25,7 +25,8 @@ The line form is [JSON Lines](https://jsonlines.org/):
 1. The document is a sequence of lines. Each line is exactly one JSON object
    followed by one U+000A LINE FEED, including the last line. A line contains
    no unescaped U+000A.
-2. Line 1 is the **header line**: an object with `"type": "Ontology"`. See
+2. Line 1 is the **header line**: an object with an
+   `owlJson` member. See
    *Header*.
 3. Every following line is an **axiom line**: exactly one axiom object. See
    *Constructs*.
@@ -59,8 +60,9 @@ equivalent when both of these hold:
 - for every *i*, line *i*+1 of *L*, parsed, is equal as JSON to element *i*
   of `P.axioms`, and both have the same number of axioms.
 
-"Equal as JSON" means same member names and values, ignoring member order and
-whitespace. Converting between the two forms changes no value, no member and
+"Equal as JSON" means same member names and values, and arrays with equal
+elements in the same order, ignoring member order and whitespace. Both
+documents must conform, so the construct key comes first in both. Converting between the two forms changes no value, no member and
 no axiom order. Both forms use the file extension `.owj`; each has its own
 media type (see *Media types and file extension*).
 A reader tells them apart from the first JSON value: a header that contains
@@ -77,7 +79,6 @@ The header line carries everything about the ontology that is not an axiom.
 | Member | Value | Required | Structural association |
 | --- | --- | --- | --- |
 | `owlJson` | the string `"1"` | yes | none: format version |
-| `type` | the string `"Ontology"` | yes | class `Ontology` |
 | `extensions` | non-empty array of distinct extension names | no | none; see *Named-graph extension* |
 | `prefixes` | object mapping prefix labels to absolute IRIs | no | none: syntax only, as in Functional-Style Syntax |
 | `ontologyIRI` | IRI reference | no | `ontologyIRI` |
@@ -87,8 +88,18 @@ The header line carries everything about the ontology that is not an axiom.
 
 An absent optional member means the association is empty. An empty array is
 not allowed, so there is exactly one way to write an empty association.
-Member order inside the header is not significant. A writer SHOULD write the
-members in the order of the table. The header contains no other members.
+The header contains no other members.
+
+The header keeps named members rather than a construct key. Almost all of its
+parts are optional, so positions would need placeholders, and `owlJson`
+already identifies the object as an OWL/JSON header.
+
+Member order inside the header line is not significant, so sorting it with JCS
+for the *canonical form* conflicts with nothing. A writer SHOULD otherwise
+write the members in the order of the table. Only the pretty form
+has an ordering rule: `axioms` comes last. JCS would sort `axioms` first, so
+JCS MUST NOT be applied to a pretty document as a whole. The canonical form is
+always the line form and has no `axioms` member.
 
 The `prefixes` member belongs to the header line, not to individual axiom
 lines. It is the only way to declare a prefix, and it applies to every line of

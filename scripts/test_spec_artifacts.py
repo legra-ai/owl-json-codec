@@ -1,37 +1,142 @@
-"""Validate the OWL/JSON schemas and examples (valid and invalid) and pretty/line equivalence."""
+"""Validate the OWL/JSON schemas and examples, pretty/line equivalence and member order."""
 import json
 import sys
 from pathlib import Path
-from jsonschema import Draft202012Validator as V
-root = Path(__file__).resolve().parents[1]
-S = {n: json.loads((root/f"schema/owl-json-{n}.schema.json").read_text()) for n in ("header","axiom","document")}
-for s in S.values(): V.check_schema(s)
+
+from jsonschema import Draft202012Validator as Validator
+
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMAS = {
+    name: json.loads((ROOT / f"schema/owl-json-{name}.schema.json").read_text())
+    for name in ("header", "axiom", "document")
+}
+for schema in SCHEMAS.values():
+    Validator.check_schema(schema)
+HEADER, AXIOM, DOCUMENT = (Validator(SCHEMAS[n]) for n in ("header", "axiom", "document"))
+SIBLINGS = {"annotations", "graph"}
+# Construct name -> the sibling members its definition allows. A construct's
+# definition is the one whose name is also its single required member.
+CONSTRUCTS = {
+    name: set(body["properties"]) - {name}
+    for name, body in SCHEMAS["axiom"]["$defs"].items()
+    if body.get("required") == [name]
+}
+QUANTIFIERS = {"DataSomeValuesFrom", "DataAllValuesFrom"}
+UNARY_ONLY = {"DataOneOf", "DatatypeRestriction"}
+ARITY_CARRIERS = {"DataIntersectionOf", "DataUnionOf", "DataComplementOf"}
+
+
+def utf16(name):
+    """The RFC 8785 sort key of a member name."""
+    return name.encode("utf-16-be")
+
+
+def range_arity_errors(node, arity):
+    if isinstance(node, str) or arity == 1:
+        return []  # a named datatype takes its arity from its position
+    name, value = next(iter(node.items()))
+    if name in UNARY_ONLY:
+        return ["E25"]
+    if name not in ARITY_CARRIERS:
+        return []
+    return [e for x in (value if isinstance(value, list) else [value])
+            for e in range_arity_errors(x, arity)]
+
+
+def key_errors(node):
+    """Rules that a JSON Schema cannot state, or cannot name with an error code."""
+    if isinstance(node, list):
+        return [e for item in node for e in key_errors(item)]
+    if not isinstance(node, dict) or "lexicalForm" in node:
+        return []
+    names = list(node)
+    if not names or names[0] in SIBLINGS:
+        return ["E07"]
+    construct = names[0]
+    if construct not in CONSTRUCTS:
+        return ["E06"]
+    errors = []
+    for name in names[1:]:
+        if name in CONSTRUCTS:
+            errors.append("E18")
+        elif name not in CONSTRUCTS[construct]:
+            errors.append("E05")
+    value = node[construct]
+    if construct in QUANTIFIERS and isinstance(value, list) and len(value) > 1:
+        if not all(isinstance(p, str) for p in value[:-1]):
+            errors.append("E06")
+        errors += range_arity_errors(value[-1], len(value) - 1)
+    if construct == "DatatypeRestriction" and isinstance(value, list):
+        pairs = value[1:]
+        if len(pairs) % 2 or any(isinstance(x, str) != (i % 2 == 0) for i, x in enumerate(pairs)):
+            errors.append("E08")
+    return errors + [e for child in node.values() for e in key_errors(child)]
+
+
+def load_unique(text):
+    def pairs(items):
+        if len({k for k, _ in items}) != len(items):
+            raise ValueError("duplicate member name")
+        return dict(items)
+    return json.loads(text, object_pairs_hook=pairs)
+
+
+def check_lines(path):
+    """Return the parsed lines, the schema messages and the named error codes."""
+    lines = path.read_text(encoding="utf-8").split("\n")
+    assert lines.pop() == "", f"{path.name} must end with LF"
+    header, *axioms = [load_unique(line) for line in lines]
+    messages = [e.message[:90] for e in HEADER.iter_errors(header)]
+    codes = key_errors(header.get("ontologyAnnotations", []))
+    for axiom in axioms:
+        messages += [e.message[:90] for e in AXIOM.iter_errors(axiom)]
+        codes += key_errors(axiom)
+        if "graph" in axiom and "graph" not in header.get("extensions", []):
+            codes.append("E20")
+    return [header, *axioms], messages, codes
+
+
 failures = []
-H, A, D = (V(S[n]) for n in ("header","axiom","document"))
-def check_lines(p):
-    lines = p.read_text().split("\n")
-    assert lines[-1] == "", "must end with LF"
-    objs = [json.loads(l) for l in lines[:-1]]
-    errs = [e.message for e in H.iter_errors(objs[0])]
-    ext = "graph" in objs[0].get("extensions", [])
-    for o in objs[1:]:
-        errs += [e.message[:100] for e in A.iter_errors(o)]
-        if "graph" in o and not ext: errs.append("graph without header extension")
-    return objs, errs
-for p in sorted((root/"examples").glob("*.owj")):
-    if p.name.endswith(".pretty.owj"):
-        doc = json.loads(p.read_text()); errs = [e.message for e in D.iter_errors(doc)]
-        objs, _ = check_lines(root/"examples"/p.name.replace(".pretty",""))
-        hdr = {k:v for k,v in doc.items() if k!="axioms"}
-        assert [hdr]+doc["axioms"] == objs, "pretty != lines"
-        assert list(doc)[-1] == "axioms"
+
+
+def expect(condition, message):
+    if not condition:
+        failures.append(message)
+
+
+# RFC 8785 sorts by UTF-16 code unit. Every construct name must sort before
+# every sibling member, so that JCS puts the construct key first by itself.
+for construct in CONSTRUCTS:
+    expect(construct[0].isascii() and construct[0].isupper(), f"{construct}: not A-Z first")
+    expect(all(utf16(construct) < utf16(s) for s in SIBLINGS), f"{construct}: sorts late in JCS")
+
+used = set()
+for path in sorted((ROOT / "examples").glob("*.owj")):
+    if path.name.endswith(".pretty.owj"):
+        document = load_unique(path.read_text(encoding="utf-8"))
+        messages, codes = [e.message[:90] for e in DOCUMENT.iter_errors(document)], []
+        header = {k: v for k, v in document.items() if k != "axioms"}
+        lines = check_lines(path.with_name(path.name.replace(".pretty", "")))[0]
+        expect([header, *document["axioms"]] == lines, f"{path.name}: differs from line form")
+        expect(list(document)[-1] == "axioms", f"{path.name}: axioms is not last")
     else:
-        _, errs = check_lines(p)
-    print("VALID  " if not errs else "INVALID", p.name, errs[:2])
-    if errs: failures.append(p.name)
-for p in sorted((root/"examples/invalid").glob("*.owj")):
-    _, errs = check_lines(p)
-    print("rejected" if errs else "ACCEPTED!", p.name, errs[:1])
-    if not errs: failures.append(p.name)
+        lines, messages, codes = check_lines(path)
+        for axiom in lines[1:]:
+            # Every member name here is ASCII, so sort_keys is the JCS order.
+            expect(not key_errors(json.loads(json.dumps(axiom, sort_keys=True))),
+                   f"{path.name}: JCS order breaks construct-key-first")
+            used.update(json.dumps(axiom).split('"'))
+    expect(not messages and not codes, f"{path.name}: {messages[:2]} {codes}")
+    print("valid   ", path.name)
+
+invalid = sorted((ROOT / "examples/invalid").glob("*.owj"))
+expect(invalid, "no invalid examples")
+for path in invalid:
+    _, messages, codes = check_lines(path)
+    expect(messages or codes, f"{path.name}: accepted")
+    expect(not codes or codes[0] == path.name[:3], f"{path.name}: reported {codes}")
+    print("rejected", path.name, codes[:1] or messages[:1])
+
 if failures:
-    sys.exit(f"failed: {failures}")
+    sys.exit("failed:\n" + "\n".join(failures))
+print(f"{len(CONSTRUCTS)} constructs, {len(set(CONSTRUCTS) & used)} used in the examples")

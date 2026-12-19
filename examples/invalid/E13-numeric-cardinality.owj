@@ -1,2 +1,2 @@
-{"owlJson":"1","type":"Ontology"}
-{"type":"SubClassOf","subClassExpression":"<http://e/A>","superClassExpression":{"type":"ObjectMinCardinality","cardinality":1,"objectPropertyExpression":"<http://e/p>"}}
+{"owlJson":"1"}
+{"SubClassOf":["<http://e/A>",{"ObjectMinCardinality":[1,"<http://e/p>"]}]}

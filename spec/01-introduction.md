@@ -50,19 +50,22 @@ mailing lists more than once without producing one:
 
 The 2016 thread ended without a decision
 ([thread index](https://lists.w3.org/Archives/Public/public-owl-dev/2016OctDec/thread.html)).
-OWL/JSON is Mungall's option 1. It uses named parameters, as the thread
-favoured, and a `type` discriminator, as Spero suggested. Unlike Spero's
-suggestion, the names come from the OWL 2 Structural Specification, not
-from the OWL API.
+OWL/JSON is Mungall's option 1, modelled on the Functional Syntax as Schneider
+described. On the open question of positional or named arguments it
+departs from the preference voiced in the thread. Arguments are positional, in
+Functional-Style Syntax order, because that makes documents compact and
+readable: the sample ontology of the OWL 2 Primer takes 6,594 bytes, against
+13,568 bytes in this specification's first draft, which named every argument.
+The construct name is the object's key, so no separate `type` member is
+needed.
 
 ## Design goals
 
 1. **Exact mirror of the structural specification.** There is one JSON object
-   per structural construct. Its `type` member is the name of the structural
-   class, such as `SubClassOf` or `ObjectSomeValuesFrom`, and its other
-   members are named after the class's associations, such as
-   `subClassExpression` or `objectPropertyExpression`. Nothing is added, and
-   nothing in the structural specification is left out.
+   per structural construct. Its key is the construct's name, such as
+   `SubClassOf` or `ObjectSomeValuesFrom`, and its value holds the arguments in
+   the order of Functional-Style Syntax. Anyone who knows that syntax can read
+   and write OWL/JSON. Nothing in the structural specification is left out.
 2. **Lossless round trip.** A conforming reader and writer can convert any
    ontology document between OWL/JSON, Functional-Style Syntax and OWL/XML
    without loss of structure. This covers axiom annotations, nested

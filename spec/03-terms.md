@@ -73,35 +73,22 @@ implementation starts.
 
 ## Entities
 
-In a position where the structural specification requires a named entity of
-a known kind, the entity is written as its IRI reference alone. These are the
-`class` of `DisjointUnion`, every `DataProperty`, every `AnnotationProperty`,
-every `Datatype`, the object property inside `ObjectInverseOf`, and a named
-`Individual`. The kind follows from the position, exactly as in
-Functional-Style Syntax.
-
-Where a position accepts either a named entity or a complex expression
-(`ClassExpression`, `ObjectPropertyExpression`, `DataRange`), a string is the
-named entity and an object is the expression:
+A named entity is written as its IRI reference alone. Its kind follows from the
+position, exactly as in Functional-Style Syntax. Where a position accepts
+either a named entity or a complex expression, a string is the named entity
+and an object is the expression:
 
 ```json
-{"type":"SubClassOf","subClassExpression":":Woman","superClassExpression":":Person"}
-{"type":"ObjectPropertyDomain","objectPropertyExpression":{"type":"ObjectInverseOf","objectProperty":":hasChild"},"domain":":Person"}
+{"SubClassOf": [":Woman", ":Person"]}
+{"ObjectPropertyDomain": [{"ObjectInverseOf": ":hasChild"}, ":Person"]}
 ```
 
-A string in these positions is the abbreviated form of the structural
-entity, not a different construct. It is the only exception to "one object
-per construct", and it does not lose any information.
-
-Only `Declaration` names the entity kind explicitly:
+Only a declaration names the entity kind. It is an axiom, and its key is the
+kind:
 
 ```json
-{"type":"Declaration","entity":{"type":"Class","entityIRI":":Person"}}
+{"Class": ":Person"}
 ```
-
-The `type` of an entity object is one of `Class`, `Datatype`,
-`ObjectProperty`, `DataProperty`, `AnnotationProperty` or
-`NamedIndividual`, and its only other member is `entityIRI`.
 
 ## Anonymous individuals
 
@@ -127,11 +114,11 @@ allows an `Individual`, an `AnnotationSubject` or an `AnnotationValue`.
 
 ## Literals
 
-A literal is always an object:
+A literal is always an object with named members, such as
+`{"lexicalForm": "51", "datatype": "xsd:integer"}`:
 
 | Member | Value | Required |
 | --- | --- | --- |
-| `type` | `"Literal"` | yes |
 | `lexicalForm` | any JSON string | yes |
 | `datatype` | IRI reference | no |
 | `langTag` | language tag ([BCP 47](https://www.rfc-editor.org/info/bcp47) syntax) | no |
@@ -148,6 +135,11 @@ A literal is always an object:
   OWL 2 (2012) Functional-Style Syntax and OWL/XML cannot express it. A
   writer converting a literal with a direction to either syntax MUST fail
   with error `E22`. It MUST NOT drop the direction.
+- Literals have no construct key. The structural specification gives them no
+  construct name, and two of the three optional members exclude each other, so
+  positions would be ambiguous: `["x", "en"]` does not say whether `en` is a
+  language. A literal is recognized by its position and by `lexicalForm`.
+  Member order is not significant.
 - `lexicalForm` is preserved exactly as written. `"007"^^xsd:integer` and
   `"7"^^xsd:integer` are different literals, as they are structurally.
 - A literal is never written as a bare JSON string, number or boolean, so a
@@ -155,8 +147,7 @@ A literal is always an object:
 
 ## Cardinalities
 
-A cardinality (the `cardinality` member of the six cardinality
-restrictions) is a JSON **string** of ASCII decimal digits with no leading
+A cardinality (the first argument of the six cardinality restrictions) is a JSON **string** of ASCII decimal digits with no leading
 zeros: `"0"`, `"1"`, `"18446744073709551616"`. JSON numbers are not allowed
 (error `E13`). The structural specification allows any non-negative integer,
 and many JSON implementations read numbers as IEEE 754 doubles, which cannot

@@ -1,2 +1,2 @@
-{"owlJson":"1","type":"Ontology"}
-{"type":"ClassAssertion","classExpression":"<http://e/A>","individual":"<http://e/a>","graph":"<urn:g:1>"}
+{"owlJson":"1"}
+{"ClassAssertion":["<http://e/A>","<http://e/a>"],"graph":"<urn:g:1>"}

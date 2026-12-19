@@ -1,2 +1,2 @@
-{"owlJson":"1","type":"Ontology"}
-{"type":"DataPropertyAssertion","dataPropertyExpression":"<http://e/p>","sourceIndividual":"<http://e/a>","targetValue":{"type":"Literal","lexicalForm":"x","langTag":"en","datatype":"xsd:string"}}
+{"owlJson":"1"}
+{"DataPropertyAssertion":["<http://e/p>","<http://e/a>",{"lexicalForm":"x","langTag":"en","datatype":"xsd:string"}]}
