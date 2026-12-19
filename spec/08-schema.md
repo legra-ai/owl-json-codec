@@ -2,11 +2,11 @@ Three [JSON Schema 2020-12](https://json-schema.org/draft/2020-12) documents
 describe the format. Each is self-contained, with all shared definitions under
 `$defs`:
 
-| Schema | Validates | Download |
+| Schema | Validates | Published as |
 | --- | --- | --- |
-| Header line | line 1 of a line document | [owl-json-header.schema.json](https://github.com/legra-ai/owl-json-codec/blob/main/schema/owl-json-header.schema.json) |
-| Axiom line | any later line of a line document | [owl-json-axiom.schema.json](https://github.com/legra-ai/owl-json-codec/blob/main/schema/owl-json-axiom.schema.json) |
-| Pretty document | a whole pretty document | [owl-json-document.schema.json](https://github.com/legra-ai/owl-json-codec/blob/main/schema/owl-json-document.schema.json) |
+| Header line | line 1 of a line document | [owl-json-header.schema.json](https://legra-ai.github.io/owl-json-codec/data/schemas/schema/owl-json-header.schema.json/) |
+| Axiom line | any later line of a line document | [owl-json-axiom.schema.json](https://legra-ai.github.io/owl-json-codec/data/schemas/schema/owl-json-axiom.schema.json/) |
+| Pretty document | a whole pretty document | [owl-json-document.schema.json](https://legra-ai.github.io/owl-json-codec/data/schemas/schema/owl-json-document.schema.json/) |
 
 Argument arrays are described by position with `prefixItems`. The schemas catch
 most errors. Some rules are beyond what a schema can
@@ -65,4 +65,5 @@ enums. It is not OWL/JSON. The codec maps between the two explicitly.
 The repository's `scripts/test_spec_artifacts.py` validates every example
 against these schemas. It checks that every file in `examples/invalid/` is
 rejected, that JCS order puts the construct key first, and that the pretty Primer document is equivalent to its line form
-under the rule in *Pretty form*. CI runs the script.
+under the rule in *Pretty form*. CI runs the script (see
+[Building and checking](https://legra-ai.github.io/owl-json-codec/docs/development/)).
