@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml)
 [![GraphArch](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/legra-ai/owl-json-codec/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://legra-ai.github.io/owl-json-codec/licenses/LICENSE/)
 
 OWL/JSON is a JSON serialization of the
 [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/). Each
@@ -23,22 +23,16 @@ crate is `publish = false`.
 | File extension | `.owj` |
 | Format version | `1` (Editor's Draft) |
 
-## Contents
+## Documentation
 
-- [`spec/`](https://github.com/legra-ai/owl-json-codec/tree/main/spec): the specification as Markdown sources, with the GraphArch
-  publication definitions in [`publication/`](https://github.com/legra-ai/owl-json-codec/tree/main/publication).
-  The GraphArch workflow renders it as a standards-style specification and
-  publishes it to the
-  [project site](https://legra-ai.github.io/owl-json-codec/).
-- [`schema/`](https://github.com/legra-ai/owl-json-codec/tree/main/schema): JSON Schema 2020-12 for the header line, the axiom line
-  and the single-document pretty form.
-- [`examples/`](https://github.com/legra-ai/owl-json-codec/tree/main/examples): the complete OWL 2 Primer ontology in both forms,
-  tricky cases, the named-graph extension, and invalid documents with their
-  expected error codes. The Primer imports an IRI that ends in `.owl`. That IRI
-  is the W3C's own. The media type decides the syntax of the imported document;
-  the suffix is only a last resort.
-- [`scripts/test_spec_artifacts.py`](https://github.com/legra-ai/owl-json-codec/tree/main/scripts/test_spec_artifacts.py): validates
-  the examples against the schemas. CI runs it.
+| Topic | Where |
+| --- | --- |
+| The format | [OWL/JSON specification](https://legra-ai.github.io/owl-json-codec/spec/owl-json/), an Editor's Draft |
+| JSON Schema 2020-12 | [Schemas](https://legra-ai.github.io/owl-json-codec/data/schemas/) for the header line, the axiom line and the pretty form |
+| Valid documents | [Examples](https://legra-ai.github.io/owl-json-codec/docs/examples/): the OWL 2 Primer ontology in both forms, tricky cases, import locations and the named-graph extension |
+| Documents a reader rejects | [Invalid examples](https://legra-ai.github.io/owl-json-codec/docs/invalid-examples/), each with its expected error code |
+| Sources, site build and checks | [Building and checking](https://legra-ai.github.io/owl-json-codec/docs/development/) |
+| Rust crate | [Code](https://legra-ai.github.io/owl-json-codec/code/) |
 
 ## Related projects
 
@@ -50,7 +44,7 @@ crate is `publish = false`.
 - [owl-profile-validator](https://github.com/legra-ai/owl-profile-validator)
 - [iri-namespace](https://github.com/legra-ai/iri-namespace)
 
-See the [OWL ecosystem map](https://github.com/legra-ai/owl-structural-model/blob/main/ECOSYSTEM.md).
+See the [OWL ecosystem map](https://legra-ai.github.io/owl-structural-model/ECOSYSTEM/).
 
 ## License
 

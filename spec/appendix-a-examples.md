@@ -8,8 +8,8 @@ left out, as writers SHOULD do. The Primer itself uses the undeclared
 standard prefix `rdfs:`, which works because the standard prefixes are
 predeclared. The full files are:
 
-- line form: [examples/primer.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/primer.owj)
-- pretty form: [examples/primer.pretty.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/primer.pretty.owj)
+- line form: [examples/primer.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#line-form)
+- pretty form: [examples/primer.pretty.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#pretty-form)
 
 The Primer is © 2012 W3C (MIT, ERCIM, Keio), used under the
 [W3C document license](https://www.w3.org/copyright/document-license-2023/).
@@ -77,7 +77,7 @@ from the Primer:
 
 ## Tricky cases
 
-The file [examples/tricky-annotations-anonymous.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/tricky-annotations-anonymous.owj)
+The file [examples/tricky-annotations-anonymous.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#tricky-cases)
 covers a version IRI, two imports, ontology annotations, an anonymous
 individual used both as an annotation value and as an assertion subject,
 annotations nested three deep, an RDF 1.2 right-to-left literal, an inverse
@@ -110,7 +110,7 @@ with both groups:
 
 ## Import locations
 
-The file [examples/import-locations.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/import-locations.owj)
+The file [examples/import-locations.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#import-locations)
 has one import with a relative, an `s3:` and an `https:` location, and one import with only
 its IRI (see *Import entries*):
 
@@ -121,12 +121,12 @@ its IRI (see *Import entries*):
 
 ## Named graphs
 
-The named-graph example [examples/graph-extension.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/graph-extension.owj)
+The named-graph example [examples/graph-extension.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#named-graphs)
 is shown in *Named-graph extension*.
 
 ## Invalid documents
 
-Each file in [examples/invalid/](https://github.com/legra-ai/owl-json-codec/blob/main/examples/invalid) must be rejected. The
+Each file in [examples/invalid/](https://legra-ai.github.io/owl-json-codec/docs/invalid-examples/) must be rejected. The
 file name starts with the expected error code:
 
 | File | Error |
