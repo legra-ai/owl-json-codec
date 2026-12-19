@@ -37,7 +37,7 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "#/$defs/IriReference"
+        "$ref": "#/$defs/Import"
       }
     },
     "annotations": {
@@ -90,6 +90,31 @@
         },
         {
           "pattern": "^(?!_:|@)[^<>\"{}|^`\\\\\\u0000-\\u0020:]*:[^<>\"{}|^`\\\\\\u0000-\\u0020]*$"
+        }
+      ]
+    },
+    "Location": {
+      "description": "URL reference (RFC 3986), absolute or relative, without angle brackets.",
+      "type": "string",
+      "pattern": "^([A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+$"
+    },
+    "Import": {
+      "description": "An import IRI, or an array of the import IRI and one or more locations in order of preference.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "type": "array",
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/IriReference"
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/Location"
+          }
         }
       ]
     },

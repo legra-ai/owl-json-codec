@@ -1,0 +1,2 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>","imports":[["<http://example.org/units>","units.ttl","https://example.org/files/units.ttl"],"<http://example.org/base>"]}
+{"Class":":Person"}

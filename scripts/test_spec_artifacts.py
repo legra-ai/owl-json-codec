@@ -29,6 +29,7 @@ RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 NEEDS_LANGUAGE = {
     form for name in ("langString", "dirLangString") for form in (f"rdf:{name}", f"<{RDF}{name}>")
 }
+LOCATION = Validator(SCHEMAS["header"]["$defs"]["Location"])
 QUANTIFIERS = {"DataSomeValuesFrom", "DataAllValuesFrom"}
 UNARY_ONLY = {"DataOneOf", "DatatypeRestriction"}
 ARITY_CARRIERS = {"DataIntersectionOf", "DataUnionOf", "DataComplementOf"}
@@ -66,6 +67,30 @@ def literal_errors(items):
     if len(rest) == 2 or rest[0] in DIRECTIONS or rest[0] in NEEDS_LANGUAGE:
         return ["E12"]
     return [] if IRI_REFERENCE.is_valid(rest[0]) else ["E10"]
+
+
+def import_errors(entries):
+    """Name the error in each import entry. The schema rejects all of these too."""
+    errors = []
+    for entry in entries:
+        iri, locations = entry, None
+        if isinstance(entry, list):
+            if len(entry) < 2:
+                errors.append("E26")
+                continue
+            iri, *locations = entry
+        if not IRI_REFERENCE.is_valid(iri):
+            errors.append("E10")
+        elif not all(LOCATION.is_valid(location) for location in locations or []):
+            errors.append("E26")
+    return errors
+
+
+def without_locations(header):
+    """The header as equivalence and the canonical form see it."""
+    if "imports" not in header:
+        return header
+    return {**header, "imports": [e[0] if isinstance(e, list) else e for e in header["imports"]]}
 
 
 def key_errors(node):
@@ -114,7 +139,10 @@ def check_lines(path):
     assert lines.pop() == "", f"{path.name} must end with LF"
     header, *axioms = [load_unique(line) for line in lines]
     messages = [e.message[:90] for e in HEADER.iter_errors(header)]
-    codes = key_errors(header.get("annotations", []))
+    # The pretty form has the same header, so its schema must agree.
+    pretty = DOCUMENT.is_valid({**header, "axioms": []})
+    expect(pretty == (not messages), f"{path.name}: header and document schemas disagree")
+    codes = import_errors(header.get("imports", [])) + key_errors(header.get("annotations", []))
     for axiom in axioms:
         messages += [e.message[:90] for e in AXIOM.iter_errors(axiom)]
         codes += key_errors(axiom)
@@ -141,6 +169,12 @@ for construct in CONSTRUCTS:
 for text in ("@", "@de", "@de:x", "@:x"):
     expect(not IRI_REFERENCE.is_valid(text), f"{text}: accepted as an IRI reference")
 
+for text in ("units.ttl", "../a/units.ttl", "/units", "https://e/f/units.ttl?v=1",
+             "file:///data/my%20units.ttl"):
+    expect(LOCATION.is_valid(text), f"{text}: rejected as a location")
+for text in ("", "<units.ttl>", "my units.ttl", "a%2", "a\\b", "\u00fcnits.ttl"):
+    expect(not LOCATION.is_valid(text), f"{text!r}: accepted as a location")
+
 # The header uses short names only. Names from earlier drafts are unknown members.
 HEADER_NAMES = {"owlJson", "extensions", "prefixes", "ontology", "version", "imports", "annotations"}
 expect(set(SCHEMAS["header"]["properties"]) == HEADER_NAMES, "header schema: wrong member names")
@@ -165,7 +199,9 @@ for path in sorted((ROOT / "examples").glob("*.owj")):
         messages, codes = [e.message[:90] for e in DOCUMENT.iter_errors(document)], []
         header = {k: v for k, v in document.items() if k != "axioms"}
         lines = check_lines(path.with_name(path.name.replace(".pretty", "")))[0]
-        expect([header, *document["axioms"]] == lines, f"{path.name}: differs from line form")
+        line_header, *line_axioms = lines
+        expect(without_locations(header) == without_locations(line_header)
+               and document["axioms"] == line_axioms, f"{path.name}: differs from line form")
         expect(list(document)[-1] == "axioms", f"{path.name}: axioms is not last")
     else:
         lines, messages, codes = check_lines(path)
@@ -174,7 +210,8 @@ for path in sorted((ROOT / "examples").glob("*.owj")):
         expect(HEADER.is_valid(jcs_header) and jcs_header == lines[0],
                f"{path.name}: header invalid in JCS order")
         if path.name != "primer.owj":  # the Primer's import IRI is the W3C's own
-            for iri in lines[0].get("imports", []):
+            # Only the import IRI must not suggest a format. A location may.
+            for iri in without_locations(lines[0]).get("imports", []):
                 last = iri.strip("<>").rsplit("/", 1)[-1]
                 expect("." not in last, f"{path.name}: import {iri} suggests a file format")
         for axiom in lines[1:]:

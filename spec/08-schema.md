@@ -26,7 +26,8 @@ check, and only a reader enforces them:
 - the arity of data ranges (`E25`);
 - duplicate member names (`E04`), which JSON Schema validators cannot see
   after parsing;
-- resource limits (`E24`).
+- resource limits (`E24`);
+- import resolution (the `I` codes), which is not part of reading a document.
 
 ## Relation to owl-structural-model
 

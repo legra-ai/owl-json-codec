@@ -6,9 +6,11 @@ application and is not defined here.
 
 A canonical writer produces the line form with these rules applied, in order:
 
-1. **Full IRIs.** Every IRI reference is written in full, as `<…>`. The
+1. **Full IRIs, no locations.** Every IRI reference is written in full, as `<…>`. The
    header has no `prefixes` member. Prefix choice therefore never affects the
-   hash.
+   hash. Every entry of `imports` is the import IRI alone:
+   `["<…>", "units.ttl"]` becomes `"<…>"`. Locations are retrieval hints, so
+   moving a file does not change the hash.
 2. **Literals.** Leave out the second item when it is the datatype `xsd:string`:
    `["abc", "xsd:string"]` becomes `["abc"]`. Write a `rdf:PlainLiteral` value
    as the corresponding lexical form and language tag, or as the lexical form

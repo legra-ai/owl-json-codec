@@ -71,7 +71,8 @@ needed.
    without loss of structure. This covers axiom annotations, nested
    annotations, anonymous individuals and their scope, typed and
    language-tagged literals, declarations, imports, and the ontology IRI and
-   version IRI. RDF 1.2 base direction is preserved in OWL/JSON; see
+   version IRI. Import locations, which are not part of the
+   ontology, exist only in OWL/JSON. RDF 1.2 base direction is preserved in OWL/JSON; see
    *Literals* for what happens when the target syntax cannot
    express it.
 3. **Real streaming.** In the canonical form, every line is a complete JSON

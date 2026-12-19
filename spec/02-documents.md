@@ -56,14 +56,17 @@ member, `axioms`, whose value is an array of axiom objects.
 **Equivalence.** A pretty document *P* and a line document *L* are
 equivalent when both of these hold:
 
-- line 1 of *L*, parsed, is equal as JSON to *P* without its `axioms` member;
+- line 1 of *L*, parsed, is equal as JSON to *P* without its `axioms` member,
+  after removing import locations from both (see *Import entries*);
 - for every *i*, line *i*+1 of *L*, parsed, is equal as JSON to element *i*
   of `P.axioms`, and both have the same number of axioms.
 
 "Equal as JSON" means same member names and values, and arrays with equal
 elements in the same order, ignoring member order and whitespace. Both
-documents must conform, so the construct key comes first in both. Converting between the two forms changes no value, no member and
-no axiom order. Both forms use the file extension `.owj`; each has its own
+documents must conform, so the construct key comes first in both.
+Removing locations turns the entry `["<…>", "units.ttl"]` into `"<…>"`. Locations
+do not affect equivalence, but a converter between the two forms MUST keep them.
+That conversion changes no value, no member and no axiom order. Both forms use the file extension `.owj`; each has its own
 media type (see *Media types and file extension*).
 A reader tells them apart from the first JSON value: a header that contains
 `axioms` starts a pretty document, and a header without `axioms` starts a line
@@ -87,7 +90,7 @@ The header line carries everything about the ontology that is not an axiom.
 | `prefixes` | object mapping prefix labels to absolute IRIs | no | none: syntax only, as in Functional-Style Syntax |
 | `ontology` | IRI reference | no | `ontologyIRI` |
 | `version` | IRI reference | no; requires `ontology` | `versionIRI` |
-| `imports` | non-empty array of IRI references | no | `directlyImportsDocuments` |
+| `imports` | non-empty array of import entries: an IRI reference, or an array of an IRI reference and locations (see *Import entries*) | no | `directlyImportsDocuments`; locations have none |
 | `annotations` | non-empty array of `Annotation` objects | no | `ontologyAnnotations` |
 
 An absent optional member means the association is empty. An empty array is
@@ -126,41 +129,149 @@ The `prefixes` member belongs to the header line, not to individual axiom
 lines. It is the only way to declare a prefix, and it applies to every line of
 the document, including the header itself.
 
+## Import entries
+
+Each entry of `imports` has one of two forms:
+
+| Entry | Meaning |
+| --- | --- |
+| `"<http://example.org/units>"` | the import IRI alone |
+| `["<http://example.org/units>", "units.ttl", "https://example.org/files/units.ttl"]` | the import IRI, then one or more locations to fetch it from, in order of preference |
+
+The **import IRI** identifies an ontology document, as in the structural
+specification, [§3.4](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Imports).
+Any absolute IRI is allowed, including a URL of a file:
+`"<https://example.org/files/units.ttl>"` and `"<file:///data/units.ttl>"` are
+import IRIs like any other. Many ontology IRIs cannot be retrieved, though, or do
+not lead to the ontology. Locations solve that: the import keeps the real
+ontology IRI and also says where the file is.
+
+A **location** is a URL reference
+([RFC 3986 §4.1](https://www.rfc-editor.org/rfc/rfc3986#section-4.1)):
+
+- It is written without angle brackets, and it is never a prefixed name:
+  `ex:units` is a URL with the scheme `ex`. Characters outside the URL
+  grammar, such as spaces, are percent-encoded.
+- It may be relative. The base is the URL from which the containing document was
+  retrieved, after any redirects
+  ([RFC 3986 §5.1](https://www.rfc-editor.org/rfc/rfc3986#section-5.1)). When there
+  is none, for example when reading from a pipe, the caller supplies a base.
+  Without one, the attempt fails with `I05`.
+- Writers SHOULD use relative locations for files that are kept with the
+  document. They keep working when the files are moved together or published.
+  A `file:` URL ties the document to one machine.
+- A Windows path such as `C:/data/units.ttl` is not a relative location: it parses
+  as a URL with the scheme `c`. Write `file:///C:/data/units.ttl`.
+
+An entry array that is empty, holds only the import IRI, or has an item that is not a
+valid location is an error (`E26`). An import with no locations is
+always written as a plain string. Two entries with the same import IRI, after
+prefix expansion, are one import, and their locations are tried in document order.
+
+Locations are retrieval hints. They are not part of the OWL 2 ontology, and
+ignoring them does not change its meaning, so they need no `extensions` entry.
+No other OWL 2 syntax can hold them. A converter to another syntax
+writes only the import IRI and MUST report notice `N02`.
+It MUST NOT drop locations silently. A tool that saves
+the document elsewhere should adjust its relative locations or warn about them.
+
 ## Resolving imports
 
-Each entry of `imports` is an IRI that identifies an ontology document, as in
-the structural specification,
-[§3.4](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Imports). It says
-nothing about the syntax of that document. An OWL/JSON ontology can import an
-ontology that is published only as RDF/XML, and the reverse.
+Reading a document never requires following its imports. When the caller asks for
+it, a reader tries these sources in order:
 
-- **Converters** MUST preserve every import IRI unchanged. Converting an
-  ontology to OWL/JSON does not turn its imports into `.owj` IRIs.
-- **Over HTTP**, a reader that follows imports SHOULD send an `Accept` header
-  ([RFC 9110 §12.5.1](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.1))
-  that prefers `application/owl+jsonl`, then `application/owl+json`, then the
-  other OWL syntaxes it supports:
+1. the caller's own mapping for the import IRI, if there is one;
+2. the entry's locations, in the order written;
+3. the import IRI itself.
 
-  ```text
-  Accept: application/owl+jsonl, application/owl+json;q=0.9, application/rdf+xml;q=0.5
-  ```
+The first attempt that succeeds ends the search. When an attempt fails, for any
+reason, the reader records it and tries the next. If all fail, resolving the
+import fails with `I01`, which lists every attempt in order with its source, URL
+and code. After a success, the reader SHOULD still make the failed attempts
+available to the caller, because they often point to a stale location.
 
-- **Local documents.** A caller MAY map an import IRI to another location, for
-  example `<http://example.org/units>` to the local file `units.owj`. This is
-  the redirection that the structural specification allows in
-  [§3.2](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Ontology_Documents),
-  and §3.4 notes that it does not change the importing document. As §3.2
-  requires, the result MUST be the same as if the document had been accessed
-  through the import IRI itself.
-- **Syntax.** The syntax of an imported document comes from the media type of
-  the response or from the caller's mapping. A reader MUST NOT derive it from
-  the suffix of an IRI. If neither source gives a supported syntax, resolving
-  that import fails with an error. The reader does not guess.
+This is the redirection that the structural specification allows in
+[§3.2](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Ontology_Documents): a
+tool may access an ontology document through a different IRI than its own. §3.4
+notes for a local cache that this does not change the importing document.
 
-After loading, §3.2 applies as for any OWL 2 tool: the ontology IRI or the
-version IRI of the imported ontology SHOULD equal the import IRI, whatever
-location it was read from. Reading a single document never requires following its
-imports.
+**Over HTTP**, a reader SHOULD send an `Accept` header
+([RFC 9110 §12.5.1](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.1))
+that prefers `application/owl+jsonl`, then `application/owl+json`, then the
+other OWL syntaxes it supports:
+
+```text
+Accept: application/owl+jsonl, application/owl+json;q=0.9, application/rdf+xml;q=0.5
+```
+
+**Identity.** §3.2 says that an ontology document SHOULD be accessible through its
+version IRI, or through its ontology IRI when it has no version IRI or is the
+current version. It also says that a redirected document SHOULD satisfy the same
+conditions.
+
+- For a document loaded from a location, OWL/JSON makes this a requirement: its
+  ontology IRI or its version IRI MUST equal the import IRI. Otherwise the attempt
+  fails with `I02`. That includes a document without an ontology IRI. A
+  location can easily point to the wrong file, and this check finds it.
+- For the caller's mapping and for the import IRI itself, the SHOULD of OWL 2
+  applies unchanged.
+
+**Syntax.** The syntax of a retrieved document is determined as follows:
+
+- An import IRI says nothing about syntax, and neither does its suffix. An
+  OWL/JSON ontology can import an ontology that is published only as RDF/XML, and
+  the reverse. Converters MUST preserve every import IRI unchanged.
+- The media type of the HTTP response decides, when it is useful. It is not
+  useful when it is absent, `text/plain` or `application/octet-stream`.
+- For a location only, when there is no useful media type, the suffix of the
+  location's path decides:
+
+  | Suffix | Syntax |
+  | --- | --- |
+  | `.owj` | OWL/JSON, either form |
+  | `.ofn` | Functional-Style Syntax |
+  | `.owx` | OWL/XML |
+  | `.omn` | Manchester Syntax |
+  | `.ttl` | Turtle |
+  | `.rdf`, `.owl` | RDF/XML, as the [OWL Web Ontology Language Reference, §2.3](https://www.w3.org/TR/owl-ref/#MIMEType) recommends |
+
+- For the caller's mapping, the caller states the syntax, or the media type
+  decides.
+- Otherwise the syntax is unknown and the attempt fails with `I03`. The reader does
+  not guess from the content.
+
+A plain `"<file:///data/units.ttl>"` is therefore a legal import, but it has neither
+a media type nor a usable suffix, so it loads only when the caller's
+mapping covers it. The same holds for an `https:` import IRI served as
+`text/plain`. To name a file that loads by itself, write an entry with a location.
+
+## Security considerations
+
+Imports let a document name resources for a reader to fetch. The document may be
+hostile, so these rules apply to locations, import IRIs and redirects alike:
+
+- **No network by default.** A reader MUST NOT fetch anything over the network
+  unless the caller has enabled it. Otherwise opening a document could reveal
+  that it was read, or reach servers on a private network. A caller that enables
+  fetching SHOULD be able to restrict schemes, hosts and address ranges.
+- **No step from network to local files.** A document retrieved over the network,
+  and anything it imports, MUST NOT cause a `file:` URL to be read, whether as
+  a location, as an import IRI or through a redirect. Only the caller's own mapping
+  may lead from such a document to a local file.
+- **Local documents.** A local document can name any file that its reader may read,
+  and on some systems a `file:` URL with a host opens a network connection. Readers MUST
+  treat a `file:` URL with a host other than `localhost` as network access.
+  They SHOULD let the caller limit local reads to given directories.
+- **Limits.** Readers MUST bound the number of redirects, the depth of imports, the
+  number of imported documents and the size of each document. Exceeding a limit
+  fails with `I06`.
+- **Cycles.** Import cycles are legal in OWL 2. A reader MUST load each import IRI
+  at most once per import closure, so that a cycle ends.
+- **Hashes do not cover locations.** The *Canonical form* leaves locations out. Two
+  documents with the same hash can name different locations, so a verified hash
+  says nothing about where imports are fetched from.
+
+An attempt that these rules forbid fails with `I04`, without any access.
 
 ## Media types and file extension
 
@@ -190,7 +301,11 @@ This section holds one registration template per media type, following
   ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259))
 - Security considerations: the content is data, not code. Reading a document
   does not require dereferencing any IRI it contains. A document can be large; readers
-  should bound the memory they spend on it.
+  should bound the memory they spend on it. A document can name URLs from which
+  its imports may be fetched, including `file:` URLs. Fetching is off unless the
+  caller enables it, a document from the network must not cause local files to
+  be read, and redirects, depth, size and cycles are bounded. See *Security
+  considerations* in this document.
 - Interoperability considerations: the content is one JSON text, the pretty
   form of OWL/JSON version `"1"`.
 - Published specification: this document

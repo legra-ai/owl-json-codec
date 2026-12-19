@@ -107,6 +107,19 @@ with both groups:
 {"HasKey":[":Account",[":heldBy",{"ObjectInverseOf":":issued"}],[":number"]]}
 ```
 
+## Import locations
+
+The file [examples/import-locations.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/import-locations.owj)
+has one import with a relative and an `https:` location, and one import with only
+its IRI (see *Import entries*):
+
+```json
+{"owlJson":"1","prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>","imports":[["<http://example.org/units>","units.ttl","https://example.org/files/units.ttl"],"<http://example.org/base>"]}
+{"Class":":Person"}
+```
+
+## Named graphs
+
 The named-graph example [examples/graph-extension.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/graph-extension.owj)
 is shown in *Named-graph extension*.
 
@@ -137,6 +150,7 @@ file name starts with the expected error code:
 | `E08-too-many-arguments.owj` | `E08` |
 | `E08-unpaired-facet.owj` | `E08` |
 | `E10-datatype-not-an-iri.owj` | `E10` |
+| `E10-location-as-import-iri.owj` | `E10` |
 | `E12-bad-direction.owj` | `E12` |
 | `E12-direction-after-datatype.owj` | `E12` |
 | `E12-direction-without-language.owj` | `E12` |
@@ -146,3 +160,7 @@ file name starts with the expected error code:
 | `E18-second-construct-key.owj` | `E18` |
 | `E20-undeclared-graph.owj` | `E20` |
 | `E25-data-range-arity.owj` | `E25` |
+| `E26-empty-import-entry.owj` | `E26` |
+| `E26-import-without-location.owj` | `E26` |
+| `E26-location-in-angle-brackets.owj` | `E26` |
+| `E26-location-not-a-string.owj` | `E26` |
