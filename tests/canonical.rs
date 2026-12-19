@@ -284,7 +284,7 @@ async fn order_and_form_do_not_matter() {
     let sorter = Sorter::new();
     for path in files("examples") {
         let name = name(&path);
-        if name.ends_with(".pretty.owj") {
+        if name.ends_with(".owj") {
             continue;
         }
         let text = std::fs::read_to_string(&path).expect("example");
@@ -298,8 +298,8 @@ async fn order_and_form_do_not_matter() {
         let path = format!("{}/examples/{name}", env!("CARGO_MANIFEST_DIR"));
         std::fs::read_to_string(path).expect("example")
     };
-    let lines = sorter.canonical_text(&read("primer.owj")).await;
-    let pretty = sorter.canonical_text(&read("primer.pretty.owj")).await;
+    let lines = sorter.canonical_text(&read("primer.owjl")).await;
+    let pretty = sorter.canonical_text(&read("primer.owj")).await;
     assert_eq!(lines.expect("canonical"), pretty.expect("canonical"));
 }
 

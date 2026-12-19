@@ -10,8 +10,17 @@ pub enum DocumentForm {
 }
 
 impl DocumentForm {
-    /// The file extension of both forms, without its dot.
-    pub const FILE_EXTENSION: &'static str = "owj";
+    /// The extension, without its dot, of a file that holds this form.
+    ///
+    /// A writer must use it for the files it makes. It says nothing about a
+    /// file to read: there the first JSON value decides.
+    #[must_use]
+    pub const fn file_extension(self) -> &'static str {
+        match self {
+            Self::Lines => "owjl",
+            Self::Pretty => "owj",
+        }
+    }
 
     /// The media type of this form.
     #[must_use]
