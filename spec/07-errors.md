@@ -35,23 +35,26 @@ across editorial revisions of this specification.
 | `E26` | An import entry is neither a string nor an array of an import IRI and at least one location, or a location is not a URL reference. Examples are `[]`, an array with only the import IRI, and a location in angle brackets. |
 
 Resolving imports is a separate step from reading a document, with its own codes.
-`I02` to `I07` describe one failed attempt; `I01` reports the import as a whole
+`I02` to `I08` describe one failed attempt; `I01` reports the import as a whole
 (see *Resolving imports*).
 
 | Code | Import resolution failure |
 | --- | --- |
 | `I01` | Every attempt to load the import failed. It lists each attempt with its source, URL and code. |
-| `I02` | The document loaded from a location has neither an ontology IRI nor a version IRI equal to the import IRI. |
+| `I02` | The document loaded from a location declares an ontology IRI, but neither that nor its version IRI equals the import IRI. |
 | `I03` | The syntax of the retrieved document is unknown or not supported. |
-| `I04` | The access is not permitted: network fetching is not enabled, a document from the network leads to a `file:` URL, or the caller's policy forbids it. |
+| `I04` | The access is not permitted: network fetching is not enabled, a document from the network leads to a `file:` URL, the URL contains credentials, or the caller's policy forbids it. |
 | `I05` | A relative location has no base URL. |
 | `I06` | A limit on redirects, import depth, number of documents or document size was exceeded. |
 | `I07` | The document could not be retrieved, or it is not valid in its syntax. It carries the underlying error. |
+| `I08` | The URL scheme is not supported by the reader or its caller. It names the scheme. |
 
 | Notice | Meaning |
 | --- | --- |
 | `N01` | Named graphs flattened: an explicitly requested union of graphs. It reports the number of distinct graphs. |
 | `N02` | Import locations dropped: the target syntax cannot hold them. It lists each affected import IRI with its locations. |
+| `N03` | An imported document declares no ontology IRI, so its identity could not be checked. It names the import IRI and the URL that was read. |
+| `N04` | A document read from the import IRI itself, or through the caller's mapping, declares other IRIs. It names the import IRI, the URL that was read and the declared IRIs. |
 
 Global restrictions of the structural specification (§11) are not syntax
 errors. Examples are the restriction on simple roles and the restrictions on

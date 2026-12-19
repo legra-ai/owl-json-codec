@@ -3,6 +3,7 @@
 - [OWL 2 Web Ontology Language Structural Specification and Functional-Style Syntax (Second Edition)](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/). W3C Recommendation, 11 December 2012.
 - [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259): The JavaScript Object Notation (JSON) Data Interchange Format.
 - [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986): Uniform Resource Identifier (URI): Generic Syntax. Import locations.
+- [RFC 8089](https://www.rfc-editor.org/rfc/rfc8089): The "file" URI Scheme.
 - [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110): HTTP Semantics. The `Accept` header.
 - [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785): JSON Canonicalization Scheme (JCS).
 - [RFC 3987](https://www.rfc-editor.org/rfc/rfc3987): Internationalized Resource Identifiers (IRIs).

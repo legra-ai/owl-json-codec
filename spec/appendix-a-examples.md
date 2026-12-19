@@ -14,9 +14,10 @@ predeclared. The full files are:
 The Primer is © 2012 W3C (MIT, ERCIM, Keio), used under the
 [W3C document license](https://www.w3.org/copyright/document-license-2023/).
 **The import IRI is the Primer's own.** `<http://example.org/otherOntologies/families.owl>`
-is copied unchanged from the W3C example. Its `.owl` ending does not mean that
-the imported document is RDF/XML, or that OWL/JSON ontologies import `.owl` files
-(see *Resolving imports*).
+is copied unchanged from the W3C example. Its `.owl` ending does not state that
+the imported document is RDF/XML: the media type of the response decides, and the
+suffix is only a last resort when there is no useful one. Nor does it mean that
+OWL/JSON ontologies import `.owl` files (see *Resolving imports*).
 
 Selected lines, each a complete line of the line form:
 
@@ -110,11 +111,11 @@ with both groups:
 ## Import locations
 
 The file [examples/import-locations.owj](https://github.com/legra-ai/owl-json-codec/blob/main/examples/import-locations.owj)
-has one import with a relative and an `https:` location, and one import with only
+has one import with a relative, an `s3:` and an `https:` location, and one import with only
 its IRI (see *Import entries*):
 
 ```json
-{"owlJson":"1","prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>","imports":[["<http://example.org/units>","units.ttl","https://example.org/files/units.ttl"],"<http://example.org/base>"]}
+{"owlJson":"1","prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>","imports":[["<http://example.org/units>","units.ttl","s3://example-bucket/onto/units.ttl","https://example.org/files/units.ttl"],"<http://example.org/base>"]}
 {"Class":":Person"}
 ```
 

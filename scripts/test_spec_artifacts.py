@@ -170,7 +170,7 @@ for text in ("@", "@de", "@de:x", "@:x"):
     expect(not IRI_REFERENCE.is_valid(text), f"{text}: accepted as an IRI reference")
 
 for text in ("units.ttl", "../a/units.ttl", "/units", "https://e/f/units.ttl?v=1",
-             "file:///data/my%20units.ttl"):
+             "file:///data/my%20units.ttl", "s3://example-bucket/onto/units.ttl"):
     expect(LOCATION.is_valid(text), f"{text}: rejected as a location")
 for text in ("", "<units.ttl>", "my units.ttl", "a%2", "a\\b", "\u00fcnits.ttl"):
     expect(not LOCATION.is_valid(text), f"{text!r}: accepted as a location")

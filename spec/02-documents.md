@@ -159,9 +159,47 @@ A **location** is a URL reference
   Without one, the attempt fails with `I05`.
 - Writers SHOULD use relative locations for files that are kept with the
   document. They keep working when the files are moved together or published.
-  A `file:` URL ties the document to one machine.
+  An absolute `file:` URL ties the document to one machine.
 - A Windows path such as `C:/data/units.ttl` is not a relative location: it parses
   as a URL with the scheme `c`. Write `file:///C:/data/units.ttl`.
+
+**`file:` URLs and relative references.** The part between `//` and the next `/` is
+a host, not a directory ([RFC 8089](https://www.rfc-editor.org/rfc/rfc8089)):
+
+| Written | Meaning |
+| --- | --- |
+| `file:///data/units.ttl` | absolute, with an empty host: the file `/data/units.ttl` on this machine |
+| `file://server/data/units.ttl` | the file `/data/units.ttl` on the host `server` |
+| `file://units.ttl` | a common mistake: the host `units.ttl` and no file name |
+| `units.ttl` | relative: next to the containing document |
+
+There is no relative `file:` URL. To name a file next to the document, write the
+relative reference alone. It resolves against the document's own URL:
+
+| Location | In `/data/family.owj` | In `https://example.org/onto/family.owj` |
+| --- | --- | --- |
+| `units.ttl` | `file:///data/units.ttl` | `https://example.org/onto/units.ttl` |
+| `../shared/units.ttl` | `file:///shared/units.ttl` | `https://example.org/shared/units.ttl` |
+
+An import IRI is never relative. Only locations can be.
+
+**URL schemes.** A location, or an import IRI that is fetched directly, may use any
+URL scheme. This document defines the behaviour for `https`, `http` and `file`.
+
+- Any other scheme, such as `s3://example-bucket/onto/units.ttl`, is valid in a
+  document. It is fetched only if the reader or its caller provides support for that
+  scheme. Otherwise the attempt fails with `I08` and the reader tries the next
+  one. An unsupported scheme is never a reason to reject the document.
+- `s3` is a widely used convention, not a scheme in the
+  [IANA registry](https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml). In
+  it, the host is the bucket and the path, without its leading `/`, is the object key.
+- Credentials, region and endpoint come from the caller, never from the document.
+- Relative locations resolve in the same way for every scheme with this `//` structure. In
+  `s3://example-bucket/onto/family.owj`, `units.ttl` means
+  `s3://example-bucket/onto/units.ttl` and `../shared/units.ttl` means
+  `s3://example-bucket/shared/units.ttl`. Any number of `../` stays in the same bucket. Some
+  URL libraries resolve relative references only for schemes they know, so
+  readers MUST apply RFC 3986 §5.2 to `s3` as well.
 
 An entry array that is empty, holds only the import IRI, or has an item that is not a
 valid location is an error (`E26`). An import with no locations is
@@ -204,46 +242,62 @@ other OWL syntaxes it supports:
 Accept: application/owl+jsonl, application/owl+json;q=0.9, application/rdf+xml;q=0.5
 ```
 
-**Identity.** §3.2 says that an ontology document SHOULD be accessible through its
-version IRI, or through its ontology IRI when it has no version IRI or is the
-current version. It also says that a redirected document SHOULD satisfy the same
-conditions.
+**Identity.** A location can easily point to the wrong file, so a reader compares
+the import IRI with the ontology IRI and the version IRI of the document it loaded:
 
-- For a document loaded from a location, OWL/JSON makes this a requirement: its
-  ontology IRI or its version IRI MUST equal the import IRI. Otherwise the attempt
-  fails with `I02`. That includes a document without an ontology IRI. A
-  location can easily point to the wrong file, and this check finds it.
-- For the caller's mapping and for the import IRI itself, the SHOULD of OWL 2
-  applies unchanged.
+| The loaded document declares | From a location | From the import IRI itself or the caller's mapping |
+| --- | --- | --- |
+| the import IRI, as its ontology IRI or version IRI | accepted | accepted |
+| no ontology IRI | accepted with notice `N03` | accepted with notice `N03` |
+| other IRIs only | attempt fails with `I02` | accepted with notice `N04` |
+
+The structural specification allows each acceptance. By §3.2, a document without an
+ontology IRI MAY be accessible via any IRI. For other documents, §3.2 says only that
+they SHOULD be accessible via their version IRI, or via their ontology IRI when
+they have no version IRI or are the current version. It does not forbid access via
+a further IRI, such as the URL of a file, and §3.4 defines an import as the IRI
+of a document. A plain import of `<file:///data/units.ttl>` therefore works
+when that file declares `<http://example.org/units>`. The notice tells
+the caller that the two differ.
+
+The rule for locations is stricter than OWL 2. An entry with
+locations states which ontology it expects, so a file that declares another one
+is the wrong file.
 
 **Syntax.** The syntax of a retrieved document is determined as follows:
 
-- An import IRI says nothing about syntax, and neither does its suffix. An
-  OWL/JSON ontology can import an ontology that is published only as RDF/XML, and
-  the reverse. Converters MUST preserve every import IRI unchanged.
-- The media type of the HTTP response decides, when it is useful. It is not
-  useful when it is absent, `text/plain` or `application/octet-stream`.
-- For a location only, when there is no useful media type, the suffix of the
-  location's path decides:
+1. The caller's mapping decides, when it states the syntax.
+2. Otherwise the media type decides, when it is useful. It is the one that the HTTP
+   response, or the store behind another scheme, gives for the document. It is
+   not useful when it is absent, `text/plain`, `application/octet-stream` or
+   `binary/octet-stream`, which some object stores use by default. Local files
+   have none.
+3. Otherwise, as a last resort, the file name suffix decides. It is taken from the
+   path of the URL that was read, whether that URL came from the mapping, a location
+   or the import IRI:
 
-  | Suffix | Syntax |
-  | --- | --- |
-  | `.owj` | OWL/JSON, either form |
-  | `.ofn` | Functional-Style Syntax |
-  | `.owx` | OWL/XML |
-  | `.omn` | Manchester Syntax |
-  | `.ttl` | Turtle |
-  | `.rdf`, `.owl` | RDF/XML, as the [OWL Web Ontology Language Reference, §2.3](https://www.w3.org/TR/owl-ref/#MIMEType) recommends |
+   | Suffix | Syntax |
+   | --- | --- |
+   | `.owj` | OWL/JSON, either form |
+   | `.ofn` | Functional-Style Syntax |
+   | `.owx` | OWL/XML |
+   | `.omn` | Manchester Syntax |
+   | `.ttl` | Turtle |
+   | `.rdf`, `.owl` | RDF/XML, as the [OWL Web Ontology Language Reference, §2.3](https://www.w3.org/TR/owl-ref/#MIMEType) recommends |
 
-- For the caller's mapping, the caller states the syntax, or the media type
-  decides.
-- Otherwise the syntax is unknown and the attempt fails with `I03`. The reader does
-  not guess from the content.
+4. Otherwise the syntax is unknown and the attempt fails with `I03`. The reader does
+   not guess from the content.
 
-A plain `"<file:///data/units.ttl>"` is therefore a legal import, but it has neither
-a media type nor a usable suffix, so it loads only when the caller's
-mapping covers it. The same holds for an `https:` import IRI served as
-`text/plain`. To name a file that loads by itself, write an entry with a location.
+These rules apply to every URL scheme. The suffix never overrides the mapping or a useful media type. A server may
+answer a request for `<http://example.org/units.owl>` with
+`application/owl+jsonl`, and the document is then OWL/JSON. The suffix of an import
+IRI is thus no statement about syntax by the importing ontology: an OWL/JSON
+ontology can import an ontology that is published only as RDF/XML, and the
+reverse. Converters MUST preserve every import IRI unchanged.
+
+Plain imports of files work by these rules. `"<file:///data/units.ttl>"` is read as
+Turtle, and so is `"<https://example.org/files/units.ttl>"` served as `text/plain`.
+Both are subject to the *Security considerations* below.
 
 ## Security considerations
 
@@ -252,8 +306,15 @@ hostile, so these rules apply to locations, import IRIs and redirects alike:
 
 - **No network by default.** A reader MUST NOT fetch anything over the network
   unless the caller has enabled it. Otherwise opening a document could reveal
-  that it was read, or reach servers on a private network. A caller that enables
-  fetching SHOULD be able to restrict schemes, hosts and address ranges.
+  that it was read, or reach servers on a private network. Every scheme
+  that leads to another machine counts as network access, including `s3`. A caller that enables
+  fetching SHOULD be able to restrict schemes, hosts, buckets and address ranges.
+- **Credentials.** A reader MUST NOT use the caller's credentials for a host or
+  bucket that the caller has not allowed them for, whichever document names it and
+  also after a redirect. A document from the network could otherwise read
+  private data with the caller's rights. Readers MUST NOT take credentials
+  from a document, including user information in a URL such as
+  `https://user:secret@example.org/`; that attempt fails with `I04`.
 - **No step from network to local files.** A document retrieved over the network,
   and anything it imports, MUST NOT cause a `file:` URL to be read, whether as
   a location, as an import IRI or through a redirect. Only the caller's own mapping
