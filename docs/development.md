@@ -15,7 +15,7 @@ nav_order: 3
 | `examples/` | valid documents | [Examples](examples.md) |
 | `examples/invalid/` | documents a reader must reject | [Invalid examples](invalid-examples.md) |
 | `docs/` | these pages | Documentation |
-| `src/` | the Rust crate, still without the codec | [Code](https://legra-ai.github.io/owl-json-codec/code/) |
+| `src/` | the Rust crate | [Code](https://legra-ai.github.io/owl-json-codec/code/) |
 
 ## The site
 
@@ -32,7 +32,7 @@ specification sources out of the documentation pages.
 
 ## Checks
 
-CI runs three scripts besides the Rust checks:
+CI runs four scripts besides the Rust checks:
 
 - `scripts/test_spec_artifacts.py` validates every example against the
   schemas. It checks that every invalid example is rejected, that JCS order
@@ -42,10 +42,13 @@ CI runs three scripts besides the Rust checks:
   example file and that no page links to a file of this repository on GitHub.
 - `scripts/test_grapharch_pages.py` checks the GitHub Pages publication
   contract of the workflow.
+- `scripts/test_package.py` runs the tests of the crate exactly as Cargo
+  packages it.
 
 ```sh
 python3 -m pip install --user 'jsonschema>=4.18,<5'
 python3 scripts/test_spec_artifacts.py
 python3 scripts/test_documentation.py
 python3 scripts/test_grapharch_pages.py
+python3 scripts/test_package.py
 ```

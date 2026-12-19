@@ -1,6 +1,7 @@
 # owl-json-codec
 
 [![CI](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/owl-json-codec.svg)](https://crates.io/crates/owl-json-codec)
 [![GraphArch](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml/badge.svg)](https://github.com/legra-ai/owl-json-codec/actions/workflows/grapharch.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://legra-ai.github.io/owl-json-codec/licenses/LICENSE/)
 
@@ -11,11 +12,46 @@ name as its key and the arguments in Functional-Style Syntax order, as in
 `{"SubClassOf": [":Father", ":Man"]}`. The canonical form is JSON
 Lines: a header line, then one axiom per line.
 
-This repository currently holds the **specification only**. The codec
-implementation, a Rust crate reading and writing OWL/JSON with
+This repository holds the specification and its implementation, a Rust crate
+that reads and writes OWL/JSON as
 [`owl-structural-model`](https://crates.io/crates/owl-structural-model)
-values, follows after the specification has been reviewed. Until then the
-crate is `publish = false`.
+values:
+
+- `OwlJsonReader` pulls the header and then one axiom at a time from any Tokio
+  `AsyncRead`, in either form. Memory follows the largest axiom, not the
+  document. Every rejected document gives the specification's error code, a
+  position and a JSON path.
+- `OwlJsonWriter` writes either form, one axiom at a time, and waits when the
+  destination is slow.
+- `CanonicalWriter` writes the canonical form, whose bytes are the same for
+  every order, form and choice of prefixes. It sorts on disk through
+  [`sort-governor`](https://crates.io/crates/sort-governor) when the axioms do
+  not fit in memory.
+
+```rust
+use iri_rfc3987::Iri;
+use owl_json_codec::{DocumentForm, OwlJsonReader, OwlJsonWriter, ReadOptions};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let source = tokio::fs::File::open("family.owjl").await?;
+    let target = tokio::fs::File::create("family.owj").await?;
+    // Names the document, to keep its anonymous individuals apart from others.
+    let scope = Iri::parse("urn:example:family")?.into();
+
+    let mut reader = OwlJsonReader::new(source, scope, ReadOptions::default());
+    let mut writer = OwlJsonWriter::new(target, DocumentForm::Pretty);
+    writer.write_header(reader.header().await?).await?;
+    while let Some(entry) = reader.next_axiom().await? {
+        writer.write_entry(&entry).await?;
+    }
+    writer.finish().await?;
+    Ok(())
+}
+```
+
+Imports and their locations are read, exposed and written back. The crate does
+not load the imported documents.
 
 | Item | Value |
 | --- | --- |
@@ -32,7 +68,7 @@ crate is `publish = false`.
 | Valid documents | [Examples](https://legra-ai.github.io/owl-json-codec/docs/examples/): the OWL 2 Primer ontology in both forms, tricky cases, import locations and the named-graph extension |
 | Documents a reader rejects | [Invalid examples](https://legra-ai.github.io/owl-json-codec/docs/invalid-examples/), each with its expected error code |
 | Sources, site build and checks | [Building and checking](https://legra-ai.github.io/owl-json-codec/docs/development/) |
-| Rust crate | [Code](https://legra-ai.github.io/owl-json-codec/code/) |
+| Rust crate | [API](https://docs.rs/owl-json-codec) and [code](https://legra-ai.github.io/owl-json-codec/code/) |
 
 ## Related projects
 

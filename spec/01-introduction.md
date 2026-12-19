@@ -93,7 +93,7 @@ alternative "JSON-OWL" was considered and rejected.
 | Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (canonical line form) |
 | File extensions | `.owj` (pretty form), matching `.ofn` (Functional), `.owx` (OWL/XML) and `.omn` (Manchester); `.owjl` (canonical line form), as `.jsonl` is to `.json` |
 | Format version | `1`, in the header member `owlJson` |
-| Reference implementation | Rust crate `owl-json-codec` (to follow) |
+| Reference implementation | Rust crate [`owl-json-codec`](https://crates.io/crates/owl-json-codec) |
 
 ## Notation
 
