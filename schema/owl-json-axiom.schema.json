@@ -1,0 +1,1864 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://legra-ai.github.io/owl-json-codec/schema/1/axiom.schema.json",
+  "title": "OWL/JSON 1 axiom line",
+  "$ref": "#/$defs/Axiom",
+  "$defs": {
+    "IriReference": {
+      "description": "Full IRI in angle brackets, or a prefixed name (spec section 5).",
+      "type": "string",
+      "anyOf": [
+        {
+          "pattern": "^<[^<>\"{}|^`\\\\\\u0000-\\u0020]+>$"
+        },
+        {
+          "pattern": "^(?!_:)[^<>\"{}|^`\\\\\\u0000-\\u0020:]*:[^<>\"{}|^`\\\\\\u0000-\\u0020]*$"
+        }
+      ]
+    },
+    "AnonymousIndividual": {
+      "type": "string",
+      "pattern": "^_:[^\\u0000-\\u0020<>\"{}|^`\\\\]+$"
+    },
+    "Cardinality": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "Literal": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Literal"
+        },
+        "lexicalForm": {
+          "type": "string"
+        },
+        "datatype": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "langTag": {
+          "type": "string",
+          "pattern": "^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$"
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "lexicalForm"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "langTag"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "datatype"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "direction"
+            ]
+          },
+          "then": {
+            "required": [
+              "langTag"
+            ]
+          }
+        }
+      ]
+    },
+    "Individual": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/AnonymousIndividual"
+        }
+      ]
+    },
+    "AnnotationSubject": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/AnonymousIndividual"
+        }
+      ]
+    },
+    "AnnotationValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/AnonymousIndividual"
+        },
+        {
+          "$ref": "#/$defs/Literal"
+        }
+      ]
+    },
+    "Annotation": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Annotation"
+        },
+        "annotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "annotationValue": {
+          "$ref": "#/$defs/AnnotationValue"
+        },
+        "annotationAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        }
+      },
+      "required": [
+        "type",
+        "annotationProperty",
+        "annotationValue"
+      ],
+      "additionalProperties": false
+    },
+    "Annotations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/Annotation"
+      }
+    },
+    "ObjectInverseOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectInverseOf"
+        },
+        "objectProperty": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectProperty"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectPropertyExpression": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/ObjectInverseOf"
+        }
+      ]
+    },
+    "ObjectPropertyChain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectPropertyChain"
+        },
+        "objectPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectPropertyExpression"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "SubObjectPropertyExpression": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        {
+          "$ref": "#/$defs/ObjectPropertyChain"
+        }
+      ]
+    },
+    "FacetRestriction": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "FacetRestriction"
+        },
+        "constrainingFacet": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "restrictionValue": {
+          "$ref": "#/$defs/Literal"
+        }
+      },
+      "required": [
+        "type",
+        "constrainingFacet",
+        "restrictionValue"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectIntersectionOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectIntersectionOf"
+        },
+        "classExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassExpression"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "classExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectUnionOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectUnionOf"
+        },
+        "classExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassExpression"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "classExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectComplementOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectComplementOf"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "classExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectOneOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectOneOf"
+        },
+        "individuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Individual"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "individuals"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectSomeValuesFrom": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectSomeValuesFrom"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "classExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectAllValuesFrom": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectAllValuesFrom"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "classExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectHasValue": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectHasValue"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "individual": {
+          "$ref": "#/$defs/Individual"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "individual"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectHasSelf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectHasSelf"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectMinCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectMinCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectMaxCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectMaxCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectExactCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectExactCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "DataSomeValuesFrom": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataSomeValuesFrom"
+        },
+        "dataPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IriReference"
+          },
+          "minItems": 1
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpressions",
+        "dataRange"
+      ],
+      "additionalProperties": false
+    },
+    "DataAllValuesFrom": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataAllValuesFrom"
+        },
+        "dataPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IriReference"
+          },
+          "minItems": 1
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpressions",
+        "dataRange"
+      ],
+      "additionalProperties": false
+    },
+    "DataHasValue": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataHasValue"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "literal": {
+          "$ref": "#/$defs/Literal"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression",
+        "literal"
+      ],
+      "additionalProperties": false
+    },
+    "DataMinCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataMinCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "dataPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "DataMaxCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataMaxCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "dataPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "DataExactCardinality": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataExactCardinality"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/Cardinality"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "cardinality",
+        "dataPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ClassExpression": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/ObjectIntersectionOf"
+        },
+        {
+          "$ref": "#/$defs/ObjectUnionOf"
+        },
+        {
+          "$ref": "#/$defs/ObjectComplementOf"
+        },
+        {
+          "$ref": "#/$defs/ObjectOneOf"
+        },
+        {
+          "$ref": "#/$defs/ObjectSomeValuesFrom"
+        },
+        {
+          "$ref": "#/$defs/ObjectAllValuesFrom"
+        },
+        {
+          "$ref": "#/$defs/ObjectHasValue"
+        },
+        {
+          "$ref": "#/$defs/ObjectHasSelf"
+        },
+        {
+          "$ref": "#/$defs/ObjectMinCardinality"
+        },
+        {
+          "$ref": "#/$defs/ObjectMaxCardinality"
+        },
+        {
+          "$ref": "#/$defs/ObjectExactCardinality"
+        },
+        {
+          "$ref": "#/$defs/DataSomeValuesFrom"
+        },
+        {
+          "$ref": "#/$defs/DataAllValuesFrom"
+        },
+        {
+          "$ref": "#/$defs/DataHasValue"
+        },
+        {
+          "$ref": "#/$defs/DataMinCardinality"
+        },
+        {
+          "$ref": "#/$defs/DataMaxCardinality"
+        },
+        {
+          "$ref": "#/$defs/DataExactCardinality"
+        }
+      ]
+    },
+    "DataIntersectionOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataIntersectionOf"
+        },
+        "dataRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataRange"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "dataRanges"
+      ],
+      "additionalProperties": false
+    },
+    "DataUnionOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataUnionOf"
+        },
+        "dataRanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataRange"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "type",
+        "dataRanges"
+      ],
+      "additionalProperties": false
+    },
+    "DataComplementOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataComplementOf"
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        }
+      },
+      "required": [
+        "type",
+        "dataRange"
+      ],
+      "additionalProperties": false
+    },
+    "DataOneOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataOneOf"
+        },
+        "literals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Literal"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "literals"
+      ],
+      "additionalProperties": false
+    },
+    "DatatypeRestriction": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DatatypeRestriction"
+        },
+        "datatype": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "restrictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FacetRestriction"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "type",
+        "datatype",
+        "restrictions"
+      ],
+      "additionalProperties": false
+    },
+    "DataRange": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IriReference"
+        },
+        {
+          "$ref": "#/$defs/DataIntersectionOf"
+        },
+        {
+          "$ref": "#/$defs/DataUnionOf"
+        },
+        {
+          "$ref": "#/$defs/DataComplementOf"
+        },
+        {
+          "$ref": "#/$defs/DataOneOf"
+        },
+        {
+          "$ref": "#/$defs/DatatypeRestriction"
+        }
+      ]
+    },
+    "Entity": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "Class",
+            "Datatype",
+            "ObjectProperty",
+            "DataProperty",
+            "AnnotationProperty",
+            "NamedIndividual"
+          ]
+        },
+        "entityIRI": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "entityIRI"
+      ],
+      "additionalProperties": false
+    },
+    "Declaration": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "Declaration"
+        },
+        "entity": {
+          "$ref": "#/$defs/Entity"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "entity"
+      ],
+      "additionalProperties": false
+    },
+    "SubClassOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SubClassOf"
+        },
+        "subClassExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "superClassExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "subClassExpression",
+        "superClassExpression"
+      ],
+      "additionalProperties": false
+    },
+    "EquivalentClasses": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "EquivalentClasses"
+        },
+        "classExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassExpression"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "classExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "DisjointClasses": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DisjointClasses"
+        },
+        "classExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassExpression"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "classExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "DisjointUnion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DisjointUnion"
+        },
+        "class": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "disjointClassExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClassExpression"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "class",
+        "disjointClassExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "SubObjectPropertyOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SubObjectPropertyOf"
+        },
+        "subObjectPropertyExpression": {
+          "$ref": "#/$defs/SubObjectPropertyExpression"
+        },
+        "superObjectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "subObjectPropertyExpression",
+        "superObjectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "EquivalentObjectProperties": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "EquivalentObjectProperties"
+        },
+        "objectPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectPropertyExpression"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "DisjointObjectProperties": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DisjointObjectProperties"
+        },
+        "objectPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectPropertyExpression"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "InverseObjectProperties": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "InverseObjectProperties"
+        },
+        "objectPropertyExpression1": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "objectPropertyExpression2": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression1",
+        "objectPropertyExpression2"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectPropertyDomain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectPropertyDomain"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "domain": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "domain"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectPropertyRange": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectPropertyRange"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "range": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "FunctionalObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "FunctionalObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "InverseFunctionalObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "InverseFunctionalObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "ReflexiveObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ReflexiveObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "IrreflexiveObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "IrreflexiveObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "SymmetricObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SymmetricObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "AsymmetricObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "AsymmetricObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "TransitiveObjectProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "TransitiveObjectProperty"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "SubDataPropertyOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SubDataPropertyOf"
+        },
+        "subDataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "superDataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "subDataPropertyExpression",
+        "superDataPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "EquivalentDataProperties": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "EquivalentDataProperties"
+        },
+        "dataPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IriReference"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "DisjointDataProperties": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DisjointDataProperties"
+        },
+        "dataPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IriReference"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "DataPropertyDomain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataPropertyDomain"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "domain": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression",
+        "domain"
+      ],
+      "additionalProperties": false
+    },
+    "DataPropertyRange": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataPropertyRange"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "range": {
+          "$ref": "#/$defs/DataRange"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "FunctionalDataProperty": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "FunctionalDataProperty"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression"
+      ],
+      "additionalProperties": false
+    },
+    "DatatypeDefinition": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DatatypeDefinition"
+        },
+        "datatype": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "dataRange": {
+          "$ref": "#/$defs/DataRange"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "datatype",
+        "dataRange"
+      ],
+      "additionalProperties": false
+    },
+    "HasKey": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "HasKey"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "objectPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectPropertyExpression"
+          }
+        },
+        "dataPropertyExpressions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/IriReference"
+          }
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "classExpression",
+        "objectPropertyExpressions",
+        "dataPropertyExpressions"
+      ],
+      "additionalProperties": false
+    },
+    "SameIndividual": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SameIndividual"
+        },
+        "individuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Individual"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "individuals"
+      ],
+      "additionalProperties": false
+    },
+    "DifferentIndividuals": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DifferentIndividuals"
+        },
+        "individuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Individual"
+          },
+          "minItems": 2
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "individuals"
+      ],
+      "additionalProperties": false
+    },
+    "ClassAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ClassAssertion"
+        },
+        "classExpression": {
+          "$ref": "#/$defs/ClassExpression"
+        },
+        "individual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "classExpression",
+        "individual"
+      ],
+      "additionalProperties": false
+    },
+    "ObjectPropertyAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ObjectPropertyAssertion"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "sourceIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "targetIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "sourceIndividual",
+        "targetIndividual"
+      ],
+      "additionalProperties": false
+    },
+    "NegativeObjectPropertyAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "NegativeObjectPropertyAssertion"
+        },
+        "objectPropertyExpression": {
+          "$ref": "#/$defs/ObjectPropertyExpression"
+        },
+        "sourceIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "targetIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "objectPropertyExpression",
+        "sourceIndividual",
+        "targetIndividual"
+      ],
+      "additionalProperties": false
+    },
+    "DataPropertyAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "DataPropertyAssertion"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "sourceIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "targetValue": {
+          "$ref": "#/$defs/Literal"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression",
+        "sourceIndividual",
+        "targetValue"
+      ],
+      "additionalProperties": false
+    },
+    "NegativeDataPropertyAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "NegativeDataPropertyAssertion"
+        },
+        "dataPropertyExpression": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "sourceIndividual": {
+          "$ref": "#/$defs/Individual"
+        },
+        "targetValue": {
+          "$ref": "#/$defs/Literal"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "dataPropertyExpression",
+        "sourceIndividual",
+        "targetValue"
+      ],
+      "additionalProperties": false
+    },
+    "AnnotationAssertion": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "AnnotationAssertion"
+        },
+        "annotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "annotationSubject": {
+          "$ref": "#/$defs/AnnotationSubject"
+        },
+        "annotationValue": {
+          "$ref": "#/$defs/AnnotationValue"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "annotationProperty",
+        "annotationSubject",
+        "annotationValue"
+      ],
+      "additionalProperties": false
+    },
+    "SubAnnotationPropertyOf": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "SubAnnotationPropertyOf"
+        },
+        "subAnnotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "superAnnotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "subAnnotationProperty",
+        "superAnnotationProperty"
+      ],
+      "additionalProperties": false
+    },
+    "AnnotationPropertyDomain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "AnnotationPropertyDomain"
+        },
+        "annotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "domain": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "annotationProperty",
+        "domain"
+      ],
+      "additionalProperties": false
+    },
+    "AnnotationPropertyRange": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "AnnotationPropertyRange"
+        },
+        "annotationProperty": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "range": {
+          "$ref": "#/$defs/IriReference"
+        },
+        "axiomAnnotations": {
+          "$ref": "#/$defs/Annotations"
+        },
+        "graph": {
+          "$ref": "#/$defs/IriReference"
+        }
+      },
+      "required": [
+        "type",
+        "annotationProperty",
+        "range"
+      ],
+      "additionalProperties": false
+    },
+    "Axiom": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Declaration"
+        },
+        {
+          "$ref": "#/$defs/SubClassOf"
+        },
+        {
+          "$ref": "#/$defs/EquivalentClasses"
+        },
+        {
+          "$ref": "#/$defs/DisjointClasses"
+        },
+        {
+          "$ref": "#/$defs/DisjointUnion"
+        },
+        {
+          "$ref": "#/$defs/SubObjectPropertyOf"
+        },
+        {
+          "$ref": "#/$defs/EquivalentObjectProperties"
+        },
+        {
+          "$ref": "#/$defs/DisjointObjectProperties"
+        },
+        {
+          "$ref": "#/$defs/InverseObjectProperties"
+        },
+        {
+          "$ref": "#/$defs/ObjectPropertyDomain"
+        },
+        {
+          "$ref": "#/$defs/ObjectPropertyRange"
+        },
+        {
+          "$ref": "#/$defs/FunctionalObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/InverseFunctionalObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/ReflexiveObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/IrreflexiveObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/SymmetricObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/AsymmetricObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/TransitiveObjectProperty"
+        },
+        {
+          "$ref": "#/$defs/SubDataPropertyOf"
+        },
+        {
+          "$ref": "#/$defs/EquivalentDataProperties"
+        },
+        {
+          "$ref": "#/$defs/DisjointDataProperties"
+        },
+        {
+          "$ref": "#/$defs/DataPropertyDomain"
+        },
+        {
+          "$ref": "#/$defs/DataPropertyRange"
+        },
+        {
+          "$ref": "#/$defs/FunctionalDataProperty"
+        },
+        {
+          "$ref": "#/$defs/DatatypeDefinition"
+        },
+        {
+          "$ref": "#/$defs/HasKey"
+        },
+        {
+          "$ref": "#/$defs/SameIndividual"
+        },
+        {
+          "$ref": "#/$defs/DifferentIndividuals"
+        },
+        {
+          "$ref": "#/$defs/ClassAssertion"
+        },
+        {
+          "$ref": "#/$defs/ObjectPropertyAssertion"
+        },
+        {
+          "$ref": "#/$defs/NegativeObjectPropertyAssertion"
+        },
+        {
+          "$ref": "#/$defs/DataPropertyAssertion"
+        },
+        {
+          "$ref": "#/$defs/NegativeDataPropertyAssertion"
+        },
+        {
+          "$ref": "#/$defs/AnnotationAssertion"
+        },
+        {
+          "$ref": "#/$defs/SubAnnotationPropertyOf"
+        },
+        {
+          "$ref": "#/$defs/AnnotationPropertyDomain"
+        },
+        {
+          "$ref": "#/$defs/AnnotationPropertyRange"
+        }
+      ]
+    },
+    "PrefixLabel": {
+      "type": "string",
+      "pattern": "^([A-Za-z\\u00C0-\\uFFFD]([A-Za-z0-9_.\\-\\u00B7\\u00C0-\\uFFFD]*[A-Za-z0-9_\\-\\u00B7\\u00C0-\\uFFFD])?)?$"
+    }
+  }
+}

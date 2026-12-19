@@ -1,0 +1,16 @@
+[package]
+name = "owl-json-codec"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.99.1"
+description = "Streaming OWL/JSON codec for the OWL 2 structural specification"
+repository = "https://github.com/legra-ai/owl-json-codec"
+license = "Apache-2.0"
+readme = "README.md"
+keywords = ["owl", "owl2", "ontology", "json", "semantic-web"]
+categories = ["parser-implementations", "encoding"]
+# The codec follows after the specification in docs/spec.md is reviewed.
+# Until then this crate is a placeholder and must not be published.
+publish = false
+
+[dependencies]
