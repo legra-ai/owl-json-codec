@@ -14,6 +14,7 @@ pub enum Notice {
     GraphsFlattened(FlattenedGraphs),
     /// `N02`: import locations were dropped, because the target syntax cannot
     /// hold them.
+    // bounded: at most the imports of one header.
     LocationsDropped(Vec<ImportLocations>),
 }
 
