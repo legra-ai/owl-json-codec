@@ -33,7 +33,7 @@ A canonical writer produces the line form with these rules applied, in order:
    - each of the two lists of `HasKey`, separately;
    - the facet and value pairs of `DatatypeRestriction`. A pair moves as a
      unit, and its sort key is that of the two-element array `[F, lt]`;
-   - `annotations`, `ontologyAnnotations` and `directlyImportsDocuments`.
+   - `annotations`, in the header and elsewhere, and the header's `imports`.
 
    All other arguments keep their positions. In particular, the members of
    `ObjectPropertyChain` and the properties of `DataSomeValuesFrom` and

@@ -1,4 +1,4 @@
-{"owlJson":"1","prefixes":{"":"http://example.com/owl/families/","otherOnt":"http://example.org/otherOntologies/families/"},"ontologyIRI":"<http://example.com/owl/families>","directlyImportsDocuments":["<http://example.org/otherOntologies/families.owl>"]}
+{"owlJson":"1","prefixes":{"":"http://example.com/owl/families/","otherOnt":"http://example.org/otherOntologies/families/"},"ontology":"<http://example.com/owl/families>","imports":["<http://example.org/otherOntologies/families.owl>"]}
 {"NamedIndividual":":John"}
 {"NamedIndividual":":Mary"}
 {"NamedIndividual":":Jim"}

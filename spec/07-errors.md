@@ -11,7 +11,7 @@ across editorial revisions of this specification.
 | `E02` | Encoding: a byte order mark, invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
 | `E03` | `owlJson` names a version the reader does not implement. |
 | `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
-| `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type`. |
+| `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type` or `ontologyIRI`. |
 | `E06` | The first member of a construct object is not a known construct name, or the construct is not allowed in this position. Examples are a data range where a class expression is required, `{"Class": …}` inside an expression, and an object that starts with the unknown name `lexicalForm`. |
 | `E07` | The construct key is missing or late: the object is empty, or its first member is `annotations` or `graph`. |
 | `E08` | Wrong arguments: too few or too many, an array where the construct takes a single value or the reverse, a facet without a value, a literal with no items or more than three, or an empty array where at least one element is required. `HasKey` needs at least one property across its two lists. |
@@ -23,7 +23,7 @@ across editorial revisions of this specification.
 | `E14` | An anonymous individual label does not match `BLANK_NODE_LABEL`. |
 | `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line, or a header line with an `axioms` member. |
 | `E16` | Pretty form: `axioms` is not the last member, or there is content after the closing brace. |
-| `E17` | `versionIRI` without `ontologyIRI`. |
+| `E17` | `version` without `ontology` in the header. |
 | `E18` | A second construct key in one object. |
 | `E19` | An `extensions` entry that the reader does not know, or a duplicate entry. |
 | `E20` | A `graph` member in a document whose header does not declare the `graph` extension, or a `graph` member outside an axiom object. |

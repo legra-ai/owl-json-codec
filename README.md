@@ -34,7 +34,8 @@ crate is `publish = false`.
   and the single-document pretty form.
 - [`examples/`](https://github.com/legra-ai/owl-json-codec/tree/main/examples): the complete OWL 2 Primer ontology in both forms,
   tricky cases, the named-graph extension, and invalid documents with their
-  expected error codes.
+  expected error codes. The Primer imports an IRI that ends in `.owl`. That IRI
+  is the W3C's own and says nothing about the syntax of the imported document.
 - [`scripts/test_spec_artifacts.py`](https://github.com/legra-ai/owl-json-codec/tree/main/scripts/test_spec_artifacts.py): validates
   the examples against the schemas. CI runs it.
 

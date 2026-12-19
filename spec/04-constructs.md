@@ -259,7 +259,7 @@ Syntax they come before the other arguments. OWL/JSON moves them
 behind the construct key, where they do not disturb the argument positions.
 An absent `annotations` member means that there are none, and an empty array
 is an error (`E08`). Ontology annotations use the same objects in the
-header's `ontologyAnnotations`.
+header's `annotations` member.
 
 A shorter form, `{"rdfs:comment": av}`, was considered. It was rejected
 because its key would be a prefixed name that needs expansion, not a construct

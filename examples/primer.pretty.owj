@@ -4,8 +4,8 @@
     "": "http://example.com/owl/families/",
     "otherOnt": "http://example.org/otherOntologies/families/"
   },
-  "ontologyIRI": "<http://example.com/owl/families>",
-  "directlyImportsDocuments": ["<http://example.org/otherOntologies/families.owl>"],
+  "ontology": "<http://example.com/owl/families>",
+  "imports": ["<http://example.org/otherOntologies/families.owl>"],
   "axioms": [
     {"NamedIndividual": ":John"},
     {"NamedIndividual": ":Mary"},

@@ -76,34 +76,91 @@ canonical form for hashing and diffing is always the line form.
 
 The header line carries everything about the ontology that is not an axiom.
 
+```json
+{"owlJson":"1","prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>","version":"<http://example.org/people/2.0>","imports":["<http://example.org/units>"],"annotations":[{"Annotation":["rdfs:label",{"Literal":["People","@en"]}]}]}
+```
+
 | Member | Value | Required | Structural association |
 | --- | --- | --- | --- |
 | `owlJson` | the string `"1"` | yes | none: format version |
 | `extensions` | non-empty array of distinct extension names | no | none; see *Named-graph extension* |
 | `prefixes` | object mapping prefix labels to absolute IRIs | no | none: syntax only, as in Functional-Style Syntax |
-| `ontologyIRI` | IRI reference | no | `ontologyIRI` |
-| `versionIRI` | IRI reference | no; requires `ontologyIRI` | `versionIRI` |
-| `directlyImportsDocuments` | non-empty array of IRI references | no | `directlyImportsDocuments` |
-| `ontologyAnnotations` | non-empty array of `Annotation` | no | `ontologyAnnotations` |
+| `ontology` | IRI reference | no | `ontologyIRI` |
+| `version` | IRI reference | no; requires `ontology` | `versionIRI` |
+| `imports` | non-empty array of IRI references | no | `directlyImportsDocuments` |
+| `annotations` | non-empty array of `Annotation` objects | no | `ontologyAnnotations` |
 
 An absent optional member means the association is empty. An empty array is
 not allowed, so there is exactly one way to write an empty association.
-The header contains no other members.
+The header contains no other members. The association names themselves, such
+as `ontologyIRI` or `directlyImportsDocuments`, are not accepted as member
+names (error `E05`).
+
+`imports` holds only what the ontology itself states. The structural
+specification also has a derived association named `imports`, the transitive
+closure of all imports. That closure is computed and never written in a document.
+
+`annotations` in the header annotates the ontology. On an axiom it annotates that
+axiom. Both hold the same `Annotation` objects. They cannot be confused:
+the header is the object with `owlJson`, and every annotated axiom starts with
+its construct key.
 
 The header keeps named members rather than a construct key. Almost all of its
 parts are optional, so positions would need placeholders, and `owlJson`
 already identifies the object as an OWL/JSON header.
 
-Member order inside the header line is not significant, so sorting it with JCS
-for the *canonical form* conflicts with nothing. A writer SHOULD otherwise
-write the members in the order of the table. Only the pretty form
-has an ordering rule: `axioms` comes last. JCS would sort `axioms` first, so
-JCS MUST NOT be applied to a pretty document as a whole. The canonical form is
+Member order inside the header is not significant, so sorting the header line
+with JCS for the *canonical form* conflicts with nothing. The sorted order is
+`annotations`, `extensions`, `imports`, `ontology`, `owlJson`, `version`. The
+construct-key-first rule does not apply to the header, so a header
+may start with `annotations`. A reader reads the whole header before it
+interprets any of it, because `prefixes` may come after the members that use
+them. A writer SHOULD otherwise write the members in the order of the table.
+
+Only the pretty form has an ordering rule: `axioms` comes last. JCS would put
+`axioms` directly after `annotations`, before the other header members, so JCS
+MUST NOT be applied to a pretty document as a whole. The canonical form is
 always the line form and has no `axioms` member.
 
 The `prefixes` member belongs to the header line, not to individual axiom
 lines. It is the only way to declare a prefix, and it applies to every line of
 the document, including the header itself.
+
+## Resolving imports
+
+Each entry of `imports` is an IRI that identifies an ontology document, as in
+the structural specification,
+[§3.4](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Imports). It says
+nothing about the syntax of that document. An OWL/JSON ontology can import an
+ontology that is published only as RDF/XML, and the reverse.
+
+- **Converters** MUST preserve every import IRI unchanged. Converting an
+  ontology to OWL/JSON does not turn its imports into `.owj` IRIs.
+- **Over HTTP**, a reader that follows imports SHOULD send an `Accept` header
+  ([RFC 9110 §12.5.1](https://www.rfc-editor.org/rfc/rfc9110#section-12.5.1))
+  that prefers `application/owl+jsonl`, then `application/owl+json`, then the
+  other OWL syntaxes it supports:
+
+  ```text
+  Accept: application/owl+jsonl, application/owl+json;q=0.9, application/rdf+xml;q=0.5
+  ```
+
+- **Local documents.** A caller MAY map an import IRI to another location, for
+  example `<http://example.org/units>` to the local file `units.owj`. This is
+  the redirection that the structural specification allows in
+  [§3.2](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/#Ontology_Documents),
+  and §3.4 notes that it does not change the importing document. As §3.2
+  requires, the result MUST be the same as if the document had been accessed
+  through the import IRI itself.
+- **Syntax.** The syntax of an imported document comes from the media type of
+  the response or from the caller's mapping. A reader MUST NOT derive it from
+  the suffix of an IRI. If neither source gives a supported syntax, resolving
+  that import fails with an error. The reader does not guess.
+
+After loading, §3.2 applies as for any OWL 2 tool: the ontology IRI or the
+version IRI of the imported ontology SHOULD equal the import IRI, whatever
+location it was read from. Reading a single document never requires following its
+imports.
 
 ## Media types and file extension
 

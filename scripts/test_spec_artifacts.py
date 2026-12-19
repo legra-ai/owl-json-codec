@@ -114,7 +114,7 @@ def check_lines(path):
     assert lines.pop() == "", f"{path.name} must end with LF"
     header, *axioms = [load_unique(line) for line in lines]
     messages = [e.message[:90] for e in HEADER.iter_errors(header)]
-    codes = key_errors(header.get("ontologyAnnotations", []))
+    codes = key_errors(header.get("annotations", []))
     for axiom in axioms:
         messages += [e.message[:90] for e in AXIOM.iter_errors(axiom)]
         codes += key_errors(axiom)
@@ -141,6 +141,23 @@ for construct in CONSTRUCTS:
 for text in ("@", "@de", "@de:x", "@:x"):
     expect(not IRI_REFERENCE.is_valid(text), f"{text}: accepted as an IRI reference")
 
+# The header uses short names only. Names from earlier drafts are unknown members.
+HEADER_NAMES = {"owlJson", "extensions", "prefixes", "ontology", "version", "imports", "annotations"}
+expect(set(SCHEMAS["header"]["properties"]) == HEADER_NAMES, "header schema: wrong member names")
+expect(set(SCHEMAS["document"]["properties"]) == HEADER_NAMES | {"axioms"},
+       "document schema: wrong member names")
+OLD_HEADER_NAMES = {
+    "type": "Ontology",
+    "ontologyIRI": "<http://e/o>",
+    "versionIRI": "<http://e/v>",
+    "directlyImportsDocuments": ["<http://e/i>"],
+    "ontologyAnnotations": [{"Annotation": ["rdfs:label", {"Literal": ["x"]}]}],
+}
+for name, value in OLD_HEADER_NAMES.items():
+    expect(not HEADER.is_valid({"owlJson": "1", name: value}), f"header accepts {name}")
+    expect(not DOCUMENT.is_valid({"owlJson": "1", name: value, "axioms": []}),
+           f"pretty document accepts {name}")
+
 used = set()
 for path in sorted((ROOT / "examples").glob("*.owj")):
     if path.name.endswith(".pretty.owj"):
@@ -152,6 +169,14 @@ for path in sorted((ROOT / "examples").glob("*.owj")):
         expect(list(document)[-1] == "axioms", f"{path.name}: axioms is not last")
     else:
         lines, messages, codes = check_lines(path)
+        # Header order is free, so a header in JCS order is the same header.
+        jcs_header = dict(sorted(lines[0].items(), key=lambda item: utf16(item[0])))
+        expect(HEADER.is_valid(jcs_header) and jcs_header == lines[0],
+               f"{path.name}: header invalid in JCS order")
+        if path.name != "primer.owj":  # the Primer's import IRI is the W3C's own
+            for iri in lines[0].get("imports", []):
+                last = iri.strip("<>").rsplit("/", 1)[-1]
+                expect("." not in last, f"{path.name}: import {iri} suggests a file format")
         for axiom in lines[1:]:
             # Every member name here is ASCII, so sort_keys is the JCS order.
             expect(not key_errors(json.loads(json.dumps(axiom, sort_keys=True))),

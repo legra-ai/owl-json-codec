@@ -31,7 +31,7 @@ but contains no `graph` member is valid. It reads exactly like the same
 document without the declaration.
 
 ```json
-{"owlJson":"1","extensions":["graph"],"prefixes":{"":"http://example.org/people#"},"ontologyIRI":"<http://example.org/people>"}
+{"owlJson":"1","extensions":["graph"],"prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>"}
 {"Class":":Woman","graph":"<urn:g:schema>"}
 {"SubClassOf":[":Woman",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["From the schema graph."]}]}],"graph":"<urn:g:schema>"}
 {"ClassAssertion":[":Woman",":Mary"],"graph":"<urn:g:data>"}

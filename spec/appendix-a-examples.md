@@ -13,10 +13,15 @@ predeclared. The full files are:
 
 The Primer is © 2012 W3C (MIT, ERCIM, Keio), used under the
 [W3C document license](https://www.w3.org/copyright/document-license-2023/).
+**The import IRI is the Primer's own.** `<http://example.org/otherOntologies/families.owl>`
+is copied unchanged from the W3C example. Its `.owl` ending does not mean that
+the imported document is RDF/XML, or that OWL/JSON ontologies import `.owl` files
+(see *Resolving imports*).
+
 Selected lines, each a complete line of the line form:
 
 ```json
-{"owlJson":"1","prefixes":{"":"http://example.com/owl/families/","otherOnt":"http://example.org/otherOntologies/families/"},"ontologyIRI":"<http://example.com/owl/families>","directlyImportsDocuments":["<http://example.org/otherOntologies/families.owl>"]}
+{"owlJson":"1","prefixes":{"":"http://example.com/owl/families/","otherOnt":"http://example.org/otherOntologies/families/"},"ontology":"<http://example.com/owl/families>","imports":["<http://example.org/otherOntologies/families.owl>"]}
 {"NamedIndividual":":John"}
 {"AnnotationAssertion":["rdfs:comment",":Person",{"Literal":["Represents the set of all people."]}]}
 {"Datatype":":toddlerAge"}
@@ -43,7 +48,8 @@ line with `{"ObjectExactCardinality": ["5", ":hasChild"]}`, without a filler, an
 `HasKey( :Person () ( :hasSSN ) )` keeps its empty object-property group as
 an empty array.
 
-The pretty form of the same document starts like this:
+The pretty form of the same document starts like this, with the same import IRI
+from the Primer:
 
 ```json
 {
@@ -52,8 +58,8 @@ The pretty form of the same document starts like this:
     "": "http://example.com/owl/families/",
     "otherOnt": "http://example.org/otherOntologies/families/"
   },
-  "ontologyIRI": "<http://example.com/owl/families>",
-  "directlyImportsDocuments": ["<http://example.org/otherOntologies/families.owl>"],
+  "ontology": "<http://example.com/owl/families>",
+  "imports": ["<http://example.org/otherOntologies/families.owl>"],
   "axioms": [
     {"NamedIndividual": ":John"},
     {"NamedIndividual": ":Mary"},
@@ -63,7 +69,6 @@ The pretty form of the same document starts like this:
     {"NamedIndividual": ":Bill"},
     {"NamedIndividual": ":Susan"},
     {"Class": ":Person"},
-    {"AnnotationAssertion": [
     …
   ]
 }
@@ -83,7 +88,7 @@ IRI with a percent-encoded space, and `HasKey` with an empty group and
 with both groups:
 
 ```json
-{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontologyIRI":"<http://example.org/tricky>","versionIRI":"<http://example.org/tricky/2026-12-19>","directlyImportsDocuments":["<http://example.org/base>","<http://example.org/units>"],"ontologyAnnotations":[{"Annotation":["rdfs:label",{"Literal":["Tricky cases","@en"]}]},{"Annotation":["dct:creator","_:author"]}]}
+{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontology":"<http://example.org/tricky>","version":"<http://example.org/tricky/2026-12-19>","imports":["<http://example.org/base>","<http://example.org/units>"],"annotations":[{"Annotation":["rdfs:label",{"Literal":["Tricky cases","@en"]}]},{"Annotation":["dct:creator","_:author"]}]}
 {"Class":":Person","annotations":[{"Annotation":["rdfs:comment",{"Literal":["Declared for the tests.","xsd:string"]}],"annotations":[{"Annotation":["dct:source","<https://www.w3.org/TR/owl2-syntax/>"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["Three levels deep."]}]}]}]}]}
 {"AnnotationAssertion":["rdfs:label","_:author",{"Literal":["مؤلف","@ar","rtl"]}]}
 {"ClassAssertion":[":Person","_:author"]}
@@ -115,6 +120,7 @@ file name starts with the expected error code:
 | `E01-missing-header.owj` | `E01` |
 | `E03-version.owj` | `E03` |
 | `E05-annotations-on-expression.owj` | `E05` |
+| `E05-old-header-names.owj` | `E05` |
 | `E05-old-type-header.owj` | `E05` |
 | `E05-unknown-member.owj` | `E05` |
 | `E06-entity-object-in-expression.owj` | `E06` |
