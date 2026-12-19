@@ -6,8 +6,9 @@
 
 OWL/JSON is a JSON serialization of the
 [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/). Each
-structural construct becomes one JSON object, with a `type` member and
-members named after the construct's associations. The canonical form is JSON
+structural construct becomes one JSON object, with the construct
+name as its key and the arguments in Functional-Style Syntax order, as in
+`{"SubClassOf": [":Father", ":Man"]}`. The canonical form is JSON
 Lines: a header line, then one axiom per line.
 
 This repository currently holds the **specification only**. The codec
@@ -33,7 +34,9 @@ crate is `publish = false`.
   and the single-document pretty form.
 - [`examples/`](https://github.com/legra-ai/owl-json-codec/tree/main/examples): the complete OWL 2 Primer ontology in both forms,
   tricky cases, the named-graph extension, and invalid documents with their
-  expected error codes.
+  expected error codes. The Primer imports an IRI that ends in `.owl`. That IRI
+  is the W3C's own. The media type decides the syntax of the imported document;
+  the suffix is only a last resort.
 - [`scripts/test_spec_artifacts.py`](https://github.com/legra-ai/owl-json-codec/tree/main/scripts/test_spec_artifacts.py): validates
   the examples against the schemas. CI runs it.
 

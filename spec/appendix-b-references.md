@@ -2,6 +2,9 @@
 
 - [OWL 2 Web Ontology Language Structural Specification and Functional-Style Syntax (Second Edition)](https://www.w3.org/TR/2012/REC-owl2-syntax-20121211/). W3C Recommendation, 11 December 2012.
 - [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259): The JavaScript Object Notation (JSON) Data Interchange Format.
+- [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986): Uniform Resource Identifier (URI): Generic Syntax. Import locations.
+- [RFC 8089](https://www.rfc-editor.org/rfc/rfc8089): The "file" URI Scheme.
+- [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110): HTTP Semantics. The `Accept` header.
 - [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785): JSON Canonicalization Scheme (JCS).
 - [RFC 3987](https://www.rfc-editor.org/rfc/rfc3987): Internationalized Resource Identifiers (IRIs).
 - [SPARQL Query Language for RDF](https://www.w3.org/TR/2008/REC-rdf-sparql-query-20080115/). W3C Recommendation, 15 January 2008. Productions `PNAME_LN`, `PN_PREFIX`, `PN_LOCAL` and `BLANK_NODE_LABEL`.
@@ -12,6 +15,7 @@
 
 ## Informative
 
+- [OWL Web Ontology Language Reference](https://www.w3.org/TR/owl-ref/). W3C Recommendation, 10 February 2004. File name suffixes for RDF/XML.
 - [OWL 2 Web Ontology Language XML Serialization (Second Edition)](https://www.w3.org/TR/owl2-xml-serialization/).
 - [OWL 2 Web Ontology Language Mapping to RDF Graphs (Second Edition)](https://www.w3.org/TR/owl2-mapping-to-rdf/).
 - [OWL 2 Web Ontology Language Manchester Syntax (Second Edition)](https://www.w3.org/TR/owl2-manchester-syntax/).

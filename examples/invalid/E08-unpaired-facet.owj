@@ -1,0 +1,2 @@
+{"owlJson":"1"}
+{"DatatypeDefinition":["<http://e/d>",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"Literal":["1","xsd:integer"]},"xsd:maxInclusive"]}]}

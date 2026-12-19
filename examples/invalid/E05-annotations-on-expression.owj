@@ -1,0 +1,2 @@
+{"owlJson":"1"}
+{"SubClassOf":["<http://e/A>",{"ObjectComplementOf":"<http://e/B>","annotations":[{"Annotation":["rdfs:comment",{"Literal":["x"]}]}]}]}

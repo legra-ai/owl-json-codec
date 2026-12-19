@@ -73,35 +73,22 @@ implementation starts.
 
 ## Entities
 
-In a position where the structural specification requires a named entity of
-a known kind, the entity is written as its IRI reference alone. These are the
-`class` of `DisjointUnion`, every `DataProperty`, every `AnnotationProperty`,
-every `Datatype`, the object property inside `ObjectInverseOf`, and a named
-`Individual`. The kind follows from the position, exactly as in
-Functional-Style Syntax.
-
-Where a position accepts either a named entity or a complex expression
-(`ClassExpression`, `ObjectPropertyExpression`, `DataRange`), a string is the
-named entity and an object is the expression:
+A named entity is written as its IRI reference alone. Its kind follows from the
+position, exactly as in Functional-Style Syntax. Where a position accepts
+either a named entity or a complex expression, a string is the named entity
+and an object is the expression:
 
 ```json
-{"type":"SubClassOf","subClassExpression":":Woman","superClassExpression":":Person"}
-{"type":"ObjectPropertyDomain","objectPropertyExpression":{"type":"ObjectInverseOf","objectProperty":":hasChild"},"domain":":Person"}
+{"SubClassOf": [":Woman", ":Person"]}
+{"ObjectPropertyDomain": [{"ObjectInverseOf": ":hasChild"}, ":Person"]}
 ```
 
-A string in these positions is the abbreviated form of the structural
-entity, not a different construct. It is the only exception to "one object
-per construct", and it does not lose any information.
-
-Only `Declaration` names the entity kind explicitly:
+Only a declaration names the entity kind. It is an axiom, and its key is the
+kind:
 
 ```json
-{"type":"Declaration","entity":{"type":"Class","entityIRI":":Person"}}
+{"Class": ":Person"}
 ```
-
-The `type` of an entity object is one of `Class`, `Datatype`,
-`ObjectProperty`, `DataProperty`, `AnnotationProperty` or
-`NamedIndividual`, and its only other member is `entityIRI`.
 
 ## Anonymous individuals
 
@@ -127,36 +114,55 @@ allows an `Individual`, an `AnnotationSubject` or an `AnnotationValue`.
 
 ## Literals
 
-A literal is always an object:
+A literal is a construct with the key `Literal`. Its value is always an array of
+one to three strings, because everything after the first is optional:
 
-| Member | Value | Required |
-| --- | --- | --- |
-| `type` | `"Literal"` | yes |
-| `lexicalForm` | any JSON string | yes |
-| `datatype` | IRI reference | no |
-| `langTag` | language tag ([BCP 47](https://www.rfc-editor.org/info/bcp47) syntax) | no |
-| `direction` | `"ltr"` or `"rtl"` | no; requires `langTag` |
+| Literal | OWL/JSON |
+| --- | --- |
+| plain string | `{"Literal": ["plain text"]}` |
+| with a datatype | `{"Literal": ["51", "xsd:integer"]}` |
+| with a language | `{"Literal": ["Vater", "@de"]}` |
+| with a language and a base direction | `{"Literal": ["مؤلف", "@ar", "rtl"]}` |
 
-- With neither `datatype` nor `langTag`, the literal is `"…"^^xsd:string`,
-  the same abbreviation as in Functional-Style Syntax.
-- `langTag` and `datatype` are mutually exclusive (error `E12`). With
-  `langTag`, the datatype is `rdf:langString` (RDF 1.1 / 1.2), or
-  `rdf:dirLangString` (RDF 1.2) when `direction` is present. OWL 2 writes
-  these literals as `rdf:PlainLiteral` values; the codec maps between the
-  two as the structural specification, §5.7, describes.
-- `direction` is the [RDF 1.2 base direction](https://www.w3.org/TR/rdf12-concepts/#dfn-base-direction).
-  OWL 2 (2012) Functional-Style Syntax and OWL/XML cannot express it. A
-  writer converting a literal with a direction to either syntax MUST fail
-  with error `E22`. It MUST NOT drop the direction.
-- `lexicalForm` is preserved exactly as written. `"007"^^xsd:integer` and
-  `"7"^^xsd:integer` are different literals, as they are structurally.
-- A literal is never written as a bare JSON string, number or boolean, so a
-  string value is always an IRI reference or an anonymous individual.
+1. The first item is the **lexical form**, any JSON string. It is preserved
+   exactly as written: `"007"^^xsd:integer` and `"7"^^xsd:integer` are different
+   literals, as they are structurally.
+2. The optional second item is either a **datatype**, as an IRI reference, or a
+   **language tag** in [BCP 47](https://www.rfc-editor.org/info/bcp47) syntax
+   with `@` in front. When it is absent, the datatype is `xsd:string`.
+3. The optional third item is the
+   [RDF 1.2 base direction](https://www.w3.org/TR/rdf12-concepts/#dfn-base-direction),
+   `"ltr"` or `"rtl"`. It is allowed only after a language tag.
+
+**The `@` is unambiguous.** No IRI reference can start with it. By the grammar
+in *IRI references*, a full IRI starts with `<`. A prefixed name starts with `:`
+or with the first character of a `PN_PREFIX`, which is a `PN_CHARS_BASE`
+character, and `@` is not one. A reader therefore decides from the first
+character of the second item. The lexical form needs no escaping: an `@` in the
+first item has no special meaning.
+
+A literal's datatype follows from its items:
+
+- With a language tag it is `rdf:langString`, or `rdf:dirLangString` (RDF 1.2)
+  when there is also a direction. OWL 2 writes these literals as
+  `rdf:PlainLiteral` values; the codec maps between the two as the structural
+  specification, §5.7, describes.
+- `rdf:langString` and `rdf:dirLangString` MUST NOT be written as the second
+  item (error `E12`). Such a literal needs a language tag, and with one the
+  datatype is implied.
+- An explicit `"xsd:string"` is allowed and means the same as no second item.
+  The canonical form leaves it out, so equal literals have equal bytes.
+
+OWL 2 (2012) Functional-Style Syntax and OWL/XML cannot express a base
+direction. A writer converting a literal with a direction to either syntax MUST
+fail with error `E22`. It MUST NOT drop the direction.
+
+A literal is never written as a bare JSON string, so a string in an argument
+position is always an IRI reference, an anonymous individual or a cardinality.
 
 ## Cardinalities
 
-A cardinality (the `cardinality` member of the six cardinality
-restrictions) is a JSON **string** of ASCII decimal digits with no leading
+A cardinality (the first argument of the six cardinality restrictions) is a JSON **string** of ASCII decimal digits with no leading
 zeros: `"0"`, `"1"`, `"18446744073709551616"`. JSON numbers are not allowed
 (error `E13`). The structural specification allows any non-negative integer,
 and many JSON implementations read numbers as IEEE 754 doubles, which cannot
