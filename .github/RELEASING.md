@@ -21,10 +21,3 @@ Required standard organization secrets are CRATES_IO_TOKEN,
 RELEASE_WRITER_APP_ID and RELEASE_WRITER_APP_KEY, selected for this repository.
 Their values are never copied into source or logs. The release-writer App must
 also cover this repository.
-
-## Current state
-
-This repository holds the OWL/JSON specification only. `Cargo.toml` sets
-`publish = false` at version 0.0.0, and the release jobs are not yet wired
-into CI. They return, together with `scripts/test_package.py`, when the codec
-implementation lands.

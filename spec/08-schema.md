@@ -54,8 +54,8 @@ from the position (see *Arity of data ranges*):
   properties, with the number of properties as its arity. The writer emits the
   IRI alone.
 
-The codec implementation will make this a test. It will iterate the model's
-catalogs and assert that the schemas define exactly those constructs, so
+The codec makes this a test. It iterates the model's
+catalogs and asserts that the schemas define exactly those constructs, so
 that a change on either side fails the build. The model's own Serde
 derivation uses Rust field names, such as `sub_class`, and externally tagged
 enums. It is not OWL/JSON. The codec maps between the two explicitly.
