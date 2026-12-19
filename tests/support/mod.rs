@@ -8,7 +8,10 @@ use std::{
 };
 
 use iri_rfc3987::Iri;
-use owl_json_codec::{AxiomEntry, Header, Notice, OwlJsonReader, ReadError, ReadOptions};
+use owl_json_codec::{
+    AxiomEntry, DocumentForm, GraphHandling, Header, Notice, OwlJsonReader, OwlJsonWriter,
+    ReadError, ReadOptions, WriteError,
+};
 use tokio::io::{AsyncRead, ReadBuf};
 
 /// Everything a document holds.
@@ -108,4 +111,20 @@ pub fn name(path: &Path) -> String {
         .expect("file name")
         .to_string_lossy()
         .into_owned()
+}
+
+/// Write `document` in `form`.
+pub async fn write(document: &Document, form: DocumentForm) -> Result<String, WriteError> {
+    let mut writer = OwlJsonWriter::new(Vec::new(), form);
+    writer.write_header(&document.header).await?;
+    for entry in &document.entries {
+        writer.write_entry(entry).await?;
+    }
+    Ok(String::from_utf8(writer.finish().await?).expect("UTF-8"))
+}
+
+/// Read a document that may have named graphs, and keep them.
+pub async fn read_graphs(text: &str) -> Result<Document, ReadError> {
+    let options = ReadOptions::default().with_graphs(GraphHandling::Preserve);
+    read_from(text.as_bytes(), options).await
 }

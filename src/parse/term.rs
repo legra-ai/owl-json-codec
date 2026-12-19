@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use iri_namespace::{ExpansionError, LocalGrammar, PrefixLabel};
+use iri_namespace::{ExpansionError, PrefixLabel};
 use iri_rfc3987::Iri;
 use owl_structural_model::{BlankNodeId, Cardinality, Individual};
 
@@ -10,6 +10,7 @@ use super::Parser;
 use crate::{
     ArgumentFault, ErrorKind, ForbiddenValue, IriFault, PrefixFault,
     header::SYNTAX,
+    is_anonymous_label,
     json::{Fault, Parsed, ValueKind},
 };
 
@@ -81,8 +82,7 @@ impl<'a> Parser<'a> {
         let Some(label) = text.strip_prefix(ANONYMOUS) else {
             return self.resolve(text).map(Individual::named);
         };
-        // SPARQL 1.0: BLANK_NODE_LABEL ::= '_:' PN_LOCAL
-        if label.is_empty() || LocalGrammar::PnLocalSparql10.validate(label).is_err() {
+        if !is_anonymous_label(label) {
             return Err(ErrorKind::AnonymousLabel(label.into()));
         }
         BlankNodeId::try_new(self.context.scope.clone(), label.to_owned())
