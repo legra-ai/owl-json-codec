@@ -6,9 +6,9 @@ mod support;
 use std::num::NonZeroUsize;
 
 use owl_functional_codec::{Event, FunctionalReader, Limits};
-use owl_json_codec::{Header, ImportEntry, Prefixes, ReadOptions};
+use owl_json_codec::{DocumentForm, Header, ImportEntry, Prefixes, ReadOptions};
 use owl_structural_model::Axiom;
-use support::{read_with, scope};
+use support::{Document, read, read_with, scope, write};
 
 const FUNCTIONAL: &str = include_str!("w3c/primer-section-13.ofn");
 
@@ -59,4 +59,26 @@ async fn both_forms_equal_the_functional_primer() {
             assert_eq!(found, expected, "{name}");
         }
     }
+}
+
+/// The functional Primer, written as OWL/JSON, reads back as itself and
+/// equals the published example.
+#[tokio::test]
+async fn the_functional_primer_is_written_in_both_forms() {
+    let (header, axioms) = functional().await;
+    let document = Document {
+        header,
+        entries: axioms.into_iter().map(Into::into).collect(),
+        notices: Vec::new(),
+    };
+    for form in [DocumentForm::Lines, DocumentForm::Pretty] {
+        let text = write(&document, form).await.expect("writable");
+        assert_eq!(read(&text).await.expect("valid"), document, "{form:?}");
+    }
+    let path = format!("{}/examples/primer.owj", env!("CARGO_MANIFEST_DIR"));
+    let example = std::fs::read_to_string(path).expect("example");
+    let example = read(&example).await.expect("valid");
+    let lines = write(&example, DocumentForm::Lines).await;
+    let written = write(&document, DocumentForm::Lines).await;
+    assert_eq!(written.expect("writable"), lines.expect("writable"));
 }

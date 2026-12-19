@@ -18,7 +18,8 @@ pub enum AxiomGraph {
 /// The graph is [`AxiomGraph::Default`] unless the reader preserves graphs.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct AxiomEntry {
-    axiom: Axiom,
+    // Boxed: an axiom is hundreds of bytes inline, and entries are moved and collected.
+    axiom: Box<Axiom>,
     graph: AxiomGraph,
 }
 
@@ -26,7 +27,10 @@ impl AxiomEntry {
     /// An axiom in `graph`.
     #[must_use]
     pub fn new(axiom: Axiom, graph: AxiomGraph) -> Self {
-        Self { axiom, graph }
+        Self {
+            axiom: Box::new(axiom),
+            graph,
+        }
     }
 
     /// The axiom.
@@ -44,13 +48,13 @@ impl AxiomEntry {
     /// The axiom, without its graph.
     #[must_use]
     pub fn into_axiom(self) -> Axiom {
-        self.axiom
+        *self.axiom
     }
 
     /// The axiom and its graph.
     #[must_use]
     pub fn into_parts(self) -> (Axiom, AxiomGraph) {
-        (self.axiom, self.graph)
+        (*self.axiom, self.graph)
     }
 
     /// Take the graph out, leaving the axiom in the default graph.

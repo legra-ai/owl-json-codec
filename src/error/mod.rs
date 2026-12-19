@@ -3,6 +3,7 @@
 mod fault;
 mod kind;
 mod read;
+mod write;
 
 pub use fault::{
     ArgumentFault, ConstructFault, EncodingFault, ExtensionFault, ForbiddenValue, GraphFault,
@@ -11,3 +12,4 @@ pub use fault::{
 };
 pub use kind::ErrorKind;
 pub use read::{DocumentError, ReadError};
+pub use write::WriteError;
