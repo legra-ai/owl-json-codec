@@ -193,12 +193,13 @@ for name, value in OLD_HEADER_NAMES.items():
            f"pretty document accepts {name}")
 
 used = set()
-for path in sorted((ROOT / "examples").glob("*.owj")):
-    if path.name.endswith(".pretty.owj"):
+for path in sorted((ROOT / "examples").glob("*.owj*")):
+    expect(path.suffix in (".owj", ".owjl"), f"{path.name}: unknown extension")
+    if path.suffix == ".owj":
         document = load_unique(path.read_text(encoding="utf-8"))
         messages, codes = [e.message[:90] for e in DOCUMENT.iter_errors(document)], []
         header = {k: v for k, v in document.items() if k != "axioms"}
-        lines = check_lines(path.with_name(path.name.replace(".pretty", "")))[0]
+        lines = check_lines(path.with_suffix(".owjl"))[0]
         line_header, *line_axioms = lines
         expect(without_locations(header) == without_locations(line_header)
                and document["axioms"] == line_axioms, f"{path.name}: differs from line form")
@@ -209,7 +210,7 @@ for path in sorted((ROOT / "examples").glob("*.owj")):
         jcs_header = dict(sorted(lines[0].items(), key=lambda item: utf16(item[0])))
         expect(HEADER.is_valid(jcs_header) and jcs_header == lines[0],
                f"{path.name}: header invalid in JCS order")
-        if path.name != "primer.owj":  # the Primer's import IRI is the W3C's own
+        if path.name != "primer.owjl":  # the Primer's import IRI is the W3C's own
             # Only the import IRI must not suggest a format. A location may.
             for iri in without_locations(lines[0]).get("imports", []):
                 last = iri.strip("<>").rsplit("/", 1)[-1]
@@ -222,7 +223,8 @@ for path in sorted((ROOT / "examples").glob("*.owj")):
     expect(not messages and not codes, f"{path.name}: {messages[:2]} {codes}")
     print("valid   ", path.name)
 
-invalid = sorted((ROOT / "examples/invalid").glob("*.owj"))
+expect(not list((ROOT / "examples/invalid").glob("*.owj")), "invalid examples are line documents")
+invalid = sorted((ROOT / "examples/invalid").glob("*.owjl"))
 expect(invalid, "no invalid examples")
 for path in invalid:
     _, messages, codes = check_lines(path)

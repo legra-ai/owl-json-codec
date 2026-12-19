@@ -5,7 +5,8 @@ nav_order: 1
 
 # Examples
 
-These are the valid OWL/JSON documents of the repository, shown in full. Each
+These are the valid OWL/JSON documents of the repository, shown in full. Line
+documents have the extension `.owjl`, pretty documents `.owj`. Each
 one is the file itself, included when the site is built. The
 [specification](https://legra-ai.github.io/owl-json-codec/spec/owl-json/) explains them in its appendix
 *Worked examples*. Documents that a reader must reject are on the
@@ -25,35 +26,35 @@ last resort.
 
 ### Line form
 
-`examples/primer.owj`, the canonical form:
+`examples/primer.owjl`, the canonical form:
 
-    {% include-markdown "examples/primer.owj" %}
+    {% include-markdown "examples/primer.owjl" %}
 
 ### Pretty form
 
-`examples/primer.pretty.owj`, the same ontology as a single JSON document:
+`examples/primer.owj`, the same ontology as a single JSON document:
 
-    {% include-markdown "examples/primer.pretty.owj" %}
+    {% include-markdown "examples/primer.owj" %}
 
 ## Tricky cases
 
-`examples/tricky-annotations-anonymous.owj` covers a version IRI, two imports,
+`examples/tricky-annotations-anonymous.owjl` covers a version IRI, two imports,
 ontology annotations, anonymous individuals, annotations nested three deep, a
 right-to-left literal, a cardinality beyond 2^64, binary data ranges, facets,
 escaped characters and `HasKey` with an empty group:
 
-    {% include-markdown "examples/tricky-annotations-anonymous.owj" %}
+    {% include-markdown "examples/tricky-annotations-anonymous.owjl" %}
 
 ## Import locations
 
-`examples/import-locations.owj` has one import with a relative, an `s3:` and
+`examples/import-locations.owjl` has one import with a relative, an `s3:` and
 an `https:` location, and one import with only its IRI:
 
-    {% include-markdown "examples/import-locations.owj" %}
+    {% include-markdown "examples/import-locations.owjl" %}
 
 ## Named graphs
 
-`examples/graph-extension.owj` declares the named-graph extension in its
+`examples/graph-extension.owjl` declares the named-graph extension in its
 header and assigns axioms to graphs:
 
-    {% include-markdown "examples/graph-extension.owj" %}
+    {% include-markdown "examples/graph-extension.owjl" %}

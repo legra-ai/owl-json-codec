@@ -25,13 +25,13 @@ class DocumentationTests(unittest.TestCase):
             for name in INCLUDE.findall(page.read_text())
         ]
         examples = sorted(
-            path.relative_to(ROOT).as_posix() for path in (ROOT / "examples").rglob("*.owj")
+            path.relative_to(ROOT).as_posix() for path in (ROOT / "examples").rglob("*.owj*")
         )
         self.assertEqual(sorted(shown), examples)
 
     def test_every_invalid_example_is_listed_with_its_error_code(self):
         page = (ROOT / "docs/invalid-examples.md").read_text()
-        for path in sorted((ROOT / "examples/invalid").glob("*.owj")):
+        for path in sorted((ROOT / "examples/invalid").glob("*.owjl")):
             anchor = re.sub(r"[^a-z0-9_-]", "", path.name.lower())
             self.assertIn(f"| [`{path.name}`](#{anchor}) | `{path.name[:3]}` |", page)
             self.assertIn(f"## {path.name}\n\nExpected error: `{path.name[:3]}`.", page)

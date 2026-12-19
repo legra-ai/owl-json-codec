@@ -8,8 +8,8 @@ left out, as writers SHOULD do. The Primer itself uses the undeclared
 standard prefix `rdfs:`, which works because the standard prefixes are
 predeclared. The full files are:
 
-- line form: [examples/primer.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#line-form)
-- pretty form: [examples/primer.pretty.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#pretty-form)
+- line form: [examples/primer.owjl](https://legra-ai.github.io/owl-json-codec/docs/examples/#line-form)
+- pretty form: [examples/primer.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#pretty-form)
 
 The Primer is © 2012 W3C (MIT, ERCIM, Keio), used under the
 [W3C document license](https://www.w3.org/copyright/document-license-2023/).
@@ -77,7 +77,7 @@ from the Primer:
 
 ## Tricky cases
 
-The file [examples/tricky-annotations-anonymous.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#tricky-cases)
+The file [examples/tricky-annotations-anonymous.owjl](https://legra-ai.github.io/owl-json-codec/docs/examples/#tricky-cases)
 covers a version IRI, two imports, ontology annotations, an anonymous
 individual used both as an annotation value and as an assertion subject,
 annotations nested three deep, an RDF 1.2 right-to-left literal, an inverse
@@ -110,7 +110,7 @@ with both groups:
 
 ## Import locations
 
-The file [examples/import-locations.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#import-locations)
+The file [examples/import-locations.owjl](https://legra-ai.github.io/owl-json-codec/docs/examples/#import-locations)
 has one import with a relative, an `s3:` and an `https:` location, and one import with only
 its IRI (see *Import entries*):
 
@@ -121,7 +121,7 @@ its IRI (see *Import entries*):
 
 ## Named graphs
 
-The named-graph example [examples/graph-extension.owj](https://legra-ai.github.io/owl-json-codec/docs/examples/#named-graphs)
+The named-graph example [examples/graph-extension.owjl](https://legra-ai.github.io/owl-json-codec/docs/examples/#named-graphs)
 is shown in *Named-graph extension*.
 
 ## Invalid documents
@@ -131,37 +131,37 @@ file name starts with the expected error code:
 
 | File | Error |
 | --- | --- |
-| `E01-missing-header.owj` | `E01` |
-| `E03-version.owj` | `E03` |
-| `E05-annotations-on-expression.owj` | `E05` |
-| `E05-old-header-names.owj` | `E05` |
-| `E05-old-type-header.owj` | `E05` |
-| `E05-unknown-member.owj` | `E05` |
-| `E06-entity-object-in-expression.owj` | `E06` |
-| `E06-old-literal-object.owj` | `E06` |
-| `E06-old-type-axiom.owj` | `E06` |
-| `E06-unknown-construct.owj` | `E06` |
-| `E07-late-construct-key.owj` | `E07` |
-| `E07-missing-construct-key.owj` | `E07` |
-| `E08-array-for-single-argument.owj` | `E08` |
-| `E08-empty-key.owj` | `E08` |
-| `E08-empty-literal.owj` | `E08` |
-| `E08-literal-not-an-array.owj` | `E08` |
-| `E08-too-few-arguments.owj` | `E08` |
-| `E08-too-many-arguments.owj` | `E08` |
-| `E08-unpaired-facet.owj` | `E08` |
-| `E10-datatype-not-an-iri.owj` | `E10` |
-| `E10-location-as-import-iri.owj` | `E10` |
-| `E12-bad-direction.owj` | `E12` |
-| `E12-direction-after-datatype.owj` | `E12` |
-| `E12-direction-without-language.owj` | `E12` |
-| `E12-empty-language-tag.owj` | `E12` |
-| `E12-lang-string-without-language.owj` | `E12` |
-| `E13-numeric-cardinality.owj` | `E13` |
-| `E18-second-construct-key.owj` | `E18` |
-| `E20-undeclared-graph.owj` | `E20` |
-| `E25-data-range-arity.owj` | `E25` |
-| `E26-empty-import-entry.owj` | `E26` |
-| `E26-import-without-location.owj` | `E26` |
-| `E26-location-in-angle-brackets.owj` | `E26` |
-| `E26-location-not-a-string.owj` | `E26` |
+| `E01-missing-header.owjl` | `E01` |
+| `E03-version.owjl` | `E03` |
+| `E05-annotations-on-expression.owjl` | `E05` |
+| `E05-old-header-names.owjl` | `E05` |
+| `E05-old-type-header.owjl` | `E05` |
+| `E05-unknown-member.owjl` | `E05` |
+| `E06-entity-object-in-expression.owjl` | `E06` |
+| `E06-old-literal-object.owjl` | `E06` |
+| `E06-old-type-axiom.owjl` | `E06` |
+| `E06-unknown-construct.owjl` | `E06` |
+| `E07-late-construct-key.owjl` | `E07` |
+| `E07-missing-construct-key.owjl` | `E07` |
+| `E08-array-for-single-argument.owjl` | `E08` |
+| `E08-empty-key.owjl` | `E08` |
+| `E08-empty-literal.owjl` | `E08` |
+| `E08-literal-not-an-array.owjl` | `E08` |
+| `E08-too-few-arguments.owjl` | `E08` |
+| `E08-too-many-arguments.owjl` | `E08` |
+| `E08-unpaired-facet.owjl` | `E08` |
+| `E10-datatype-not-an-iri.owjl` | `E10` |
+| `E10-location-as-import-iri.owjl` | `E10` |
+| `E12-bad-direction.owjl` | `E12` |
+| `E12-direction-after-datatype.owjl` | `E12` |
+| `E12-direction-without-language.owjl` | `E12` |
+| `E12-empty-language-tag.owjl` | `E12` |
+| `E12-lang-string-without-language.owjl` | `E12` |
+| `E13-numeric-cardinality.owjl` | `E13` |
+| `E18-second-construct-key.owjl` | `E18` |
+| `E20-undeclared-graph.owjl` | `E20` |
+| `E25-data-range-arity.owjl` | `E25` |
+| `E26-empty-import-entry.owjl` | `E26` |
+| `E26-import-without-location.owjl` | `E26` |
+| `E26-location-in-angle-brackets.owjl` | `E26` |
+| `E26-location-not-a-string.owjl` | `E26` |

@@ -66,8 +66,8 @@ elements in the same order, ignoring member order and whitespace. Both
 documents must conform, so the construct key comes first in both.
 Removing locations turns the entry `["<…>", "units.ttl"]` into `"<…>"`. Locations
 do not affect equivalence, but a converter between the two forms MUST keep them.
-That conversion changes no value, no member and no axiom order. Both forms use the file extension `.owj`; each has its own
-media type (see *Media types and file extension*).
+That conversion changes no value, no member and no axiom order. Each form has its own file extension and its own
+media type (see *Media types and file extensions*).
 A reader tells them apart from the first JSON value: a header that contains
 `axioms` starts a pretty document, and a header without `axioms` starts a line
 document.
@@ -278,7 +278,7 @@ is the wrong file.
 
    | Suffix | Syntax |
    | --- | --- |
-   | `.owj` | OWL/JSON, either form |
+   | `.owj`, `.owjl` | OWL/JSON; the first JSON value decides the form |
    | `.ofn` | Functional-Style Syntax |
    | `.owx` | OWL/XML |
    | `.omn` | Manchester Syntax |
@@ -334,18 +334,21 @@ hostile, so these rules apply to locations, import IRIs and redirects alike:
 
 An attempt that these rules forbid fails with `I04`, without any access.
 
-## Media types and file extension
+## Media types and file extensions
 
-Each form has its own media type:
+Each form has its own media type and its own file extension:
 
-| Form | Media type |
-| --- | --- |
-| Pretty form (one JSON text) | `application/owl+json` |
-| Line form (canonical JSON Lines) | `application/owl+jsonl` |
+| Form | Media type | File extension |
+| --- | --- | --- |
+| Pretty form (one JSON text) | `application/owl+json` | `.owj` |
+| Line form (canonical JSON Lines) | `application/owl+jsonl` | `.owjl` |
 
-Both forms use the file extension `.owj`. A reader that is told the media type
-still checks the first JSON value, as above, and rejects a document whose form
-does not match.
+A writer MUST give a file the extension of its form, so that people and
+line-oriented tools know the form without opening the file. A reader that is
+told the media type still checks the first JSON value, as above, and rejects a
+document whose form does not match. A reader does not take the form from the
+file extension: the first JSON value decides, and a file whose extension names
+the other form is read in the form it has.
 
 ## IANA considerations
 
@@ -396,7 +399,7 @@ This section holds one registration template per media type, following
 - Applications that use this media type: OWL 2 ontology tools that stream,
   hash or diff ontologies
 - Fragment identifier considerations: none
-- Additional information: file extension `.owj`; no magic number
+- Additional information: file extension `.owjl`; no magic number
 - Person and email address to contact for further information: the editors
   of this document
 - Intended usage: COMMON
