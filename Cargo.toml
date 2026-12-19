@@ -9,8 +9,23 @@ license = "Apache-2.0"
 readme = "README.md"
 keywords = ["owl", "owl2", "ontology", "json", "semantic-web"]
 categories = ["parser-implementations", "encoding"]
-# The codec follows after the specification in docs/spec.md is reviewed.
-# Until then this crate is a placeholder and must not be published.
+# The release jobs are wired up, and this is removed, once the writer lands.
 publish = false
 
 [dependencies]
+iri-namespace = "0.2.35"
+iri-rfc3987 = "0.3.24"
+memchr = "2"
+owl-structural-model = "2.3.36"
+rdf-structural-model = "0.7.36"
+thiserror = "2"
+tokio = { version = "1", features = ["io-util"] }
+
+[dev-dependencies]
+owl-functional-codec = "0.0.10"
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "io-util", "time"] }
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
