@@ -12,13 +12,13 @@ across editorial revisions of this specification.
 | `E03` | `owlJson` names a version the reader does not implement. |
 | `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
 | `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type`. |
-| `E06` | The first member of a construct object is not a known construct name, or the construct is not allowed in this position. Examples are a data range where a class expression is required, and `{"Class": …}` inside an expression. |
+| `E06` | The first member of a construct object is not a known construct name, or the construct is not allowed in this position. Examples are a data range where a class expression is required, `{"Class": …}` inside an expression, and an object that starts with the unknown name `lexicalForm`. |
 | `E07` | The construct key is missing or late: the object is empty, or its first member is `annotations` or `graph`. |
-| `E08` | Wrong arguments: too few or too many, an array where the construct takes a single value or the reverse, a facet without a value, or an empty array where at least one element is required. `HasKey` needs at least one property across its two lists. |
+| `E08` | Wrong arguments: too few or too many, an array where the construct takes a single value or the reverse, a facet without a value, a literal with no items or more than three, or an empty array where at least one element is required. `HasKey` needs at least one property across its two lists. |
 | `E09` | A JSON `null`, `true`, `false` or number anywhere in the document. |
 | `E10` | An IRI reference is not a `fullIri` or a `prefixedName`, the IRI is not absolute, or a prefixed name expands to something other than an absolute IRI. |
 | `E11` | A prefixed name uses an undeclared prefix, a prefix label is not `PN_PREFIX`, or a standard prefix is bound to a non-standard IRI. |
-| `E12` | A literal has no `lexicalForm`, has an undefined member, has both `langTag` and `datatype`, has `direction` without `langTag`, has an invalid language tag, or has a `direction` other than `ltr` or `rtl`. |
+| `E12` | A literal has an empty or invalid language tag, such as `"@"`; a direction without a language tag; a direction other than `ltr` or `rtl`; or the datatype `rdf:langString` or `rdf:dirLangString`. |
 | `E13` | A cardinality is not a string of decimal digits without leading zeros. |
 | `E14` | An anonymous individual label does not match `BLANK_NODE_LABEL`. |
 | `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line, or a header line with an `axioms` member. |
@@ -28,7 +28,7 @@ across editorial revisions of this specification.
 | `E19` | An `extensions` entry that the reader does not know, or a duplicate entry. |
 | `E20` | A `graph` member in a document whose header does not declare the `graph` extension, or a `graph` member outside an axiom object. |
 | `E21` | An OWL 2 reader, not asked to flatten, reads a header that declares the `graph` extension. |
-| `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal `direction`, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
+| `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal with a base direction, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
 | `E23` | Canonical writer: the canonical labelling of anonymous individuals is ambiguous. |
 | `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, or number of prefixes. Readers MUST bound all of these, and the limits SHOULD be configurable. |
 | `E25` | `DataOneOf` or `DatatypeRestriction` in a data range whose arity is two or more. |

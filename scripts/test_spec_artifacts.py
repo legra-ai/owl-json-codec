@@ -21,6 +21,14 @@ CONSTRUCTS = {
     for name, body in SCHEMAS["axiom"]["$defs"].items()
     if body.get("required") == [name]
 }
+DEFINITIONS = SCHEMAS["axiom"]["$defs"]
+LANGUAGE_TAG = Validator(DEFINITIONS["LanguageTag"])
+IRI_REFERENCE = Validator(DEFINITIONS["IriReference"])
+DIRECTIONS = {"ltr", "rtl"}
+RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+NEEDS_LANGUAGE = {
+    form for name in ("langString", "dirLangString") for form in (f"rdf:{name}", f"<{RDF}{name}>")
+}
 QUANTIFIERS = {"DataSomeValuesFrom", "DataAllValuesFrom"}
 UNARY_ONLY = {"DataOneOf", "DatatypeRestriction"}
 ARITY_CARRIERS = {"DataIntersectionOf", "DataUnionOf", "DataComplementOf"}
@@ -43,11 +51,28 @@ def range_arity_errors(node, arity):
             for e in range_arity_errors(x, arity)]
 
 
+def literal_errors(items):
+    """Name the error in a literal's arguments. The schema rejects all of these too."""
+    if not isinstance(items, list) or not 1 <= len(items) <= 3:
+        return ["E08"]
+    if not all(isinstance(item, str) for item in items):
+        return ["E09"]
+    _, *rest = items
+    if not rest:
+        return []
+    if rest[0].startswith("@"):
+        valid = LANGUAGE_TAG.is_valid(rest[0]) and (len(rest) == 1 or rest[1] in DIRECTIONS)
+        return [] if valid else ["E12"]
+    if len(rest) == 2 or rest[0] in DIRECTIONS or rest[0] in NEEDS_LANGUAGE:
+        return ["E12"]
+    return [] if IRI_REFERENCE.is_valid(rest[0]) else ["E10"]
+
+
 def key_errors(node):
     """Rules that a JSON Schema cannot state, or cannot name with an error code."""
     if isinstance(node, list):
         return [e for item in node for e in key_errors(item)]
-    if not isinstance(node, dict) or "lexicalForm" in node:
+    if not isinstance(node, dict):
         return []
     names = list(node)
     if not names or names[0] in SIBLINGS:
@@ -62,6 +87,8 @@ def key_errors(node):
         elif name not in CONSTRUCTS[construct]:
             errors.append("E05")
     value = node[construct]
+    if construct == "Literal":
+        return errors + literal_errors(value)
     if construct in QUANTIFIERS and isinstance(value, list) and len(value) > 1:
         if not all(isinstance(p, str) for p in value[:-1]):
             errors.append("E06")
@@ -109,6 +136,10 @@ def expect(condition, message):
 for construct in CONSTRUCTS:
     expect(construct[0].isascii() and construct[0].isupper(), f"{construct}: not A-Z first")
     expect(all(utf16(construct) < utf16(s) for s in SIBLINGS), f"{construct}: sorts late in JCS")
+
+# "@" must never start an IRI reference, or a language tag would be ambiguous.
+for text in ("@", "@de", "@de:x", "@:x"):
+    expect(not IRI_REFERENCE.is_valid(text), f"{text}: accepted as an IRI reference")
 
 used = set()
 for path in sorted((ROOT / "examples").glob("*.owj")):

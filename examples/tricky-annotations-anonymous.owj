@@ -1,6 +1,6 @@
-{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontologyIRI":"<http://example.org/tricky>","versionIRI":"<http://example.org/tricky/2026-12-19>","directlyImportsDocuments":["<http://example.org/base>","<http://example.org/units>"],"ontologyAnnotations":[{"Annotation":["rdfs:label",{"lexicalForm":"Tricky cases","langTag":"en"}]},{"Annotation":["dct:creator","_:author"]}]}
-{"Class":":Person","annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"Declared for the tests.","datatype":"xsd:string"}],"annotations":[{"Annotation":["dct:source","<https://www.w3.org/TR/owl2-syntax/>"],"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"Three levels deep."}]}]}]}]}
-{"AnnotationAssertion":["rdfs:label","_:author",{"lexicalForm":"مؤلف","langTag":"ar","direction":"rtl"}]}
+{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontologyIRI":"<http://example.org/tricky>","versionIRI":"<http://example.org/tricky/2026-12-19>","directlyImportsDocuments":["<http://example.org/base>","<http://example.org/units>"],"ontologyAnnotations":[{"Annotation":["rdfs:label",{"Literal":["Tricky cases","@en"]}]},{"Annotation":["dct:creator","_:author"]}]}
+{"Class":":Person","annotations":[{"Annotation":["rdfs:comment",{"Literal":["Declared for the tests.","xsd:string"]}],"annotations":[{"Annotation":["dct:source","<https://www.w3.org/TR/owl2-syntax/>"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["Three levels deep."]}]}]}]}]}
+{"AnnotationAssertion":["rdfs:label","_:author",{"Literal":["مؤلف","@ar","rtl"]}]}
 {"ClassAssertion":[":Person","_:author"]}
 {"ObjectPropertyAssertion":[{"ObjectInverseOf":":hasChild"},"_:author",":Mary"]}
 {"SubObjectPropertyOf":[{"ObjectPropertyChain":[{"ObjectInverseOf":":hasChild"},":hasSibling"]},":hasNiblingParent"]}
@@ -9,9 +9,9 @@
 {"SubClassOf":[":Census",{"ObjectExactCardinality":["18446744073709551616",":counts",":Person"]}]}
 {"SubClassOf":[":Taller",{"DataSomeValuesFrom":[":heightA",":heightB",":greaterThan"]}]}
 {"SubClassOf":[":Comparable",{"DataAllValuesFrom":[":heightA",":heightB",{"DataUnionOf":[":greaterThan",{"DataComplementOf":":lessThan"}]}]}]}
-{"DatatypeDefinition":[":Code",{"DatatypeRestriction":["xsd:string","xsd:length",{"lexicalForm":"3","datatype":"xsd:integer"},"xsd:pattern",{"lexicalForm":"[0-9]+"}]}]}
-{"DataPropertyAssertion":[":note",":Mary",{"lexicalForm":"line one\nline two \"quoted\" \t"}]}
-{"DataPropertyAssertion":[":code",":Mary",{"lexicalForm":"007","datatype":"xsd:integer"}]}
+{"DatatypeDefinition":[":Code",{"DatatypeRestriction":["xsd:string","xsd:length",{"Literal":["3","xsd:integer"]},"xsd:pattern",{"Literal":["[0-9]+"]}]}]}
+{"DataPropertyAssertion":[":note",":Mary",{"Literal":["line one\nline two \"quoted\" \t"]}]}
+{"DataPropertyAssertion":[":code",":Mary",{"Literal":["007","xsd:integer"]}]}
 {"AnnotationAssertion":["rdfs:seeAlso","<http://example.org/tricky#with%20space>","<urn:isbn:0451450523>"]}
 {"HasKey":[":Person",[],[":hasSSN"]]}
 {"HasKey":[":Account",[":heldBy",{"ObjectInverseOf":":issued"}],[":number"]]}

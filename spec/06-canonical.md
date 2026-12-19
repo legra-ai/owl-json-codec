@@ -9,11 +9,12 @@ A canonical writer produces the line form with these rules applied, in order:
 1. **Full IRIs.** Every IRI reference is written in full, as `<…>`. The
    header has no `prefixes` member. Prefix choice therefore never affects the
    hash.
-2. **Literals.** Leave out `datatype` when it is `xsd:string`. Write a
-   `rdf:PlainLiteral` value as the corresponding `lexicalForm` and `langTag`,
-   or as an `xsd:string` literal when it has no language tag. Write `langTag`
-   in lower case: language tags compare without regard to case. The
-   `lexicalForm` is not changed.
+2. **Literals.** Leave out the second item when it is the datatype `xsd:string`:
+   `["abc", "xsd:string"]` becomes `["abc"]`. Write a `rdf:PlainLiteral` value
+   as the corresponding lexical form and language tag, or as the lexical form
+   alone when it has no language tag. Write the language tag in lower case:
+   language tags compare without regard to case. The lexical form is not
+   changed.
 3. **Defaults.** Leave out the filler of an object cardinality when it is
    `owl:Thing`, and of a data cardinality when it is `rdfs:Literal`.
 4. **Sets.** Sort the arguments that form a set in the structural
@@ -70,5 +71,5 @@ JCS compares UTF-16 code units, so it always puts the construct key first, then
 this property. The repository's validation script checks it for every construct
 in the schemas.
 
-Header lines and literals have only lowercase member names and no ordering
-requirement, so JCS applies to them without conflict.
+A literal object has one member, so it has no order. A header line has no
+ordering requirement, so JCS applies to it without conflict.

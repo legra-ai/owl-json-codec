@@ -114,36 +114,51 @@ allows an `Individual`, an `AnnotationSubject` or an `AnnotationValue`.
 
 ## Literals
 
-A literal is always an object with named members, such as
-`{"lexicalForm": "51", "datatype": "xsd:integer"}`:
+A literal is a construct with the key `Literal`. Its value is always an array of
+one to three strings, because everything after the first is optional:
 
-| Member | Value | Required |
-| --- | --- | --- |
-| `lexicalForm` | any JSON string | yes |
-| `datatype` | IRI reference | no |
-| `langTag` | language tag ([BCP 47](https://www.rfc-editor.org/info/bcp47) syntax) | no |
-| `direction` | `"ltr"` or `"rtl"` | no; requires `langTag` |
+| Literal | OWL/JSON |
+| --- | --- |
+| plain string | `{"Literal": ["plain text"]}` |
+| with a datatype | `{"Literal": ["51", "xsd:integer"]}` |
+| with a language | `{"Literal": ["Vater", "@de"]}` |
+| with a language and a base direction | `{"Literal": ["مؤلف", "@ar", "rtl"]}` |
 
-- With neither `datatype` nor `langTag`, the literal is `"…"^^xsd:string`,
-  the same abbreviation as in Functional-Style Syntax.
-- `langTag` and `datatype` are mutually exclusive (error `E12`). With
-  `langTag`, the datatype is `rdf:langString` (RDF 1.1 / 1.2), or
-  `rdf:dirLangString` (RDF 1.2) when `direction` is present. OWL 2 writes
-  these literals as `rdf:PlainLiteral` values; the codec maps between the
-  two as the structural specification, §5.7, describes.
-- `direction` is the [RDF 1.2 base direction](https://www.w3.org/TR/rdf12-concepts/#dfn-base-direction).
-  OWL 2 (2012) Functional-Style Syntax and OWL/XML cannot express it. A
-  writer converting a literal with a direction to either syntax MUST fail
-  with error `E22`. It MUST NOT drop the direction.
-- Literals have no construct key. The structural specification gives them no
-  construct name, and two of the three optional members exclude each other, so
-  positions would be ambiguous: `["x", "en"]` does not say whether `en` is a
-  language. A literal is recognized by its position and by `lexicalForm`.
-  Member order is not significant.
-- `lexicalForm` is preserved exactly as written. `"007"^^xsd:integer` and
-  `"7"^^xsd:integer` are different literals, as they are structurally.
-- A literal is never written as a bare JSON string, number or boolean, so a
-  string value is always an IRI reference or an anonymous individual.
+1. The first item is the **lexical form**, any JSON string. It is preserved
+   exactly as written: `"007"^^xsd:integer` and `"7"^^xsd:integer` are different
+   literals, as they are structurally.
+2. The optional second item is either a **datatype**, as an IRI reference, or a
+   **language tag** in [BCP 47](https://www.rfc-editor.org/info/bcp47) syntax
+   with `@` in front. When it is absent, the datatype is `xsd:string`.
+3. The optional third item is the
+   [RDF 1.2 base direction](https://www.w3.org/TR/rdf12-concepts/#dfn-base-direction),
+   `"ltr"` or `"rtl"`. It is allowed only after a language tag.
+
+**The `@` is unambiguous.** No IRI reference can start with it. By the grammar
+in *IRI references*, a full IRI starts with `<`. A prefixed name starts with `:`
+or with the first character of a `PN_PREFIX`, which is a `PN_CHARS_BASE`
+character, and `@` is not one. A reader therefore decides from the first
+character of the second item. The lexical form needs no escaping: an `@` in the
+first item has no special meaning.
+
+A literal's datatype follows from its items:
+
+- With a language tag it is `rdf:langString`, or `rdf:dirLangString` (RDF 1.2)
+  when there is also a direction. OWL 2 writes these literals as
+  `rdf:PlainLiteral` values; the codec maps between the two as the structural
+  specification, §5.7, describes.
+- `rdf:langString` and `rdf:dirLangString` MUST NOT be written as the second
+  item (error `E12`). Such a literal needs a language tag, and with one the
+  datatype is implied.
+- An explicit `"xsd:string"` is allowed and means the same as no second item.
+  The canonical form leaves it out, so equal literals have equal bytes.
+
+OWL 2 (2012) Functional-Style Syntax and OWL/XML cannot express a base
+direction. A writer converting a literal with a direction to either syntax MUST
+fail with error `E22`. It MUST NOT drop the direction.
+
+A literal is never written as a bare JSON string, so a string in an argument
+position is always an IRI reference, an anonymous individual or a cardinality.
 
 ## Cardinalities
 

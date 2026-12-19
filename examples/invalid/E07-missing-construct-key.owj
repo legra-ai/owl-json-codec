@@ -1,2 +1,2 @@
 {"owlJson":"1"}
-{"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"x"}]}]}
+{"annotations":[{"Annotation":["rdfs:comment",{"Literal":["x"]}]}]}

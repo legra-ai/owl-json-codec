@@ -24,8 +24,10 @@ Three rules turn any Functional-Style construct into OWL/JSON:
    `HasKey`. No other nesting is introduced.
 
 Named entities, anonymous individuals and cardinalities are strings. Literals
-are objects with named members (see *Literals*). They and the header are the
-only objects without a construct key.
+have no keyword in Functional-Style Syntax. Their key is the name of their
+structural class, `Literal`, and their items are the parts of the literal in
+the order in which that syntax writes them (see *Literals*). The header is the only object
+without a construct key.
 
 Arrays preserve order and repetition as written, also where the structural
 specification defines a set. Only the *canonical form* sorts them. `null`,
@@ -67,7 +69,8 @@ emits members in arbitrary order is not suitable for writing OWL/JSON.
 
 This is the only encoding of constructs. An object with a `type` member
 and named arguments, as in the first Editor's Draft of 17 December 2026, is
-invalid: `E06` on an axiom line and `E05` in the header.
+invalid: `E06` on an axiom line and `E05` in the header. So is a literal
+written as an object with a `lexicalForm` member (`E06`).
 
 ## Notation in the tables
 
@@ -206,7 +209,7 @@ Facets and their values alternate, as in Functional-Style Syntax. A facet
 without a value is an error (`E08`):
 
 ```json
-{"DatatypeRestriction": ["xsd:integer", "xsd:minInclusive", {"lexicalForm": "0", "datatype": "xsd:integer"}, "xsd:maxInclusive", {"lexicalForm": "150", "datatype": "xsd:integer"}]}
+{"DatatypeRestriction": ["xsd:integer", "xsd:minInclusive", {"Literal": ["0", "xsd:integer"]}, "xsd:maxInclusive", {"Literal": ["150", "xsd:integer"]}]}
 ```
 
 ### Arity of data ranges
@@ -227,13 +230,26 @@ the example above is therefore a binary datatype. Only an extended datatype
 map can supply such a datatype, and whether the datatype really has that
 arity is a question for a validator, not for the reader.
 
+## Literals
+
+| Functional-Style Syntax | OWL/JSON |
+| --- | --- |
+| `"abc"` | `{"Literal": ["abc"]}` |
+| `"abc"^^DT` | `{"Literal": ["abc", DT]}` |
+| `"abc"@tag` | `{"Literal": ["abc", "@tag"]}` |
+| none (RDF 1.2 base direction) | `{"Literal": ["abc", "@tag", "rtl"]}` |
+
+Literals take this form wherever they occur: in annotations, facets,
+`DataOneOf`, `DataHasValue` and data property assertions. They occur nowhere
+else (error `E06`) and take no `annotations` or `graph` (error `E05`).
+
 ## Annotations
 
 An annotation is a construct like any other. `Annotation( AP av )` becomes
 `{"Annotation": [AP, av]}`:
 
 ```json
-{"SubClassOf": [":Man", ":Person"], "annotations": [{"Annotation": ["rdfs:comment", {"lexicalForm": "States that every man is a person."}]}]}
+{"SubClassOf": [":Man", ":Person"], "annotations": [{"Annotation": ["rdfs:comment", {"Literal": ["States that every man is a person."]}]}]}
 ```
 
 The annotation value is an IRI reference, an anonymous individual or a

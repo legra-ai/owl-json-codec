@@ -54,7 +54,7 @@ OWL/JSON is Mungall's option 1, modelled on the Functional Syntax as Schneider
 described. On the open question of positional or named arguments it
 departs from the preference voiced in the thread. Arguments are positional, in
 Functional-Style Syntax order, because that makes documents compact and
-readable: the sample ontology of the OWL 2 Primer takes 6,594 bytes, against
+readable: the sample ontology of the OWL 2 Primer takes 6,460 bytes, against
 13,568 bytes in this specification's first draft, which named every argument.
 The construct name is the object's key, so no separate `type` member is
 needed.

@@ -33,7 +33,7 @@ document without the declaration.
 ```json
 {"owlJson":"1","extensions":["graph"],"prefixes":{"":"http://example.org/people#"},"ontologyIRI":"<http://example.org/people>"}
 {"Class":":Woman","graph":"<urn:g:schema>"}
-{"SubClassOf":[":Woman",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"From the schema graph."}]}],"graph":"<urn:g:schema>"}
+{"SubClassOf":[":Woman",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["From the schema graph."]}]}],"graph":"<urn:g:schema>"}
 {"ClassAssertion":[":Woman",":Mary"],"graph":"<urn:g:data>"}
 {"ClassAssertion":[":Person",":Mary"]}
 ```

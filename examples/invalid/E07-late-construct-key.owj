@@ -1,2 +1,2 @@
 {"owlJson":"1"}
-{"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"x"}]}],"SubClassOf":["<http://e/A>","<http://e/B>"]}
+{"annotations":[{"Annotation":["rdfs:comment",{"Literal":["x"]}]}],"SubClassOf":["<http://e/A>","<http://e/B>"]}

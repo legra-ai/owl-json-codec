@@ -18,7 +18,7 @@
     {"AnnotationAssertion": [
       "rdfs:comment",
       ":Person",
-      {"lexicalForm": "Represents the set of all people."}
+      {"Literal": ["Represents the set of all people."]}
     ]},
     {"Class": ":Woman"},
     {"Class": ":Parent"},
@@ -93,16 +93,16 @@
         {"DatatypeRestriction": [
           "xsd:integer",
           "xsd:minExclusive",
-          {"lexicalForm": "12", "datatype": "xsd:integer"},
+          {"Literal": ["12", "xsd:integer"]},
           "xsd:maxInclusive",
-          {"lexicalForm": "19", "datatype": "xsd:integer"}
+          {"Literal": ["19", "xsd:integer"]}
         ]}
       ]}
     ]},
     {
       "SubClassOf": [":Man", ":Person"],
       "annotations": [
-        {"Annotation": ["rdfs:comment", {"lexicalForm": "States that every man is a person."}]}
+        {"Annotation": ["rdfs:comment", {"Literal": ["States that every man is a person."]}]}
       ]
     },
     {"SubClassOf": [":Father", {"ObjectIntersectionOf": [":Man", ":Parent"]}]},
@@ -156,9 +156,9 @@
       {"DatatypeRestriction": [
         "xsd:integer",
         "xsd:minInclusive",
-        {"lexicalForm": "0", "datatype": "xsd:integer"},
+        {"Literal": ["0", "xsd:integer"]},
         "xsd:maxInclusive",
-        {"lexicalForm": "150", "datatype": "xsd:integer"}
+        {"Literal": ["150", "xsd:integer"]}
       ]}
     ]},
     {"DatatypeDefinition": [
@@ -166,9 +166,9 @@
       {"DatatypeRestriction": [
         "xsd:integer",
         "xsd:minInclusive",
-        {"lexicalForm": "0", "datatype": "xsd:integer"},
+        {"Literal": ["0", "xsd:integer"]},
         "xsd:maxInclusive",
-        {"lexicalForm": "18", "datatype": "xsd:integer"}
+        {"Literal": ["18", "xsd:integer"]}
       ]}
     ]},
     {"DatatypeDefinition": [
@@ -177,10 +177,7 @@
     ]},
     {"DatatypeDefinition": [
       ":toddlerAge",
-      {"DataOneOf": [
-        {"lexicalForm": "1", "datatype": "xsd:integer"},
-        {"lexicalForm": "2", "datatype": "xsd:integer"}
-      ]}
+      {"DataOneOf": [{"Literal": ["1", "xsd:integer"]}, {"Literal": ["2", "xsd:integer"]}]}
     ]},
     {"ClassAssertion": [":Person", ":Mary"]},
     {"ClassAssertion": [":Woman", ":Mary"]},
@@ -197,16 +194,8 @@
     {"ObjectPropertyAssertion": [":hasWife", ":John", ":Mary"]},
     {"NegativeObjectPropertyAssertion": [":hasWife", ":Bill", ":Mary"]},
     {"NegativeObjectPropertyAssertion": [":hasDaughter", ":Bill", ":Susan"]},
-    {"DataPropertyAssertion": [
-      ":hasAge",
-      ":John",
-      {"lexicalForm": "51", "datatype": "xsd:integer"}
-    ]},
-    {"NegativeDataPropertyAssertion": [
-      ":hasAge",
-      ":Jack",
-      {"lexicalForm": "53", "datatype": "xsd:integer"}
-    ]},
+    {"DataPropertyAssertion": [":hasAge", ":John", {"Literal": ["51", "xsd:integer"]}]},
+    {"NegativeDataPropertyAssertion": [":hasAge", ":Jack", {"Literal": ["53", "xsd:integer"]}]},
     {"SameIndividual": [":James", ":Jim"]},
     {"SameIndividual": [":John", "otherOnt:JohnBrown"]},
     {"SameIndividual": [":Mary", "otherOnt:MaryBrown"]},

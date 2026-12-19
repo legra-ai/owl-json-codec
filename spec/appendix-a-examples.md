@@ -18,17 +18,17 @@ Selected lines, each a complete line of the line form:
 ```json
 {"owlJson":"1","prefixes":{"":"http://example.com/owl/families/","otherOnt":"http://example.org/otherOntologies/families/"},"ontologyIRI":"<http://example.com/owl/families>","directlyImportsDocuments":["<http://example.org/otherOntologies/families.owl>"]}
 {"NamedIndividual":":John"}
-{"AnnotationAssertion":["rdfs:comment",":Person",{"lexicalForm":"Represents the set of all people."}]}
+{"AnnotationAssertion":["rdfs:comment",":Person",{"Literal":["Represents the set of all people."]}]}
 {"Datatype":":toddlerAge"}
 {"SubObjectPropertyOf":[{"ObjectPropertyChain":[":hasParent",":hasParent"]},":hasGrandparent"]}
 {"InverseObjectProperties":[":hasParent",":hasChild"]}
 {"EquivalentDataProperties":[":hasAge","otherOnt:age"]}
 {"SubClassOf":[":Woman",":Person"]}
-{"SubClassOf":[":Teenager",{"DataSomeValuesFrom":[":hasAge",{"DatatypeRestriction":["xsd:integer","xsd:minExclusive",{"lexicalForm":"12","datatype":"xsd:integer"},"xsd:maxInclusive",{"lexicalForm":"19","datatype":"xsd:integer"}]}]}]}
-{"SubClassOf":[":Man",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"States that every man is a person."}]}]}
+{"SubClassOf":[":Teenager",{"DataSomeValuesFrom":[":hasAge",{"DatatypeRestriction":["xsd:integer","xsd:minExclusive",{"Literal":["12","xsd:integer"]},"xsd:maxInclusive",{"Literal":["19","xsd:integer"]}]}]}]}
+{"SubClassOf":[":Man",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["States that every man is a person."]}]}]}
 {"SubClassOf":[{"ObjectIntersectionOf":[{"ObjectOneOf":[":Mary",":Bill",":Meg"]},":Female"]},{"ObjectIntersectionOf":[":Parent",{"ObjectMaxCardinality":["1",":hasChild"]},{"ObjectAllValuesFrom":[":hasChild",":Female"]}]}]}
 {"HasKey":[":Person",[],[":hasSSN"]]}
-{"DatatypeDefinition":[":personAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"lexicalForm":"0","datatype":"xsd:integer"},"xsd:maxInclusive",{"lexicalForm":"150","datatype":"xsd:integer"}]}]}
+{"DatatypeDefinition":[":personAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"Literal":["0","xsd:integer"]},"xsd:maxInclusive",{"Literal":["150","xsd:integer"]}]}]}
 {"ClassAssertion":[{"ObjectExactCardinality":["5",":hasChild"]},":John"]}
 {"NegativeObjectPropertyAssertion":[":hasDaughter",":Bill",":Susan"]}
 {"SameIndividual":[":John","otherOnt:JohnBrown"]}
@@ -83,9 +83,9 @@ IRI with a percent-encoded space, and `HasKey` with an empty group and
 with both groups:
 
 ```json
-{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontologyIRI":"<http://example.org/tricky>","versionIRI":"<http://example.org/tricky/2026-12-19>","directlyImportsDocuments":["<http://example.org/base>","<http://example.org/units>"],"ontologyAnnotations":[{"Annotation":["rdfs:label",{"lexicalForm":"Tricky cases","langTag":"en"}]},{"Annotation":["dct:creator","_:author"]}]}
-{"Class":":Person","annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"Declared for the tests.","datatype":"xsd:string"}],"annotations":[{"Annotation":["dct:source","<https://www.w3.org/TR/owl2-syntax/>"],"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"Three levels deep."}]}]}]}]}
-{"AnnotationAssertion":["rdfs:label","_:author",{"lexicalForm":"مؤلف","langTag":"ar","direction":"rtl"}]}
+{"owlJson":"1","prefixes":{"":"http://example.org/tricky#","dct":"http://purl.org/dc/terms/"},"ontologyIRI":"<http://example.org/tricky>","versionIRI":"<http://example.org/tricky/2026-12-19>","directlyImportsDocuments":["<http://example.org/base>","<http://example.org/units>"],"ontologyAnnotations":[{"Annotation":["rdfs:label",{"Literal":["Tricky cases","@en"]}]},{"Annotation":["dct:creator","_:author"]}]}
+{"Class":":Person","annotations":[{"Annotation":["rdfs:comment",{"Literal":["Declared for the tests.","xsd:string"]}],"annotations":[{"Annotation":["dct:source","<https://www.w3.org/TR/owl2-syntax/>"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["Three levels deep."]}]}]}]}]}
+{"AnnotationAssertion":["rdfs:label","_:author",{"Literal":["مؤلف","@ar","rtl"]}]}
 {"ClassAssertion":[":Person","_:author"]}
 {"ObjectPropertyAssertion":[{"ObjectInverseOf":":hasChild"},"_:author",":Mary"]}
 {"SubObjectPropertyOf":[{"ObjectPropertyChain":[{"ObjectInverseOf":":hasChild"},":hasSibling"]},":hasNiblingParent"]}
@@ -94,9 +94,9 @@ with both groups:
 {"SubClassOf":[":Census",{"ObjectExactCardinality":["18446744073709551616",":counts",":Person"]}]}
 {"SubClassOf":[":Taller",{"DataSomeValuesFrom":[":heightA",":heightB",":greaterThan"]}]}
 {"SubClassOf":[":Comparable",{"DataAllValuesFrom":[":heightA",":heightB",{"DataUnionOf":[":greaterThan",{"DataComplementOf":":lessThan"}]}]}]}
-{"DatatypeDefinition":[":Code",{"DatatypeRestriction":["xsd:string","xsd:length",{"lexicalForm":"3","datatype":"xsd:integer"},"xsd:pattern",{"lexicalForm":"[0-9]+"}]}]}
-{"DataPropertyAssertion":[":note",":Mary",{"lexicalForm":"line one\nline two \"quoted\" \t"}]}
-{"DataPropertyAssertion":[":code",":Mary",{"lexicalForm":"007","datatype":"xsd:integer"}]}
+{"DatatypeDefinition":[":Code",{"DatatypeRestriction":["xsd:string","xsd:length",{"Literal":["3","xsd:integer"]},"xsd:pattern",{"Literal":["[0-9]+"]}]}]}
+{"DataPropertyAssertion":[":note",":Mary",{"Literal":["line one\nline two \"quoted\" \t"]}]}
+{"DataPropertyAssertion":[":code",":Mary",{"Literal":["007","xsd:integer"]}]}
 {"AnnotationAssertion":["rdfs:seeAlso","<http://example.org/tricky#with%20space>","<urn:isbn:0451450523>"]}
 {"HasKey":[":Person",[],[":hasSSN"]]}
 {"HasKey":[":Account",[":heldBy",{"ObjectInverseOf":":issued"}],[":number"]]}
@@ -118,16 +118,24 @@ file name starts with the expected error code:
 | `E05-old-type-header.owj` | `E05` |
 | `E05-unknown-member.owj` | `E05` |
 | `E06-entity-object-in-expression.owj` | `E06` |
+| `E06-old-literal-object.owj` | `E06` |
 | `E06-old-type-axiom.owj` | `E06` |
 | `E06-unknown-construct.owj` | `E06` |
 | `E07-late-construct-key.owj` | `E07` |
 | `E07-missing-construct-key.owj` | `E07` |
 | `E08-array-for-single-argument.owj` | `E08` |
 | `E08-empty-key.owj` | `E08` |
+| `E08-empty-literal.owj` | `E08` |
+| `E08-literal-not-an-array.owj` | `E08` |
 | `E08-too-few-arguments.owj` | `E08` |
 | `E08-too-many-arguments.owj` | `E08` |
 | `E08-unpaired-facet.owj` | `E08` |
-| `E12-literal-lang-and-datatype.owj` | `E12` |
+| `E10-datatype-not-an-iri.owj` | `E10` |
+| `E12-bad-direction.owj` | `E12` |
+| `E12-direction-after-datatype.owj` | `E12` |
+| `E12-direction-without-language.owj` | `E12` |
+| `E12-empty-language-tag.owj` | `E12` |
+| `E12-lang-string-without-language.owj` | `E12` |
 | `E13-numeric-cardinality.owj` | `E13` |
 | `E18-second-construct-key.owj` | `E18` |
 | `E20-undeclared-graph.owj` | `E20` |

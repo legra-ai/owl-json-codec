@@ -89,7 +89,7 @@
           "pattern": "^<[^<>\"{}|^`\\\\\\u0000-\\u0020]+>$"
         },
         {
-          "pattern": "^(?!_:)[^<>\"{}|^`\\\\\\u0000-\\u0020:]*:[^<>\"{}|^`\\\\\\u0000-\\u0020]*$"
+          "pattern": "^(?!_:|@)[^<>\"{}|^`\\\\\\u0000-\\u0020:]*:[^<>\"{}|^`\\\\\\u0000-\\u0020]*$"
         }
       ]
     },
@@ -101,58 +101,64 @@
       "type": "string",
       "pattern": "^(0|[1-9][0-9]*)$"
     },
+    "LanguageTag": {
+      "type": "string",
+      "pattern": "^@[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$"
+    },
     "Literal": {
       "type": "object",
       "properties": {
-        "lexicalForm": {
-          "type": "string"
-        },
-        "datatype": {
-          "$ref": "#/$defs/IriReference"
-        },
-        "langTag": {
-          "type": "string",
-          "pattern": "^[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*$"
-        },
-        "direction": {
-          "enum": [
-            "ltr",
-            "rtl"
-          ]
+        "Literal": {
+          "description": "Lexical form; then optionally a datatype IRI or an @-prefixed language tag; then, only after a language tag, a base direction.",
+          "type": "array",
+          "minItems": 1,
+          "prefixItems": [
+            {
+              "type": "string"
+            },
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/IriReference"
+                },
+                {
+                  "$ref": "#/$defs/LanguageTag"
+                }
+              ],
+              "not": {
+                "enum": [
+                  "rdf:langString",
+                  "<http://www.w3.org/1999/02/22-rdf-syntax-ns#langString>",
+                  "rdf:dirLangString",
+                  "<http://www.w3.org/1999/02/22-rdf-syntax-ns#dirLangString>"
+                ]
+              }
+            },
+            {
+              "enum": [
+                "ltr",
+                "rtl"
+              ]
+            }
+          ],
+          "items": false,
+          "if": {
+            "minItems": 3
+          },
+          "then": {
+            "prefixItems": [
+              true,
+              {
+                "$ref": "#/$defs/LanguageTag"
+              }
+            ]
+          }
         }
       },
       "required": [
-        "lexicalForm"
+        "Literal"
       ],
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "langTag"
-            ]
-          },
-          "then": {
-            "not": {
-              "required": [
-                "datatype"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "direction"
-            ]
-          },
-          "then": {
-            "required": [
-              "langTag"
-            ]
-          }
-        }
-      ]
+      "additionalProperties": false
     },
     "Individual": {
       "anyOf": [

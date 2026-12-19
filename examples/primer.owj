@@ -7,7 +7,7 @@
 {"NamedIndividual":":Bill"}
 {"NamedIndividual":":Susan"}
 {"Class":":Person"}
-{"AnnotationAssertion":["rdfs:comment",":Person",{"lexicalForm":"Represents the set of all people."}]}
+{"AnnotationAssertion":["rdfs:comment",":Person",{"Literal":["Represents the set of all people."]}]}
 {"Class":":Woman"}
 {"Class":":Parent"}
 {"Class":":Father"}
@@ -68,8 +68,8 @@
 {"SubClassOf":[":Woman",":Person"]}
 {"SubClassOf":[":Mother",":Woman"]}
 {"SubClassOf":[":Grandfather",{"ObjectIntersectionOf":[":Man",":Parent"]}]}
-{"SubClassOf":[":Teenager",{"DataSomeValuesFrom":[":hasAge",{"DatatypeRestriction":["xsd:integer","xsd:minExclusive",{"lexicalForm":"12","datatype":"xsd:integer"},"xsd:maxInclusive",{"lexicalForm":"19","datatype":"xsd:integer"}]}]}]}
-{"SubClassOf":[":Man",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"lexicalForm":"States that every man is a person."}]}]}
+{"SubClassOf":[":Teenager",{"DataSomeValuesFrom":[":hasAge",{"DatatypeRestriction":["xsd:integer","xsd:minExclusive",{"Literal":["12","xsd:integer"]},"xsd:maxInclusive",{"Literal":["19","xsd:integer"]}]}]}]}
+{"SubClassOf":[":Man",":Person"],"annotations":[{"Annotation":["rdfs:comment",{"Literal":["States that every man is a person."]}]}]}
 {"SubClassOf":[":Father",{"ObjectIntersectionOf":[":Man",":Parent"]}]}
 {"SubClassOf":[":ChildlessPerson",{"ObjectIntersectionOf":[":Person",{"ObjectComplementOf":{"ObjectSomeValuesFrom":[{"ObjectInverseOf":":hasParent"},"owl:Thing"]}}]}]}
 {"SubClassOf":[{"ObjectIntersectionOf":[{"ObjectOneOf":[":Mary",":Bill",":Meg"]},":Female"]},{"ObjectIntersectionOf":[":Parent",{"ObjectMaxCardinality":["1",":hasChild"]},{"ObjectAllValuesFrom":[":hasChild",":Female"]}]}]}
@@ -88,10 +88,10 @@
 {"DisjointClasses":[":Woman",":Man"]}
 {"DisjointClasses":[":Mother",":Father",":YoungChild"]}
 {"HasKey":[":Person",[],[":hasSSN"]]}
-{"DatatypeDefinition":[":personAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"lexicalForm":"0","datatype":"xsd:integer"},"xsd:maxInclusive",{"lexicalForm":"150","datatype":"xsd:integer"}]}]}
-{"DatatypeDefinition":[":minorAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"lexicalForm":"0","datatype":"xsd:integer"},"xsd:maxInclusive",{"lexicalForm":"18","datatype":"xsd:integer"}]}]}
+{"DatatypeDefinition":[":personAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"Literal":["0","xsd:integer"]},"xsd:maxInclusive",{"Literal":["150","xsd:integer"]}]}]}
+{"DatatypeDefinition":[":minorAge",{"DatatypeRestriction":["xsd:integer","xsd:minInclusive",{"Literal":["0","xsd:integer"]},"xsd:maxInclusive",{"Literal":["18","xsd:integer"]}]}]}
 {"DatatypeDefinition":[":majorAge",{"DataIntersectionOf":[":personAge",{"DataComplementOf":":minorAge"}]}]}
-{"DatatypeDefinition":[":toddlerAge",{"DataOneOf":[{"lexicalForm":"1","datatype":"xsd:integer"},{"lexicalForm":"2","datatype":"xsd:integer"}]}]}
+{"DatatypeDefinition":[":toddlerAge",{"DataOneOf":[{"Literal":["1","xsd:integer"]},{"Literal":["2","xsd:integer"]}]}]}
 {"ClassAssertion":[":Person",":Mary"]}
 {"ClassAssertion":[":Woman",":Mary"]}
 {"ClassAssertion":[{"ObjectIntersectionOf":[":Person",{"ObjectComplementOf":":Parent"}]},":Jack"]}
@@ -104,8 +104,8 @@
 {"ObjectPropertyAssertion":[":hasWife",":John",":Mary"]}
 {"NegativeObjectPropertyAssertion":[":hasWife",":Bill",":Mary"]}
 {"NegativeObjectPropertyAssertion":[":hasDaughter",":Bill",":Susan"]}
-{"DataPropertyAssertion":[":hasAge",":John",{"lexicalForm":"51","datatype":"xsd:integer"}]}
-{"NegativeDataPropertyAssertion":[":hasAge",":Jack",{"lexicalForm":"53","datatype":"xsd:integer"}]}
+{"DataPropertyAssertion":[":hasAge",":John",{"Literal":["51","xsd:integer"]}]}
+{"NegativeDataPropertyAssertion":[":hasAge",":Jack",{"Literal":["53","xsd:integer"]}]}
 {"SameIndividual":[":James",":Jim"]}
 {"SameIndividual":[":John","otherOnt:JohnBrown"]}
 {"SameIndividual":[":Mary","otherOnt:MaryBrown"]}
