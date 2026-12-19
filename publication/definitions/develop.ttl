@@ -69,7 +69,7 @@ owj:specification a ga:Target ;
     rdfs:label "DataRoad Inc"@en .
 
 <https://github.com/jgeluk> dct:title "Jacobus Geluk" ;
-    ga:affiliation "DataRoad Inc" ; ga:url "https://github.com/jgeluk" .
+    ga:affiliation "Legra" ; ga:url "https://github.com/jgeluk" .
 
 owj:source:abstract a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
     ga:sourcePath "spec/abstract.md" ; ga:source "spec/abstract.md" ;
