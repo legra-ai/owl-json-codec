@@ -100,7 +100,10 @@ pub fn files(directory: &str) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(&root)
         .unwrap_or_else(|error| panic!("{}: {error}", root.display()))
         .map(|entry| entry.expect("directory entry").path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "owj"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "owj" || extension == "owjl")
+        })
         .collect();
     files.sort();
     files

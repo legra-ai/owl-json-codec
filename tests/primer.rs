@@ -46,7 +46,7 @@ async fn functional() -> (Header, Vec<Axiom>) {
 async fn both_forms_equal_the_functional_primer() {
     let (header, axioms) = functional().await;
     assert!(axioms.len() > 100, "{}", axioms.len());
-    for name in ["primer.owj", "primer.pretty.owj"] {
+    for name in ["primer.owjl", "primer.owj"] {
         let path = format!("{}/examples/{name}", env!("CARGO_MANIFEST_DIR"));
         let bytes = std::fs::read(path).expect("example");
         let document = read_with(&bytes, ReadOptions::default())
@@ -75,7 +75,7 @@ async fn the_functional_primer_is_written_in_both_forms() {
         let text = write(&document, form).await.expect("writable");
         assert_eq!(read(&text).await.expect("valid"), document, "{form:?}");
     }
-    let path = format!("{}/examples/primer.owj", env!("CARGO_MANIFEST_DIR"));
+    let path = format!("{}/examples/primer.owjl", env!("CARGO_MANIFEST_DIR"));
     let example = std::fs::read_to_string(path).expect("example");
     let example = read(&example).await.expect("valid");
     let lines = write(&example, DocumentForm::Lines).await;

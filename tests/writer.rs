@@ -39,7 +39,7 @@ async fn the_line_examples_are_written_back_unchanged() {
             let again = read_graphs(&written).await.expect("valid");
             assert_eq!(again, document, "{name}");
         }
-        if name == "primer.owj" || name == "import-locations.owj" {
+        if name == "primer.owjl" || name == "import-locations.owjl" {
             let written = write(&document, DocumentForm::Lines)
                 .await
                 .expect("writable");
