@@ -54,6 +54,7 @@ owj:specification a ga:Target ;
     ga:slug "owl-json" ; ga:destination "specification" ;
     ga:conformanceLanguage ga:Bcp14 ;
     ga:publisher <urn:uuid:d5447d48-58f2-4b79-ad04-4d548d107d41> ;
+    ga:editor <https://github.com/jgeluk> ;
     ga:publicationStatus "Editor's Draft" ;
     ga:publicationDate "2026-12-19"^^xsd:date ;
     ga:latestVersion <https://legra-ai.github.io/owl-json-codec/spec/owl-json/> ;
@@ -66,6 +67,9 @@ owj:specification a ga:Target ;
     <https://www.omg.org/spec/Commons/RolesAndCompositions/isPlayedBy> <urn:uuid:6a706930-d0af-4368-b44d-209fbbd4b934> .
 <urn:uuid:6a706930-d0af-4368-b44d-209fbbd4b934> a <https://www.omg.org/spec/Commons/Organizations/Organization> ;
     rdfs:label "DataRoad Inc"@en .
+
+<https://github.com/jgeluk> dct:title "Jacobus Geluk" ;
+    ga:affiliation "DataRoad Inc" ; ga:url "https://github.com/jgeluk" .
 
 owj:source:abstract a ga:CollectorUse ; ga:collectorType ga:MarkdownFileCollector ;
     ga:sourcePath "spec/abstract.md" ; ga:source "spec/abstract.md" ;
