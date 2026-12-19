@@ -2,15 +2,16 @@
 | --- | --- | --- | --- | --- | --- |
 | Follows the structural specification | yes, by definition | yes, element per construct | no: follows the RDF mapping | no: graph-oriented | yes, object per construct |
 | Covers all of OWL 2 | yes | yes | yes | no, a subset | yes |
-| Arguments | positional | positional (child element order) | RDF triples | named | named |
-| Axiom annotations | inline | inline | reified (`owl:Axiom`, `owl:annotatedSource/Property/Target`) | partly (`meta`) | inline (`axiomAnnotations`) |
+| Arguments | positional | positional (child element order) | RDF triples | named | positional, tagged by construct name |
+| Axiom annotations | inline | inline | reified (`owl:Axiom`, `owl:annotatedSource/Property/Target`) | partly (`meta`) | inline (`annotations`) |
 | One axiom per unit, streamable | no: one nested `Ontology( … )` | no: one XML tree | no: blank-node lists span many nodes | no | yes: one per line |
 | Generic tooling | OWL tools only | XML tools | JSON-LD/RDF tools | JSON tools | JSON tools |
 
 **Functional-Style Syntax** is the structural specification's own notation,
-and OWL/JSON mirrors it one to one. The differences are named members
-instead of positions, objects instead of parenthesized terms, one axiom per
-line instead of a single `Ontology( … )` term, and the prefix table in the
+and OWL/JSON mirrors it one to one. Arguments have the same order in both.
+The differences are objects and arrays instead of parenthesized terms,
+annotations behind the arguments instead of before them, declarations without
+the word `Declaration`, one axiom per line instead of a single `Ontology( … )` term, and the prefix table in the
 header line. A FS → OWL/JSON → FS round trip preserves the structure. It
 does not preserve layout, comments or the order of prefix declarations,
 which FS does not give meaning to either.
@@ -18,7 +19,7 @@ which FS does not give meaning to either.
 **OWL/XML** made the same choice in XML, as Michael Schneider pointed out in
 2016: it modelled the XML syntax on the Functional Syntax. OWL/XML relies on
 child order for arguments, for example the two class expressions of
-`SubClassOf`. OWL/JSON names them. Everything OWL/XML can express,
+`SubClassOf`, and so does OWL/JSON. Everything OWL/XML can express,
 OWL/JSON can express, and the reverse holds except for the RDF 1.2 literal
 direction and the named-graph extension (error `E22`).
 

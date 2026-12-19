@@ -1,1 +1,1 @@
-{"type":"SubClassOf","subClassExpression":":A","superClassExpression":":B"}
+{"SubClassOf":["<http://e/A>","<http://e/B>"]}

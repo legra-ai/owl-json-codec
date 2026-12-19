@@ -1,34 +1,37 @@
 A reader stops at the first error and reports its code, the line number (line
 form) or byte offset (pretty form), and the JSON path of the offending value.
+"First" means first in the byte stream, so a reader never looks ahead to
+choose between two codes.
 A reader MUST NOT skip an invalid line and continue. The codes are stable
 across editorial revisions of this specification.
 
 | Code | Invalid input |
 | --- | --- |
-| `E01` | The first JSON value is not a header object (`"type": "Ontology"`), or the document is empty. |
+| `E01` | The first JSON value is not a header object (it has no `owlJson` member), or the document is empty. |
 | `E02` | Encoding: a byte order mark, invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
-| `E03` | `owlJson` is missing or names a version the reader does not implement. |
+| `E03` | `owlJson` names a version the reader does not implement. |
 | `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
-| `E05` | An object has a member that its `type` does not define. |
-| `E06` | An unknown `type`, or a construct of the wrong category in a position, such as a data range where a class expression is required. |
-| `E07` | A required member is missing. |
-| `E08` | An array is shorter than the construct's minimum arity (for example, `EquivalentClasses` with one class expression), or an optional array is empty. `HasKey` needs at least one property across its two arrays. |
+| `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type`. |
+| `E06` | The first member of a construct object is not a known construct name, or the construct is not allowed in this position. Examples are a data range where a class expression is required, and `{"Class": …}` inside an expression. |
+| `E07` | The construct key is missing or late: the object is empty, or its first member is `annotations` or `graph`. |
+| `E08` | Wrong arguments: too few or too many, an array where the construct takes a single value or the reverse, a facet without a value, or an empty array where at least one element is required. `HasKey` needs at least one property across its two lists. |
 | `E09` | A JSON `null`, `true`, `false` or number anywhere in the document. |
 | `E10` | An IRI reference is not a `fullIri` or a `prefixedName`, the IRI is not absolute, or a prefixed name expands to something other than an absolute IRI. |
 | `E11` | A prefixed name uses an undeclared prefix, a prefix label is not `PN_PREFIX`, or a standard prefix is bound to a non-standard IRI. |
-| `E12` | A literal has both `langTag` and `datatype`, has `direction` without `langTag`, has an invalid language tag, or has a `direction` other than `ltr` or `rtl`. |
+| `E12` | A literal has no `lexicalForm`, has an undefined member, has both `langTag` and `datatype`, has `direction` without `langTag`, has an invalid language tag, or has a `direction` other than `ltr` or `rtl`. |
 | `E13` | A cardinality is not a string of decimal digits without leading zeros. |
 | `E14` | An anonymous individual label does not match `BLANK_NODE_LABEL`. |
 | `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line, or a header line with an `axioms` member. |
 | `E16` | Pretty form: `axioms` is not the last member, or there is content after the closing brace. |
 | `E17` | `versionIRI` without `ontologyIRI`. |
-| `E18` | An entity object whose `type` is not one of the six entity kinds. |
+| `E18` | A second construct key in one object. |
 | `E19` | An `extensions` entry that the reader does not know, or a duplicate entry. |
 | `E20` | A `graph` member in a document whose header does not declare the `graph` extension, or a `graph` member outside an axiom object. |
 | `E21` | An OWL 2 reader, not asked to flatten, reads a header that declares the `graph` extension. |
 | `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal `direction`, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
 | `E23` | Canonical writer: the canonical labelling of anonymous individuals is ambiguous. |
 | `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, or number of prefixes. Readers MUST bound all of these, and the limits SHOULD be configurable. |
+| `E25` | `DataOneOf` or `DatatypeRestriction` in a data range whose arity is two or more. |
 
 | Notice | Meaning |
 | --- | --- |
