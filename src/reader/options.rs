@@ -1,5 +1,8 @@
 //! How to read a document.
 
+use memory_budget::reader::{MemoryBudget, MemoryBudgetError};
+
+use super::plan::MemoryPlan;
 use crate::{DocumentForm, Limits};
 
 /// What to do with a document that declares the `graph` extension.
@@ -21,9 +24,15 @@ pub struct ReadOptions {
     graphs: GraphHandling,
     form: Option<DocumentForm>,
     limits: Limits,
+    memory: MemoryPlan,
 }
 
 impl ReadOptions {
+    /// The smallest memory budget: 512 bytes.
+    pub const MINIMUM_MEMORY_BUDGET: MemoryBudget = MemoryPlan::MINIMUM;
+    /// The default memory budget: 64 KiB.
+    pub const DEFAULT_MEMORY_BUDGET: MemoryBudget = MemoryPlan::DEFAULT;
+
     /// Choose what happens to named graphs.
     #[must_use]
     pub fn with_graphs(mut self, graphs: GraphHandling) -> Self {
@@ -44,6 +53,27 @@ impl ReadOptions {
     pub fn with_limits(mut self, limits: Limits) -> Self {
         self.limits = limits;
         self
+    }
+
+    /// Set how many bytes the input buffer may take to read ahead. It starts
+    /// at up to 8 KiB and doubles only while reads fill it. The budget
+    /// changes speed and memory, never which axioms are read or when one is
+    /// returned.
+    ///
+    /// It is not a cap on the reader's heap: a line, header or axiom that is
+    /// longer makes the buffer grow, up to about twice
+    /// [`Limits::line_bytes`].
+    ///
+    /// # Errors
+    ///
+    /// A budget below [`Self::MINIMUM_MEMORY_BUDGET`].
+    pub fn with_memory_budget(mut self, budget: MemoryBudget) -> Result<Self, MemoryBudgetError> {
+        self.memory = MemoryPlan::try_new(budget)?;
+        Ok(self)
+    }
+
+    pub(super) fn memory(&self) -> MemoryPlan {
+        self.memory
     }
 
     /// What happens to named graphs.

@@ -59,6 +59,59 @@ not load the imported documents.
 | File extensions | `.owj` (pretty form), `.owjl` (canonical line form) |
 | Format version | `1` (Editor's Draft) |
 
+## Memory
+
+The reader takes bytes from the source into one input buffer.
+`ReadOptions::with_memory_budget` sets how many bytes that buffer may take to
+read ahead. The budget changes speed and memory, never which axioms are read
+or when one is returned: an axiom is returned as soon as its bytes have
+arrived, whatever the size of the buffer.
+
+```rust
+use owl_json_codec::{MemoryBudget, MemoryBudgetError, ReadOptions};
+
+fn frugal() -> Result<ReadOptions, MemoryBudgetError> {
+    ReadOptions::default().with_memory_budget(MemoryBudget::new(4 * 1024))
+}
+```
+
+`MemoryBudget` and `MemoryBudgetError` come from
+[`memory-budget`](https://docs.rs/memory-budget/latest/memory_budget/reader/),
+which the other codecs share. The default is 64 KiB. The smallest budget is
+512 bytes, and less is refused with `MemoryBudgetError`. The buffer starts at
+8 KiB, or at a smaller budget, and doubles only while reads fill it, so a
+small document or a slow source never pays for a large budget.
+
+Time relative to the default, and peak heap, for a generated document of
+8.1 MB (median of six hosted runners: AMD EPYC 9V74, Intel Xeon 6975P-C and
+Neoverse-N2):
+
+| Budget | Time, in memory | Time, `tokio::fs` | Peak heap, in memory | Peak heap, `tokio::fs` |
+| ---: | ---: | ---: | ---: | ---: |
+| 512 B | 1.00 | 4.2 | 2.9 KB | 3.5 KB |
+| 1 KiB | 1.01 | 2.4 | 3.5 KB | 4.5 KB |
+| 4 KiB | 1.01 | 1.35 | 6.5 KB | 10.6 KB |
+| 8 KiB | 1.01 | 1.17 | 10.6 KB | 18.8 KB |
+| 16 KiB | 1.01 | 1.09 | 18.8 KB | 35.2 KB |
+| 32 KiB | 1.00 | 1.04 | 35.2 KB | 68.0 KB |
+| 64 KiB (default) | 1.00 | 1.00 | 68.0 KB | 134 KB |
+| 256 KiB | 1.00 | 0.99 | 265 KB | 527 KB |
+
+Every read of a `tokio::fs::File` is a round trip to another thread, so there
+a larger buffer pays, and the file holds a buffer of the same size. A document
+of 0.5 to 4 KB takes 10.6 KB of heap in memory and 18.8 KB through
+`tokio::fs`.
+
+The budget is not a cap on the reader's heap. These parts depend on the
+document and come on top of it:
+
+| Memory | Limit |
+| --- | --- |
+| A line, or in the pretty form the header or an axiom, that is longer than the input buffer, which grows to hold it and keeps that size | `Limits::line_bytes`, 16 MiB by default; the buffer can be about twice as large |
+| The header with its prefixes | `Limits::line_bytes` and `Limits::prefixes` |
+| The axiom being read | `Limits::line_bytes`, `Limits::operands` and `Limits::nesting_depth` |
+| The distinct graphs a flattening reader counts | `Limits::graphs` |
+
 ## Documentation
 
 | Topic | Where |

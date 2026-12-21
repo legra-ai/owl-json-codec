@@ -54,7 +54,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
     #[must_use]
     pub fn new(source: R, scope: Iri<String>, options: ReadOptions) -> Self {
         Self {
-            input: Input::new(source),
+            input: Input::new(source, options.memory()),
             scope,
             options,
             header: None,
