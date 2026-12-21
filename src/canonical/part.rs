@@ -2,7 +2,8 @@
 
 use super::{
     cuts::Leaf,
-    folding::{Folding, Hashed, Role},
+    folding::{Folding, Role},
+    note::Hashed,
     tangle::Tangle,
 };
 use crate::WriteError;
@@ -129,12 +130,8 @@ impl Part {
             if !folding.is_open(member) || folding.degree(member) != 1 {
                 continue;
             }
-            folding
-                .work
-                .charge(folding.cluster.mentions(member).len())?;
-            let line = folding.open_lines(member).next();
-            let line = line.expect("the member has an open line");
-            if folding.cluster.occurs_once(line, member) {
+            folding.work.charge(folding.cluster.degree(member))?;
+            if let Some(line) = folding.open_line_with_one(member) {
                 ends.push((member, folding.hash(member)?.hash, line));
                 folding.work.pause().await;
             }
@@ -194,7 +191,9 @@ impl Part {
             .collect();
         lines.sort_unstable();
         lines.dedup();
-        folding.work.charge(lines.len())?;
+        let width = |&line: &usize| folding.cluster.width(line);
+        let steps = lines.iter().map(width).sum::<usize>();
+        folding.work.charge(steps)?;
         lines.retain(|&line| folding.open_members(line).any(|member| member == leaf.cut));
         Ok(lines)
     }

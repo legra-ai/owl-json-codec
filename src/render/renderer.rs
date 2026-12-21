@@ -1,7 +1,5 @@
 //! The renderer's state, names and literals.
 
-use std::fmt::Write;
-
 use iri_namespace::PrefixMap;
 use iri_rfc3987::Iri;
 use owl_structural_model::{
@@ -10,7 +8,7 @@ use owl_structural_model::{
 };
 use rdf_structural_model::{LanguageTag, LiteralFacets};
 
-use super::{Labels, text::push_string};
+use super::{Collected, Found, text::push_string};
 use crate::{Construct, WriteError, header::SYNTAX, is_anonymous_label};
 
 /// The datatype that is never written, because it is the default.
@@ -26,7 +24,8 @@ pub(crate) struct Renderer<'r> {
     pub(super) out: &'r mut String,
     /// The prefixes to shorten IRIs with. `None` selects the canonical form.
     prefixes: Option<&'r PrefixMap>,
-    pub(super) labels: Labels<'r>,
+    /// The labels and their sets. Only the canonical form collects them.
+    pub(super) collected: Collected,
     /// The one scope of all anonymous individuals in the document.
     scope: &'r mut Option<Iri<String>>,
 }
@@ -41,28 +40,24 @@ impl<'r> Renderer<'r> {
         Self {
             out,
             prefixes: Some(prefixes),
-            labels: Labels::Keep,
+            collected: Collected::default(),
             scope,
         }
     }
 
     /// A renderer of the canonical form.
-    pub(crate) fn canonical(
-        out: &'r mut String,
-        labels: Labels<'r>,
-        scope: &'r mut Option<Iri<String>>,
-    ) -> Self {
+    pub(crate) fn canonical(out: &'r mut String, scope: &'r mut Option<Iri<String>>) -> Self {
         Self {
             out,
             prefixes: None,
-            labels,
+            collected: Collected::default(),
             scope,
         }
     }
 
-    /// The label treatment, with what it has remembered.
-    pub(crate) fn into_labels(self) -> Labels<'r> {
-        self.labels
+    /// The labels that were written, and the sets that they are part of.
+    pub(crate) fn into_collected(self) -> Collected {
+        self.collected
     }
 
     pub(super) fn is_canonical(&self) -> bool {
@@ -160,24 +155,13 @@ impl<'r> Renderer<'r> {
             return Err(WriteError::AnonymousLabel(label.into()));
         }
         self.out.push_str("\"_:");
-        match &mut self.labels {
-            Labels::Keep => self.out.push_str(label),
-            Labels::Collect(collected) => {
-                collected.push(label, self.out.len());
-                self.out.push_str(label);
-            }
-            Labels::Tokens {
-                labels,
-                tokens,
-                written,
-            } => {
-                let index = labels
-                    .binary_search_by(|known| known.as_str().cmp(label))
-                    .expect("every label of the line has a token");
-                written.push(index);
-                write!(self.out, "{}", tokens[index]).expect("a String accepts all text");
-            }
+        if self.is_canonical() {
+            self.collected.found.push(Found {
+                label: label.to_owned(),
+                at: self.out.len(),
+            });
         }
+        self.out.push_str(label);
         self.out.push('"');
         Ok(())
     }

@@ -1,8 +1,10 @@
 //! Digests of lists of strings.
 
+use std::fmt::Display;
+
 use sha2::{Digest as _, Sha256};
 
-use crate::render::Digest;
+use super::token::Digest;
 
 /// Hashes strings, each followed by a line feed.
 #[derive(Clone, Default)]
@@ -14,12 +16,18 @@ impl ListHasher {
         self.0.update(b"\n");
     }
 
-    /// The digest of `texts` in sorted order.
-    pub(super) fn sorted(mut texts: Vec<&str>) -> Digest {
-        texts.sort_unstable();
+    /// The digest of one string.
+    pub(super) fn text(text: &str) -> Digest {
+        let mut hasher = Self::default();
+        hasher.push(text);
+        hasher.finish()
+    }
+
+    /// The digest of `texts`, which are sorted.
+    pub(super) fn list(texts: impl IntoIterator<Item = impl Display>) -> Digest {
         let mut hasher = Self::default();
         for text in texts {
-            hasher.push(text);
+            hasher.push(&text.to_string());
         }
         hasher.finish()
     }

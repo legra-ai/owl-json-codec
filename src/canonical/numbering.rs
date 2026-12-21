@@ -4,12 +4,14 @@
 //! every table is a sort. Most documents have no tied individuals and need
 //! only the first three steps:
 //!
-//! 1. [`FirstDegree`] collects the substituted texts of each label.
+//! 1. [`FirstDegree`] collects the views that each label has of its lines.
 //! 2. [`FirstDegree::finish`] hashes them, numbers the unique hashes and brings
 //!    the result back to the lines.
 //! 3. Lines without tied individuals are final.
 //! 4. [`Ties`] divides the tied individuals into clusters, orders one cluster
 //!    at a time in memory, and numbers the clusters.
+
+use std::iter::zip;
 
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -21,34 +23,33 @@ use super::{
     line::Line,
     sorts::session,
     states::{State, StatedLine},
+    template::Template,
     ties::{OrderedLines, Ties},
+    token::{Digest, Token},
     work::Work,
 };
-use crate::{
-    WriteError,
-    render::{Digest, Token},
-};
+use crate::WriteError;
 
-/// The substituted text of a line for one of its labels.
+/// The view that a label has of one of its lines.
 #[derive(Serialize, Deserialize)]
-struct FirstText {
+struct FirstView {
     label: String,
-    text: String,
+    view: String,
 }
 
-/// Where a label occurs: the line, and the index among its labels.
+/// Where a label occurs: the line, and its number in that line.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 struct Place {
     line: u64,
     index: usize,
 }
 
-/// The substituted texts of all labels, and the lines they come from.
+/// The views of all labels, and the lines they come from.
 pub(super) struct FirstDegree<'w> {
     sorter: &'w SorterHandle,
-    texts: SortSession<(String, String), FirstText>,
+    views: SortSession<(String, String), FirstView>,
     places: SortSession<(String, Place), (String, Place)>,
-    lines: SortSession<u64, (u64, Line)>,
+    lines: SortSession<u64, (u64, Template)>,
     labels: u64,
     limits: CanonicalLimits,
     work: Work,
@@ -56,7 +57,7 @@ pub(super) struct FirstDegree<'w> {
 
 /// All lines with the states of their labels, in the order of their numbers.
 pub(super) struct StatedLines<'w> {
-    lines: SortOutput<(u64, Line)>,
+    lines: SortOutput<(u64, Template)>,
     states: SortOutput<(Place, State)>,
     ties: Ties<'w>,
 }
@@ -70,7 +71,7 @@ impl<'w> FirstDegree<'w> {
     ) -> Result<Self, WriteError> {
         Ok(Self {
             sorter,
-            texts: session(sorter, labels, 512, "owl-json-texts").await?,
+            views: session(sorter, labels, 256, "owl-json-views").await?,
             places: session(sorter, labels, 128, "owl-json-places").await?,
             lines: session(sorter, labels, 512, "owl-json-labelled-lines").await?,
             labels: 0,
@@ -81,16 +82,13 @@ impl<'w> FirstDegree<'w> {
 
     /// Add line `number`, which mentions an anonymous individual.
     pub(super) async fn add(&mut self, number: u64, line: Line) -> Result<(), WriteError> {
-        self.work.allow(line.text.len(), &self.limits);
-        let sentence = line.open(number)?;
-        let line = sentence.line();
-        let mut tokens = vec![Token::Other; line.labels.len()];
-        for (index, label) in line.labels.iter().enumerate() {
-            tokens[index] = Token::Itself;
-            let text = sentence.with(&tokens)?;
-            tokens[index] = Token::Other;
-            self.work.charge(text.len())?;
-            self.work.pause().await;
+        let Line { template, labels } = line;
+        self.work.allow(template.text.len(), &self.limits);
+        let views = template
+            .fill(&vec![Token::Other; labels.len()])
+            .views(labels.len());
+        self.work.count(views.work);
+        for (index, (label, view)) in zip(labels, views.views).enumerate() {
             let place = Place {
                 line: number,
                 index,
@@ -100,24 +98,24 @@ impl<'w> FirstDegree<'w> {
             self.places
                 .push_with_size(key.clone(), key, retained)
                 .await?;
-            let retained = 2 * (label.len() + text.len() + size_of::<FirstText>());
-            let key = (label.clone(), text.clone());
-            let label = label.clone();
-            self.texts
-                .push_with_size(key, FirstText { label, text }, retained)
+            let retained = 2 * (label.len() + view.len() + size_of::<FirstView>());
+            let key = (label.clone(), view.clone());
+            self.views
+                .push_with_size(key, FirstView { label, view }, retained)
                 .await?;
             self.labels += 1;
         }
-        let line = sentence.into_line();
-        let retained = line.retained() + 2 * size_of::<u64>();
+        let retained = template.retained() + 2 * size_of::<u64>();
         self.lines
-            .push_with_size(number, (number, line), retained)
+            .push_with_size(number, (number, template), retained)
             .await?;
+        self.work.pause().await;
         Ok(())
     }
 
-    /// Hash the texts of each label and number the unique hashes.
+    /// Hash the views of each label and number the unique hashes.
     pub(super) async fn finish(mut self) -> Result<StatedLines<'w>, WriteError> {
+        self.work.check()?;
         let (states, labelled) = self.states().await?;
         let states = self.join(states).await?;
         Ok(StatedLines {
@@ -131,9 +129,9 @@ impl<'w> FirstDegree<'w> {
     async fn hashes(&mut self) -> Result<SortOutput<(Digest, String)>, WriteError> {
         let mut hashes = session(self.sorter, self.labels, 256, "owl-json-hashes").await?;
         let mut current: Option<(String, ListHasher)> = None;
-        let mut texts = self.texts.finish().await?;
+        let mut views = self.views.finish().await?;
         loop {
-            let next = texts.next().await.transpose()?;
+            let next = views.next().await.transpose()?;
             let same =
                 matches!((&next, &current), (Some(next), Some((label, _))) if next.label == *label);
             if !same && let Some((label, hasher)) = current.take() {
@@ -143,13 +141,13 @@ impl<'w> FirstDegree<'w> {
                     .push_with_size((hash, label.clone()), (hash, label), retained)
                     .await?;
             }
-            let Some(FirstText { label, text }) = next else {
+            let Some(FirstView { label, view }) = next else {
                 return Ok(hashes.finish().await?);
             };
             current
                 .get_or_insert_with(|| (label, ListHasher::default()))
                 .1
-                .push(&text);
+                .push(&view);
         }
     }
 
@@ -207,9 +205,10 @@ impl<'w> StatedLines<'w> {
     /// individuals are kept for [`Self::ties`].
     pub(super) async fn next(&mut self) -> Result<Option<(u64, String)>, WriteError> {
         while let Some(line) = self.lines.next().await {
-            let (number, line) = line?;
-            let mut states = Vec::with_capacity(line.labels.len());
-            for _ in &line.labels {
+            let (number, template) = line?;
+            let labels = template.labels();
+            let mut states = Vec::with_capacity(labels);
+            for _ in 0..labels {
                 let state = self.states.next().await.transpose()?;
                 let (place, state) = state.expect("every place has a state");
                 debug_assert_eq!(place.line, number);
@@ -217,11 +216,11 @@ impl<'w> StatedLines<'w> {
             }
             let line = StatedLine {
                 number,
-                line,
+                template,
                 states,
             };
             if line.tied().next().is_none() {
-                return Ok(Some((number, line.finish(0)?)));
+                return Ok(Some((number, line.finish(0))));
             }
             self.ties.add(line).await?;
         }

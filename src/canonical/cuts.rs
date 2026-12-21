@@ -43,24 +43,21 @@ struct Step {
 impl Folding<'_> {
     /// The other member of all open lines of `member`, if there is only one.
     pub(super) fn only_neighbour(&mut self, member: usize) -> Result<Option<usize>, WriteError> {
-        let mut only = None;
-        let mut looked_at = 0;
+        let (mut only, mut several) = (None, false);
+        let mut steps = self.cluster.degree(member) + 1;
+        // Never stop early: which line comes first depends on the input.
         for line in self.open_lines(member) {
-            looked_at += 1;
-            let mut others = self.open_members(line).filter(|&other| other != member);
-            let other = if self.count(line) == 2 {
-                others.next()
-            } else {
-                None
-            };
-            if other.is_none() || (only.is_some() && only != other) {
-                only = None;
-                break;
+            if self.count(line) > 2 {
+                several = true;
+                continue;
             }
+            steps += self.cluster.width(line);
+            let other = self.open_members(line).find(|&other| other != member);
+            several |= only.is_some() && only != other;
             only = other;
         }
-        self.work.charge(looked_at + 1)?;
-        Ok(only)
+        self.work.charge(steps)?;
+        Ok(only.filter(|_| !several))
     }
 
     /// Divide the open ones of `members` by the open lines that connect them.
@@ -111,13 +108,13 @@ impl Folding<'_> {
             let mut index = 0;
             while let Some(&member) = component.members.get(index) {
                 index += 1;
-                let mut steps = self.cluster.mentions(member).len();
+                let mut steps = self.cluster.degree(member);
                 for line in self.open_lines(member) {
                     if seen.insert(Node::Line(line), ()).is_some() {
                         continue;
                     }
+                    steps += self.cluster.width(line);
                     for other in self.open_members(line) {
-                        steps += 1;
                         if cuts.binary_search(&other).is_ok() {
                             if component.cuts.len() < 2 && !component.cuts.contains(&other) {
                                 component.cuts.push(other);
@@ -190,7 +187,11 @@ impl Folding<'_> {
             Node::Member(member) => self.open_lines(member).map(Node::Line).collect(),
             Node::Line(line) => self.open_members(line).map(Node::Member).collect(),
         };
-        self.work.charge(size_of::<Node>() * (next.len() + 1))?;
+        let steps = match node {
+            Node::Member(member) => self.cluster.degree(member),
+            Node::Line(line) => self.cluster.width(line),
+        };
+        self.work.charge(size_of::<Node>() * (steps + 1))?;
         let time = times.len();
         times.insert(node, time);
         Ok(Step {

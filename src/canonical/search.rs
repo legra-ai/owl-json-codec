@@ -2,11 +2,13 @@
 
 use super::{
     cluster::Cluster,
-    folding::{Folding, Hashed},
+    folding::Folding,
+    note::{Entry, Hashed},
     part::{Next, Part},
+    token::Digest,
     work::Work,
 };
-use crate::{WriteError, render::Digest};
+use crate::WriteError;
 
 /// The order of a cluster's members, and the hash that orders clusters.
 pub(super) struct Order {
@@ -41,7 +43,8 @@ impl Order {
     }
 
     fn finish(hashed: Hashed, folding: &mut Folding<'_>) -> Result<Self, WriteError> {
-        let members = folding.expand(&hashed.order)?;
+        let members = folding.expand(&hashed.order);
+        folding.work.charge(members.len() * size_of::<Entry>())?;
         debug_assert_eq!(members.len(), folding.cluster.len());
         Ok(Self {
             hash: hashed.hash,

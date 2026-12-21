@@ -36,10 +36,6 @@ pub enum WriteError {
     /// exceeded a limit. The document is valid.
     #[error("labelling the anonymous individuals takes {0}")]
     LabellingLimit(#[from] LabellingLimit),
-    /// `E24`: an axiom with anonymous individuals nests deeper than the
-    /// canonical writer supports.
-    #[error("the axiom nests too deeply for the canonical form")]
-    NestingDepth,
     /// `E25`: a data range whose arity does not fit its position.
     #[error("the data range has arity {found}, but its position requires {required}")]
     DataRangeArity {
@@ -58,7 +54,6 @@ impl WriteError {
             Self::AnonymousLabel(_) => ErrorCode::E14,
             Self::UndeclaredGraph => ErrorCode::E20,
             Self::LabellingLimit(_) => ErrorCode::E23,
-            Self::NestingDepth => ErrorCode::E24,
             Self::DataRangeArity { .. } => ErrorCode::E25,
             Self::Io(_) | Self::Sort(_) | Self::Order | Self::Stopped | Self::SeveralScopes(_) => {
                 return None;

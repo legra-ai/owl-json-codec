@@ -6,6 +6,10 @@ use super::{CanonicalLimits, LabellingLimit};
 use crate::WriteError;
 
 /// The work done for one document, against its limit.
+///
+/// The sum of all charges must not depend on the labels or on the order of the
+/// input, because then neither does the outcome. So labels are never counted,
+/// and work that ends early for some orders is charged in full.
 #[derive(Debug)]
 pub(super) struct Work {
     done: u64,
@@ -33,9 +37,20 @@ impl Work {
         self.limit = self.limit.saturating_add(more);
     }
 
+    /// Count `bytes` of text, and check the limit later. While the limit can
+    /// still grow, the order of the lines would matter.
+    pub(super) fn count(&mut self, bytes: usize) {
+        self.done = self.done.saturating_add(bytes as u64);
+    }
+
     /// Count `bytes` of text.
     pub(super) fn charge(&mut self, bytes: usize) -> Result<(), WriteError> {
-        self.done = self.done.saturating_add(bytes as u64);
+        self.count(bytes);
+        self.check()
+    }
+
+    /// Whether the work is within its limit.
+    pub(super) fn check(&self) -> Result<(), WriteError> {
         if self.done > self.limit {
             return Err(LabellingLimit::Work { limit: self.limit }.into());
         }

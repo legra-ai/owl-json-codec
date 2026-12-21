@@ -10,6 +10,6 @@ mod renderer;
 mod set;
 mod text;
 
-pub(crate) use labels::{Collected, Digest, Found, Labels, Token};
+pub(crate) use labels::{Collected, Found};
 pub(crate) use layout::Layout;
 pub(crate) use renderer::{Rendered, Renderer};

@@ -1,12 +1,15 @@
 //! A part that has no end and no leaf, so that a beginning must be tried.
 
-use std::collections::BTreeMap;
+use std::{collections::BTreeMap, iter::zip};
 
 use super::{
-    folding::{Entry, Folding, Hashed, Snapshot},
+    folding::Folding,
+    note::{Entry, Hashed},
     part::{Next, Part},
+    snapshot::Snapshot,
+    token::Digest,
 };
-use crate::{WriteError, render::Digest};
+use crate::WriteError;
 
 /// The tries for one tangle.
 pub(super) struct Tangle {
@@ -21,6 +24,9 @@ pub(super) struct Tangle {
     candidates: Vec<usize>,
     current: Option<Try>,
     best: Option<Hashed>,
+    /// The number of individuals in the order that a try gives, which is the
+    /// same for all.
+    ordered: usize,
 }
 
 struct Try {
@@ -35,10 +41,11 @@ impl Tangle {
         depth: usize,
         folding: &mut Folding<'_>,
     ) -> Result<Self, WriteError> {
+        let before = folding.snapshot(members.clone());
         let mut looks: BTreeMap<Digest, Vec<usize>> = BTreeMap::new();
-        for &member in &members {
-            looks.entry(folding.look(member)?).or_default().push(member);
-            folding.work.pause().await;
+        let found = folding.looks(&members, before.lines()).await?;
+        for (look, &member) in zip(found, &members) {
+            looks.entry(look).or_default().push(member);
         }
         let candidates = looks
             .into_values()
@@ -46,7 +53,7 @@ impl Tangle {
             .expect("a tangle has members");
         Ok(Self {
             depth,
-            before: folding.snapshot(members.clone()),
+            before,
             classes: members
                 .iter()
                 .map(|&member| folding.classes[member])
@@ -55,6 +62,7 @@ impl Tangle {
             members,
             current: None,
             best: None,
+            ordered: 0,
         })
     }
 
@@ -93,12 +101,15 @@ impl Tangle {
         let Hashed { hash, order } = folding.hash(member)?;
         if self.best.as_ref().is_none_or(|best| hash < best.hash) {
             // The next try changes the notes, so the order is written out now.
-            let order = folding.expand(&order)?;
+            let order = folding.expand(&order);
+            self.ordered = order.len();
             self.best = Some(Hashed {
                 hash,
                 order: order.into_iter().map(Entry::Alone).collect(),
             });
         }
+        // Which tries give a new least result depends on their order.
+        folding.work.charge(self.ordered * size_of::<Entry>())?;
         self.current = None;
         folding.restore(&self.before)
     }

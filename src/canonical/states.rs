@@ -2,8 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::line::Line;
-use crate::{WriteError, render::Token};
+use super::{template::Template, token::Token};
 
 /// What is known about one individual.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -19,18 +18,18 @@ pub(super) enum State {
     Placed(u64),
 }
 
-/// A line with the states of its labels, in their order.
+/// A line with the states of its labels, by their numbers.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(super) struct StatedLine {
     pub(super) number: u64,
-    pub(super) line: Line,
+    pub(super) template: Template,
     // bounded: the anonymous individuals of one axiom or header.
     pub(super) states: Vec<State>,
 }
 
 impl StatedLine {
     pub(super) fn retained(&self) -> usize {
-        size_of::<Self>() + self.line.retained() + self.states.len() * size_of::<State>()
+        size_of::<Self>() + self.template.retained() + self.states.len() * size_of::<State>()
     }
 
     /// The ordinals of the tied individuals.
@@ -42,9 +41,8 @@ impl StatedLine {
     }
 
     /// The final text, when the numbers of its cluster start at `base`.
-    pub(super) fn finish(self, base: u64) -> Result<String, WriteError> {
-        let tokens = self.tokens(base);
-        self.line.open(self.number)?.with(&tokens)
+    pub(super) fn finish(&self, base: u64) -> String {
+        self.template.fill(&self.tokens(base)).text
     }
 
     /// The final labels, when the numbers of the cluster start at `base`.

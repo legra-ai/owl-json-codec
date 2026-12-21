@@ -1,63 +1,6 @@
-//! How the labels of anonymous individuals are written.
+//! What the renderer remembers about the labels of anonymous individuals.
 
-use std::fmt;
-
-use serde::{Deserialize, Serialize};
-
-/// A SHA-256 hash. It sorts like its hexadecimal digits.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-pub(crate) struct Digest([u8; 32]);
-
-impl From<[u8; 32]> for Digest {
-    fn from(bytes: [u8; 32]) -> Self {
-        Self(bytes)
-    }
-}
-
-impl fmt::Display for Digest {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        const DIGITS: &[u8; 16] = b"0123456789abcdef";
-        let mut text = [0; 64];
-        for (pair, byte) in text.as_chunks_mut::<2>().0.iter_mut().zip(self.0) {
-            *pair = [
-                DIGITS[usize::from(byte >> 4)],
-                DIGITS[usize::from(byte & 15)],
-            ];
-        }
-        f.write_str(str::from_utf8(&text).expect("digits are ASCII"))
-    }
-}
-
-/// What the specification writes in the place of a label, after its `_:`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Token {
-    /// The individual that is being hashed.
-    Itself,
-    /// Any other individual without a token of its own.
-    Other,
-    /// An individual with a canonical label.
-    Canonical(u64),
-    /// An individual that is fixed while a part is hashed.
-    Fixed(usize),
-    /// An individual that was folded into the line, by its hash.
-    Folded(Digest),
-    /// An individual by its number in this program. The specification has no
-    /// such token: it is only for comparing lines, never for hashing.
-    Member(usize),
-}
-
-impl fmt::Display for Token {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Itself => f.write_str("a"),
-            Self::Other => f.write_str("z"),
-            Self::Canonical(number) => write!(f, "b{number}"),
-            Self::Fixed(number) => write!(f, "p{number}"),
-            Self::Folded(digest) => write!(f, "h{digest}"),
-            Self::Member(number) => write!(f, "m{number}"),
-        }
-    }
-}
+use std::ops::Range;
 
 /// A label and the offset of its first byte after `_:` in the text.
 #[derive(Clone, Debug)]
@@ -66,50 +9,63 @@ pub(crate) struct Found {
     pub(crate) at: usize,
 }
 
-/// The labels of one axiom or header.
+/// The labels of one axiom or header, and the sets that they are part of.
 #[derive(Debug, Default)]
 pub(crate) struct Collected {
+    /// In the order of the text.
     // bounded: the labels of one axiom or header.
     pub(crate) found: Vec<Found>,
-    /// Whether a label is part of the sort key in a set, so that another
-    /// label can change the order of the text.
-    pub(crate) in_set: bool,
+    /// The elements of each set with a label in it. Another label can change
+    /// their order. A set comes after the sets inside it.
+    // bounded: the operands of one axiom or header.
+    pub(crate) sets: Vec<Vec<Range<usize>>>,
 }
 
 impl Collected {
-    pub(super) fn push(&mut self, label: &str, at: usize) {
-        self.found.push(Found {
-            label: label.to_owned(),
-            at,
-        });
+    /// Move everything that is from `mark` on out of the way, to put it back
+    /// in another order.
+    pub(super) fn split_off(&mut self, mark: Mark) -> Self {
+        Self {
+            found: self.found.split_off(mark.found),
+            sets: self.sets.split_off(mark.sets),
+        }
+    }
+
+    pub(super) fn mark(&self) -> Mark {
+        Mark {
+            found: self.found.len(),
+            sets: self.sets.len(),
+        }
+    }
+
+    /// Add what `other` has in `part`, for text that was at `from` and is now
+    /// at `to`.
+    pub(super) fn extend(&mut self, other: &Self, part: &Range<Mark>, from: usize, to: usize) {
+        let found = &other.found[part.start.found..part.end.found];
+        self.found.extend(found.iter().map(|found| Found {
+            label: found.label.clone(),
+            at: found.at - from + to,
+        }));
+        let sets = &other.sets[part.start.sets..part.end.sets];
+        let moved = |element: &Range<usize>| element.start - from + to..element.end - from + to;
+        self.sets
+            .extend(sets.iter().map(|set| set.iter().map(moved).collect()));
     }
 }
 
-/// The treatment of labels.
-pub(crate) enum Labels<'r> {
-    /// Write them as they are.
-    Keep,
-    /// Write them as they are, and remember them.
-    Collect(Collected),
-    /// Write the token of each label. `labels` is sorted. Sets keep equal
-    /// elements, because different labels can have the same token.
-    Tokens {
-        labels: &'r [String],
-        tokens: &'r [Token],
-        /// The index of every label that was written, in the order of the
-        /// text.
-        // bounded: the places of the labels in one axiom or header.
-        written: Vec<usize>,
-    },
+/// How much was collected at some moment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Mark {
+    pub(super) found: usize,
+    pub(super) sets: usize,
 }
 
-impl Labels<'_> {
-    /// The number of labels collected or written so far.
-    pub(super) fn count(&self) -> usize {
-        match self {
-            Self::Collect(collected) => collected.found.len(),
-            Self::Tokens { written, .. } => written.len(),
-            Self::Keep => 0,
+impl Mark {
+    /// This mark, counted from `start`.
+    pub(super) fn since(self, start: Self) -> Self {
+        Self {
+            found: self.found - start.found,
+            sets: self.sets - start.sets,
         }
     }
 }

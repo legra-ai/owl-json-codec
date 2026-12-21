@@ -9,9 +9,9 @@ use sort_governor::{SortOutput, SortSession, SorterHandle};
 
 use super::{
     CanonicalLimits, LabellingLimit, cluster::Cluster, components::Edges, search::Order,
-    sorts::session, states::StatedLine, work::Work,
+    sorts::session, states::StatedLine, token::Digest, work::Work,
 };
-use crate::{WriteError, render::Digest};
+use crate::WriteError;
 
 /// The lines that mention tied individuals.
 pub(super) struct Ties<'w> {
@@ -119,22 +119,19 @@ impl<'w> Ties<'w> {
         let mut next = clusters.next().await.transpose()?;
         while let Some((cluster, line)) = next.take() {
             // bounded: `CanonicalLimits::cluster_bytes`.
-            let mut lines = Vec::new();
-            let mut bytes = 0;
+            let mut lines = Cluster::default();
             let mut current = Some(line);
             while let Some(line) = current {
-                bytes += line.retained();
-                if bytes > self.limits.cluster_bytes {
+                lines.push(line);
+                if lines.bytes() > self.limits.cluster_bytes {
                     let limit = self.limits.cluster_bytes;
                     return Err(LabellingLimit::ClusterBytes { limit }.into());
                 }
-                lines.push(line);
                 next = clusters.next().await.transpose()?;
                 current = next
                     .take_if(|(found, _)| *found == cluster)
                     .map(|(_, line)| line);
             }
-            let lines = Cluster::new(lines, &mut self.work).await?;
             let order = Order::of(&lines, &mut self.work).await?;
             let rank = Rank {
                 hash: order.hash,
@@ -175,6 +172,6 @@ impl OrderedLines {
         }
         let (known, base) = self.current.expect("every cluster has a base");
         debug_assert_eq!(known, cluster);
-        Ok(Some((line.number, line.finish(base)?)))
+        Ok(Some((line.number, line.finish(base))))
     }
 }

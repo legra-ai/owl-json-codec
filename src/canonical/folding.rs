@@ -1,10 +1,16 @@
 //! What is known about the members of a cluster while it is hashed.
 
-use super::{cluster::Cluster, hasher::ListHasher, work::Work};
-use crate::{
-    WriteError,
-    render::{Digest, Token},
+use std::collections::HashMap;
+
+use super::{
+    cluster::Cluster,
+    filling::Filled,
+    hasher::ListHasher,
+    note::{Entry, Hashed, Note, NoteText},
+    token::{Digest, Token},
+    work::Work,
 };
+use crate::WriteError;
 
 /// The role of a member.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -18,41 +24,20 @@ pub(super) enum Role {
     Done,
 }
 
-/// An entry in the order of a part.
-#[derive(Clone, Copy, Debug)]
-pub(super) enum Entry {
-    /// A member, followed by all that is behind its notes.
-    WithNotes(usize),
-    /// Only the member itself. What is behind it has entries of its own.
-    Alone(usize),
-}
-
-/// A note of a member, with the order of what is behind it.
-struct Note {
-    text: String,
-    behind: Vec<Entry>,
-}
-
-/// The hash of a part, with its order.
-pub(super) struct Hashed {
-    pub(super) hash: Digest,
-    pub(super) order: Vec<Entry>,
-}
-
 /// The roles, notes and open lines of all members.
 // bounded: all tables have the size of the cluster.
 pub(super) struct Folding<'c> {
     pub(super) cluster: &'c Cluster,
     pub(super) work: &'c mut Work,
     pub(super) roles: Vec<Role>,
-    notes: Vec<Vec<Note>>,
+    pub(super) notes: Vec<Vec<Note>>,
     /// The order of what is behind the notes of each member, once it has a
     /// hash.
-    behind: Vec<Vec<Entry>>,
+    behind: Vec<Box<[Entry]>>,
     /// How many open lines mention each member.
-    degrees: Vec<usize>,
+    pub(super) degrees: Vec<usize>,
     /// How many open members each line mentions, or 0 once it is settled.
-    counts: Vec<usize>,
+    pub(super) counts: Vec<usize>,
     /// Members with an equal class can be exchanged. See
     /// [`Tangle`](super::tangle::Tangle).
     pub(super) classes: Vec<usize>,
@@ -66,10 +51,10 @@ impl<'c> Folding<'c> {
             work,
             roles: vec![Role::Open; cluster.len()],
             notes: members.clone().map(|_| Vec::new()).collect(),
-            behind: vec![Vec::new(); cluster.len()],
+            behind: vec![Box::default(); cluster.len()],
             degrees: members
                 .clone()
-                .map(|member| cluster.mentions(member).len())
+                .map(|member| cluster.degree(member))
                 .collect(),
             counts: (0..cluster.line_count())
                 .map(|line| cluster.members(line).count())
@@ -100,11 +85,13 @@ impl<'c> Folding<'c> {
     /// The open lines that mention `member`.
     pub(super) fn open_lines(&self, member: usize) -> impl Iterator<Item = usize> {
         let cluster = self.cluster;
-        cluster
-            .mentions(member)
-            .iter()
-            .copied()
-            .filter(|&line| self.counts[line] > 1)
+        cluster.lines(member).filter(|&line| self.counts[line] > 1)
+    }
+
+    /// An open line that mentions `member` exactly once.
+    pub(super) fn open_line_with_one(&self, member: usize) -> Option<usize> {
+        let mut lines = self.cluster.lines_with_one(member);
+        lines.find(|&line| self.counts[line] > 1)
     }
 
     /// The open members that `line` mentions.
@@ -115,19 +102,18 @@ impl<'c> Folding<'c> {
             .filter(|&member| self.roles[member] == Role::Open)
     }
 
-    /// The substituted text of `line`, and the members in it.
-    pub(super) fn text(
-        &mut self,
+    /// The substituted text of `line`, with the token `open` for open members.
+    pub(super) fn fill(
+        &self,
         line: usize,
         itself: Option<usize>,
         open: impl Fn(usize) -> Token,
-    ) -> Result<(String, Vec<usize>), WriteError> {
-        let roles = &self.roles;
-        self.cluster.text(line, self.work, |member| {
+    ) -> Filled {
+        self.cluster.fill(line, |member| {
             if Some(member) == itself {
                 return Token::Itself;
             }
-            match roles[member] {
+            match self.roles[member] {
                 Role::Fixed(number) => Token::Fixed(number),
                 Role::Folded(hash) => Token::Folded(hash),
                 Role::Open | Role::Done => open(member),
@@ -136,14 +122,29 @@ impl<'c> Folding<'c> {
     }
 
     /// The note of a line without open members other than `itself`.
-    fn note(&mut self, line: usize, itself: Option<usize>) -> Result<Note, WriteError> {
-        let (text, members) = self.text(line, itself, |_| Token::Other)?;
-        let behind = members
-            .into_iter()
-            .filter(|&member| matches!(self.roles[member], Role::Folded(_)))
-            .map(Entry::WithNotes)
-            .collect();
-        Ok(Note { text, behind })
+    fn note(
+        &mut self,
+        line: usize,
+        itself: Option<usize>,
+    ) -> Result<(Digest, Vec<Entry>), WriteError> {
+        let filled = self.fill(line, itself, |_| Token::Other);
+        self.work.charge(filled.text.len())?;
+        let members = filled.labels.into_iter();
+        let folded = members
+            .filter_map(|label| self.cluster.member(line, label))
+            .filter(|&member| matches!(self.roles[member], Role::Folded(_)));
+        let behind = folded.map(Entry::WithNotes).collect();
+        Ok((ListHasher::text(&filled.text), behind))
+    }
+
+    fn add_note(&mut self, member: usize, text: NoteText, behind: Vec<Entry>) {
+        let notes = &mut self.notes[member];
+        if notes.is_empty() {
+            // Most members have one note.
+            notes.reserve_exact(1);
+        }
+        let behind = behind.into();
+        notes.push(Note { text, behind });
     }
 
     /// Make a line with one open member a note of that member.
@@ -153,8 +154,8 @@ impl<'c> Folding<'c> {
             .open_members(line)
             .next()
             .expect("the line has an open member");
-        let note = self.note(line, Some(member))?;
-        self.notes[member].push(note);
+        let (hash, behind) = self.note(line, Some(member))?;
+        self.add_note(member, NoteText::Line(hash), behind);
         self.degrees[member] -= 1;
         self.counts[line] = 0;
         Ok(member)
@@ -162,41 +163,61 @@ impl<'c> Folding<'c> {
 
     /// The hash of a part that ends with `line`.
     pub(super) fn close(&mut self, line: usize) -> Result<Hashed, WriteError> {
-        let Note { text, behind } = self.note(line, None)?;
-        Ok(Hashed {
-            hash: ListHasher::sorted(vec![&text]),
-            order: behind,
-        })
+        let (hash, order) = self.note(line, None)?;
+        Ok(Hashed { hash, order })
     }
 
     /// The hash of a part that ends with `member`.
     pub(super) fn hash(&mut self, member: usize) -> Result<Hashed, WriteError> {
+        self.work.charge(self.notes_len(member))?;
         let mut notes: Vec<&Note> = self.notes[member].iter().collect();
-        self.work
-            .charge(notes.iter().map(|note| note.text.len()).sum())?;
-        notes.sort_unstable_by(|left, right| left.text.cmp(&right.text));
+        notes.sort_unstable_by_key(|note| note.text);
         self.behind[member] = notes
             .iter()
             .flat_map(|note| note.behind.iter().copied())
             .collect();
         Ok(Hashed {
-            hash: ListHasher::sorted(notes.iter().map(|note| note.text.as_str()).collect()),
+            hash: ListHasher::list(notes.iter().map(|note| note.text)),
             order: vec![Entry::WithNotes(member)],
         })
     }
 
-    /// Hash `member` with the texts of its open lines, in which the other open
-    /// members look alike.
-    pub(super) fn look(&mut self, member: usize) -> Result<Digest, WriteError> {
-        let mut lines = Vec::with_capacity(self.degrees[member]);
-        for line in self.open_lines(member).collect::<Vec<_>>() {
-            lines.push(self.text(line, Some(member), |_| Token::Other)?.0);
+    /// The bytes of the notes of `member`.
+    pub(super) fn notes_len(&self, member: usize) -> usize {
+        self.notes[member].len() * NoteText::LEN
+    }
+
+    /// The look of each of the open `members`: its notes with the views that
+    /// it has of its open lines. `lines` are those of all members.
+    pub(super) async fn looks(
+        &mut self,
+        members: &[usize],
+        lines: impl Iterator<Item = usize>,
+    ) -> Result<Vec<Digest>, WriteError> {
+        // bounded: a view for each mention of a member of the cluster.
+        let mut views: HashMap<usize, Vec<String>> = HashMap::with_capacity(members.len());
+        for line in lines {
+            let found = self.fill(line, None, |_| Token::Other);
+            let found = found.views(self.cluster.width(line));
+            self.work.charge(found.work)?;
+            for (label, view) in found.views.into_iter().enumerate() {
+                let member = self.cluster.member(line, label);
+                if let Some(member) = member.filter(|&member| self.is_open(member)) {
+                    views.entry(member).or_default().push(view);
+                }
+            }
+            self.work.pause().await;
         }
-        let notes = self.notes[member].iter().map(|note| note.text.as_str());
-        let texts: Vec<&str> = notes.chain(lines.iter().map(String::as_str)).collect();
-        self.work
-            .charge(texts.iter().map(|text| text.len()).sum())?;
-        Ok(ListHasher::sorted(texts))
+        let mut looks = Vec::with_capacity(members.len());
+        for member in members {
+            let mut texts = views.remove(member).unwrap_or_default();
+            texts.extend(self.notes[*member].iter().map(|note| note.text.to_string()));
+            self.work.charge(texts.iter().map(String::len).sum())?;
+            texts.sort_unstable();
+            looks.push(ListHasher::list(texts));
+            self.work.pause().await;
+        }
+        Ok(looks)
     }
 
     /// Fold `member`, whose hash is known, into `line`.
@@ -227,14 +248,11 @@ impl<'c> Folding<'c> {
 
     /// Hang a finished part on the member that was fixed for it.
     pub(super) fn hang(&mut self, member: usize, part: Hashed) {
-        self.notes[member].push(Note {
-            text: format!("+{}", part.hash),
-            behind: part.order,
-        });
+        self.add_note(member, NoteText::Part(part.hash), part.order);
     }
 
     /// Write out an order in full.
-    pub(super) fn expand(&mut self, order: &[Entry]) -> Result<Vec<usize>, WriteError> {
+    pub(super) fn expand(&self, order: &[Entry]) -> Vec<usize> {
         let mut members = Vec::new();
         let mut next: Vec<Entry> = order.iter().rev().copied().collect();
         while let Some(entry) = next.pop() {
@@ -246,66 +264,6 @@ impl<'c> Folding<'c> {
                 Entry::Alone(member) => members.push(member),
             }
         }
-        self.work.charge(members.len() * size_of::<Entry>())?;
-        Ok(members)
+        members
     }
-
-    /// Remember the state of a tangle, of which all `members` are open.
-    pub(super) fn snapshot(&self, members: Vec<usize>) -> Snapshot {
-        let mut lines: Vec<usize> = members
-            .iter()
-            .flat_map(|&member| self.open_lines(member))
-            .collect();
-        lines.sort_unstable();
-        lines.dedup();
-        Snapshot {
-            lines: lines
-                .into_iter()
-                .map(|line| (line, self.counts[line]))
-                .collect(),
-            members: members
-                .into_iter()
-                .map(|member| MemberState {
-                    member,
-                    degree: self.degrees[member],
-                    notes: self.notes[member].len(),
-                })
-                .collect(),
-        }
-    }
-
-    /// Settle all lines of a tangle that has its hash.
-    pub(super) fn settle_all(&mut self, snapshot: &Snapshot) {
-        for &(line, _) in &snapshot.lines {
-            self.counts[line] = 0;
-        }
-    }
-
-    /// Go back to the state before a try.
-    pub(super) fn restore(&mut self, snapshot: &Snapshot) -> Result<(), WriteError> {
-        self.work
-            .charge(snapshot.members.len() + snapshot.lines.len())?;
-        for state in &snapshot.members {
-            self.roles[state.member] = Role::Open;
-            self.degrees[state.member] = state.degree;
-            self.notes[state.member].truncate(state.notes);
-        }
-        for &(line, count) in &snapshot.lines {
-            self.counts[line] = count;
-        }
-        Ok(())
-    }
-}
-
-/// The state of the members and lines of a tangle.
-pub(super) struct Snapshot {
-    members: Vec<MemberState>,
-    /// Each open line with its number of open members.
-    lines: Vec<(usize, usize)>,
-}
-
-struct MemberState {
-    member: usize,
-    degree: usize,
-    notes: usize,
 }

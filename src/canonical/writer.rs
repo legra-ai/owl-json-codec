@@ -13,7 +13,7 @@ use super::{
 };
 use crate::{
     AxiomEntry, AxiomGraph, Extension, Header, WriteError,
-    render::{Collected, Labels, Rendered, Renderer},
+    render::{Rendered, Renderer},
     writer::Output,
 };
 
@@ -56,7 +56,7 @@ impl CanonicalWriter {
         estimate: SortSpec,
     ) -> Result<Self, WriteError> {
         let mut scope = None;
-        let header_line = Self::line(&mut scope, |renderer| renderer.header(header))?;
+        let (_, header_line) = Self::line(&mut scope, |renderer| renderer.header(header))?;
         let estimate = estimate.with_dedup(true).labelled("owl-json-lines");
         let lease = sorter.submit(estimate.clone()).await?;
         Ok(Self {
@@ -101,29 +101,24 @@ impl CanonicalWriter {
         if *graph != AxiomGraph::Default && !self.header.declares(Extension::Graph) {
             return Err(WriteError::UndeclaredGraph);
         }
-        let line = Self::line(&mut self.scope, |renderer| renderer.axiom(axiom, graph))?;
+        let (text, line) = Self::line(&mut self.scope, |renderer| renderer.axiom(axiom, graph))?;
         self.labels += line.labels.len() as u64;
-        let retained = line.retained() + size_of::<String>() + line.text.len();
-        self.lines
-            .push_with_size(line.text.clone(), line, retained)
-            .await?;
+        let retained = line.retained() + size_of::<String>() + text.len();
+        self.lines.push_with_size(text, line, retained).await?;
         Ok(())
     }
 
-    /// Render a line with the labels of the document.
+    /// The text with the labels of the document, and the line.
     fn line(
         scope: &mut Option<Iri<String>>,
         render: impl FnOnce(&mut Renderer<'_>) -> Rendered,
-    ) -> Result<Line, WriteError> {
+    ) -> Result<(String, Line), WriteError> {
         let mut text = String::new();
-        let labels = Labels::Collect(Collected::default());
-        let mut renderer = Renderer::canonical(&mut text, labels, scope);
+        let mut renderer = Renderer::canonical(&mut text, scope);
         render(&mut renderer)?;
-        let collected = match renderer.into_labels() {
-            Labels::Collect(collected) => collected,
-            Labels::Keep | Labels::Tokens { .. } => Collected::default(),
-        };
-        Ok(Line::new(text, collected))
+        let collected = renderer.into_collected();
+        let line = Line::new(&text, collected);
+        Ok((text, line))
     }
 
     /// Write the document to `sink`, flush it and return it.
@@ -135,10 +130,10 @@ impl CanonicalWriter {
     pub async fn finish<W: AsyncWrite + Unpin>(mut self, sink: W) -> Result<W, WriteError> {
         let mut output = Output::new(sink);
         if self.labels == 0 {
-            Self::append(&mut output, &self.header_line.text).await?;
+            Self::append(&mut output, &self.header_line.template.text).await?;
             let mut lines = self.lines.finish().await?;
             while let Some(line) = lines.next().await {
-                Self::append(&mut output, &line?.text).await?;
+                Self::append(&mut output, &line?.template.text).await?;
             }
         } else {
             self.finish_labelled(&mut output).await?;
@@ -163,7 +158,7 @@ impl CanonicalWriter {
         };
         let header = self.header_line.clone();
         if header.labels.is_empty() {
-            document.header = header.text;
+            document.header = header.template.text;
         } else {
             first.add(HEADER, header).await?;
         }
@@ -173,7 +168,7 @@ impl CanonicalWriter {
             let line = line?;
             number += 1;
             if line.labels.is_empty() {
-                document.push(number, line.text).await?;
+                document.push(number, line.template.text).await?;
             } else {
                 first.add(number, line).await?;
             }
