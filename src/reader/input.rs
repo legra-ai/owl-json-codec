@@ -4,20 +4,23 @@ use std::{io, num::NonZeroU64};
 
 use tokio::io::{AsyncRead, AsyncReadExt};
 
+use super::plan::MemoryPlan;
 use crate::{
     EncodingFault, JsonFault, JsonPath, LimitKind, Limits, Position,
     error::{DocumentError, ErrorKind},
     json::{Fault, TextEnd},
 };
 
-/// Bytes asked from the source at a time.
-const READ_BYTES: usize = 64 * 1024;
-
 /// The bytes read but not yet consumed, and where they are in the document.
 pub(super) struct Input<R> {
     source: R,
-    // bounded: one line or axiom, limited by `Limits::line_bytes`, and one read.
+    // bounded: one line or axiom, limited by `Limits::line_bytes`, and one read
+    // within the memory budget.
     buffer: Vec<u8>,
+    /// The size of the buffer, unless a line or axiom needs more.
+    size: usize,
+    /// The size up to which reads that fill the buffer double it.
+    max_size: usize,
     start: usize,
     ended: bool,
     offset: u64,
@@ -26,10 +29,13 @@ pub(super) struct Input<R> {
 }
 
 impl<R: AsyncRead + Unpin> Input<R> {
-    pub(super) fn new(source: R) -> Self {
+    /// Read `source` as `memory` plans it.
+    pub(super) fn new(source: R, memory: MemoryPlan) -> Self {
         Self {
             source,
             buffer: Vec::new(),
+            size: memory.first_input(),
+            max_size: memory.max_input(),
             start: 0,
             ended: false,
             offset: 0,
@@ -51,19 +57,37 @@ impl<R: AsyncRead + Unpin> Input<R> {
             self.buffer.drain(..self.start);
             self.start = 0;
         }
-        if self.buffer.capacity() - self.buffer.len() < READ_BYTES / 2 {
-            self.buffer.reserve(READ_BYTES);
-        }
+        self.make_room();
+        let room = self.buffer.capacity() - self.buffer.len();
         loop {
             match self.source.read_buf(&mut self.buffer).await {
                 Ok(0) => {
                     self.ended = true;
                     return Ok(false);
                 }
-                Ok(_) => return Ok(true),
+                Ok(count) => {
+                    if count == room {
+                        // The source may have had more to give.
+                        self.size = (2 * self.size).min(self.max_size);
+                    }
+                    return Ok(true);
+                }
                 Err(error) if error.kind() == io::ErrorKind::Interrupted => {}
                 Err(error) => return Err(error),
             }
+        }
+    }
+
+    /// Have room for a read of at least half the buffer's size.
+    fn make_room(&mut self) {
+        let length = self.buffer.len();
+        if length <= self.size / 2 {
+            if self.buffer.capacity() < self.size {
+                self.buffer.reserve_exact(self.size - length);
+            }
+        } else if self.buffer.capacity() - length < self.size / 2 {
+            // A line or axiom longer than half the buffer.
+            self.buffer.reserve(self.size);
         }
     }
 

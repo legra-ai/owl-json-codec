@@ -89,6 +89,7 @@ pub use header::{
     PrefixDeclarationError, Prefixes,
 };
 pub use limits::{Limits, NestingDepth, NestingDepthError};
+pub use memory_budget::reader::{MemoryBudget, MemoryBudgetError};
 pub use notice::{FlattenedGraphs, ImportLocations, Notice};
 pub use path::{JsonPath, PathSegment};
 pub use position::Position;

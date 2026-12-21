@@ -2,6 +2,7 @@
 
 mod input;
 mod options;
+mod plan;
 mod pretty;
 mod pull;
 
