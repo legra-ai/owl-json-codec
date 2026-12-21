@@ -1,10 +1,11 @@
 The canonical form gives each ontology document exactly one byte sequence, so
-that two documents are structurally equivalent (structural specification,
-§3.5) exactly when their canonical forms are byte-identical. Its intended uses
-are diffing and content hashing. The algorithm for hashing a canonical document
-is chosen by the application and is not defined here. The canonical form itself
-uses SHA-256 in one place, to label anonymous individuals, and that choice is
-fixed.
+that two documents are structurally equivalent (structural specification, §3.5)
+exactly when their canonical forms are byte-identical. Documents with named
+graphs must also declare the same extensions and hold each axiom in the same
+graph. The canonical form is meant for diffing and content hashing. The
+algorithm for hashing a canonical document is chosen by the application and is
+not defined here. The canonical form itself uses SHA-256 in one place, to label anonymous
+individuals, and that choice is fixed.
 
 A canonical writer produces the line form with these rules applied, in order:
 
@@ -18,7 +19,9 @@ A canonical writer produces the line form with these rules applied, in order:
    as the corresponding lexical form and language tag, or as the lexical form
    alone when it has no language tag. Write the language tag in lower case:
    language tags compare without regard to case. The lexical form is not
-   changed.
+   changed. An invalid `rdf:PlainLiteral`, whose lexical form has no `@` or has
+   something other than a language tag after the last `@`, has no corresponding
+   form. It is written unchanged, with its datatype.
 3. **Defaults.** Leave out the filler of an object cardinality when it is
    `owl:Thing`, and of a data cardinality when it is `rdfs:Literal`.
 4. **Sets.** Sort the arguments that form a set in the structural
@@ -54,7 +57,8 @@ A canonical writer produces the line form with these rules applied, in order:
    insignificant whitespace, and fixes string escaping. OWL/JSON contains no
    JSON numbers, so the JCS number rules never apply. End each line with one
    U+000A, including the last.
-8. **Header.** The `extensions` array, when present, is sorted.
+8. **Header.** The `extensions` array, when present, is sorted. It is kept even
+   when no axiom uses the extension.
 
 The canonical form of a pretty document is the canonical form of the
 equivalent line document.

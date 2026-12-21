@@ -26,7 +26,7 @@ last resort.
 
 ### Line form
 
-`examples/primer.owjl`, the canonical form:
+`examples/primer.owjl`, one axiom per line:
 
     {% include-markdown "examples/primer.owjl" %}
 

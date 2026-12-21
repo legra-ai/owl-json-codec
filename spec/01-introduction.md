@@ -75,7 +75,7 @@ needed.
    ontology, exist only in OWL/JSON. RDF 1.2 base direction is preserved in OWL/JSON; see
    *Literals* for what happens when the target syntax cannot
    express it.
-3. **Real streaming.** In the canonical form, every line is a complete JSON
+3. **Real streaming.** In the line form, every line is a complete JSON
    text. Memory use is bounded by the longest line plus the prefix table,
    never by the size of the ontology.
 4. **Deterministic canonical form**, for diffing and content hashing.
@@ -90,8 +90,8 @@ alternative "JSON-OWL" was considered and rejected.
 | Item | Value |
 | --- | --- |
 | Format name | OWL/JSON |
-| Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (canonical line form) |
-| File extensions | `.owj` (pretty form), matching `.ofn` (Functional), `.owx` (OWL/XML) and `.omn` (Manchester); `.owjl` (canonical line form), as `.jsonl` is to `.json` |
+| Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (line form) |
+| File extensions | `.owj` (pretty form), matching `.ofn` (Functional), `.owx` (OWL/XML) and `.omn` (Manchester); `.owjl` (line form), as `.jsonl` is to `.json` |
 | Format version | `1`, in the header member `owlJson` |
 | Reference implementation | Rust crate [`owl-json-codec`](https://crates.io/crates/owl-json-codec) |
 

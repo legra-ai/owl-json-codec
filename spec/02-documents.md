@@ -18,13 +18,17 @@ surrogates (`\ud800` to `\udfff` without a pair). A document contains no
 U+000D CARRIAGE RETURN outside JSON strings. Inside JSON strings every control
 character is escaped, as JSON requires.
 
-## Line form (canonical)
+## Line form
 
-The line form is [JSON Lines](https://jsonlines.org/):
+The line form is [JSON Lines](https://jsonlines.org/). It is not the same as
+the *canonical form*: every canonical document is a line document, but most
+line documents are not canonical. They may use prefixes, for example, and keep
+the axioms in any order.
 
 1. The document is a sequence of lines. Each line is exactly one JSON object
    followed by one U+000A LINE FEED, including the last line. A line contains
-   no unescaped U+000A.
+   no unescaped U+000A. Spaces and tabs are allowed before and after the object
+   and between its tokens. The canonical form has none.
 2. Line 1 is the **header line**: an object with an
    `owlJson` member. See
    *Header*.
@@ -42,6 +46,9 @@ no other state between lines. Anonymous individual labels are scoped to the
 document, but resolving them is a matter of equality of labels, not of a
 table (see *Anonymous individuals*).
 
+A header that spans several lines, or that follows an empty line, is an error
+(`E15`), unless it is the header of a pretty document.
+
 ## Pretty form
 
 The pretty form is a single JSON text: the header object with one additional
@@ -50,7 +57,9 @@ member, `axioms`, whose value is an array of axiom objects.
 - `axioms` MUST be the last member of the object, so that a streaming reader
   has read the whole header before the first axiom. An object in which
   `axioms` is not last is an error.
-- Insignificant whitespace (RFC 8259 §2) is allowed anywhere.
+- Insignificant whitespace (RFC 8259 §2) is allowed anywhere, except U+000D (see
+  *Encoding*). None is required: a pretty document may stand on one line, and the
+  final line feed is optional.
 - Nothing but whitespace may follow the closing brace.
 
 **Equivalence.** A pretty document *P* and a line document *L* are
@@ -63,14 +72,17 @@ equivalent when both of these hold:
 
 "Equal as JSON" means same member names and values, and arrays with equal
 elements in the same order, ignoring member order and whitespace. Both
-documents must conform, so the construct key comes first in both.
-Removing locations turns the entry `["<…>", "units.ttl"]` into `"<…>"`. Locations
-do not affect equivalence, but a converter between the two forms MUST keep them.
-That conversion changes no value, no member and no axiom order. Each form has its own file extension and its own
-media type (see *Media types and file extensions*).
-A reader tells them apart from the first JSON value: a header that contains
-`axioms` starts a pretty document, and a header without `axioms` starts a line
-document.
+documents must conform, so the construct key comes first in both. Removing
+locations turns the entry `["<…>", "units.ttl"]` into `"<…>"`. Locations do not
+affect equivalence, but a converter between the two forms MUST keep them. That
+conversion changes no value, no member and no axiom order. Each form has its
+own file extension and its own media type (see *Media types and file
+extensions*). A reader tells them apart from the first JSON value: a header
+that contains `axioms` starts a pretty document, and a header without `axioms`
+starts a line document. The number of lines does not matter:
+`{"owlJson":"1","axioms":[]}` is a pretty document. When the caller has stated
+the form, a document in the other form is an error: `E15` for a pretty document
+read as lines, and `E16` for a line document read as pretty.
 
 The pretty form is for people and for tools that want one JSON text. The
 canonical form for hashing and diffing is always the line form.
@@ -341,7 +353,7 @@ Each form has its own media type and its own file extension:
 | Form | Media type | File extension |
 | --- | --- | --- |
 | Pretty form (one JSON text) | `application/owl+json` | `.owj` |
-| Line form (canonical JSON Lines) | `application/owl+jsonl` | `.owjl` |
+| Line form (JSON Lines) | `application/owl+jsonl` | `.owjl` |
 
 A writer MUST give a file the extension of its form, so that people and
 line-oriented tools know the form without opening the file. A reader that is
@@ -393,7 +405,7 @@ This section holds one registration template per media type, following
   text per line, each line ended by LF
 - Security considerations: as for `application/owl+json`. A reader can stream
   the content one line at a time and need not hold the document in memory.
-- Interoperability considerations: the content is the canonical line form of
+- Interoperability considerations: the content is the line form of
   OWL/JSON version `"1"`: a header line followed by one axiom per line.
 - Published specification: this document
 - Applications that use this media type: OWL 2 ontology tools that stream,
