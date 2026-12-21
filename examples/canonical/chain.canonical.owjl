@@ -1,11 +1,11 @@
 {"owlJson":"1"}
 {"DataPropertyAssertion":["<http://example.org/family#name>","_:b0",{"Literal":["Ann"]}]}
 {"DataPropertyAssertion":["<http://example.org/family#name>","_:b1",{"Literal":["Bob"]}]}
-{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b2","_:b3"]}
-{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b3","_:b4"]}
+{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b2","_:b4"]}
+{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b3","_:b2"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b4","_:b5"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b5","_:b1"]}
-{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b6","_:b7"]}
-{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b7","_:b8"]}
+{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b6","_:b8"]}
+{"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b7","_:b6"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b8","_:b9"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#hasChild>","_:b9","_:b0"]}

@@ -1,3 +1,3 @@
 {"annotations":[{"Annotation":["<http://purl.org/dc/terms/contributor>","_:b0"]},{"Annotation":["<http://purl.org/dc/terms/contributor>","_:b1"]}],"owlJson":"1"}
-{"Class":"<http://example.org/family#Person>","annotations":[{"Annotation":["<http://purl.org/dc/terms/source>","_:b2"],"annotations":[{"Annotation":["<http://purl.org/dc/terms/creator>","_:b1"]}]},{"Annotation":["<http://purl.org/dc/terms/source>","_:b3"],"annotations":[{"Annotation":["<http://purl.org/dc/terms/creator>","_:b0"]}]}]}
+{"Class":"<http://example.org/family#Person>","annotations":[{"Annotation":["<http://purl.org/dc/terms/source>","_:b2"],"annotations":[{"Annotation":["<http://purl.org/dc/terms/creator>","_:b0"]}]},{"Annotation":["<http://purl.org/dc/terms/source>","_:b3"],"annotations":[{"Annotation":["<http://purl.org/dc/terms/creator>","_:b1"]}]}]}
 {"Class":"<http://example.org/family#Place>","annotations":[{"Annotation":["<http://purl.org/dc/terms/creator>","_:b1"]}]}

@@ -21,7 +21,7 @@
 - [OWL 2 Web Ontology Language Mapping to RDF Graphs (Second Edition)](https://www.w3.org/TR/owl2-mapping-to-rdf/).
 - [OWL 2 Web Ontology Language Manchester Syntax (Second Edition)](https://www.w3.org/TR/owl2-manchester-syntax/).
 - [OWL 2 Web Ontology Language Primer (Second Edition)](https://www.w3.org/TR/2012/REC-owl2-primer-20121211/).
-- [RDF Dataset Canonicalization](https://www.w3.org/TR/rdf-canon/). W3C Recommendation, 21 May 2024. RDFC-1.0, the model for labelling anonymous individuals.
+- [RDF Dataset Canonicalization](https://www.w3.org/TR/rdf-canon/). W3C Recommendation, 21 May 2024. RDFC-1.0, the model for the hashes that label anonymous individuals.
 - [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/).
 - [JSON Lines](https://jsonlines.org/).
 - [RFC 6838](https://www.rfc-editor.org/rfc/rfc6838) (media type registration) and [RFC 6839](https://www.rfc-editor.org/rfc/rfc6839) (structured syntax suffixes).
