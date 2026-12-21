@@ -29,7 +29,8 @@ grapharch build --offline --output target/grapharch -- .
 ```
 
 `.grapharch/project.ttl` names the publication definitions and keeps the
-specification sources out of the documentation pages.
+specification sources and the example files out of the published pages and
+datasets.
 
 ## Checks
 

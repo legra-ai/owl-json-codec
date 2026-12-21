@@ -1,9 +1,10 @@
 # Site overlay: publish the OWL/JSON specification (develop edition) and the
 # project website. The specification's Markdown sources in spec/ are
 # collected by the specification target only, so they are not also published
-# as documentation pages.
+# as documentation pages. The examples are shown by the pages in docs/ and are
+# test files, not datasets to publish.
 @prefix ga: <https://ekgf.org/ontology/grapharch#> .
 
 <urn:owl-json:overlay> a ga:SiteOverlay ;
     ga:definitions "publication/definitions/develop.ttl", "publication/site.ttl" ;
-    ga:excludeSourcePath "spec" .
+    ga:excludeSourcePath "spec", "examples" .
