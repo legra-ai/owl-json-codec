@@ -111,7 +111,7 @@ impl Measurement {
             best,
             peak_bytes,
             bytes: subject.document(corpus).len(),
-            axioms: corpus.axioms(),
+            axioms: subject.axioms(corpus),
         }
     }
 }

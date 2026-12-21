@@ -49,7 +49,7 @@ pub enum ErrorCode {
     E21,
     /// Writer: the value cannot be expressed in the target syntax.
     E22,
-    /// Canonical writer: the labelling of anonymous individuals is ambiguous.
+    /// Canonical writer: labelling the anonymous individuals exceeded a limit.
     E23,
     /// A resource limit was exceeded.
     E24,

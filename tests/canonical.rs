@@ -3,11 +3,12 @@
 mod strategies;
 mod support;
 
-use std::sync::Arc;
+use std::{collections::HashMap, path::Path, sync::Arc};
 
-use owl_json_codec::{CanonicalWriter, ErrorCode, WriteError};
+use owl_json_codec::{CanonicalLimits, CanonicalWriter, ErrorCode, LabellingLimit, WriteError};
 use proptest::prelude::*;
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use sort_governor::{SortSpec, SorterConfig, SorterHandle, StaticPressure};
 use support::{Document, files, name, read_graphs, write};
 
@@ -34,7 +35,18 @@ impl Sorter {
         document: &Document,
         estimate: SortSpec,
     ) -> Result<String, WriteError> {
-        let mut writer = CanonicalWriter::new(&self.handle, &document.header, estimate).await?;
+        self.limited(document, estimate, CanonicalLimits::default())
+            .await
+    }
+
+    async fn limited(
+        &self,
+        document: &Document,
+        estimate: SortSpec,
+        limits: CanonicalLimits,
+    ) -> Result<String, WriteError> {
+        let writer = CanonicalWriter::new(&self.handle, &document.header, estimate).await?;
+        let mut writer = writer.with_limits(limits);
         for entry in &document.entries {
             writer.push_entry(entry).await?;
         }
@@ -148,64 +160,271 @@ async fn the_header_is_sorted_and_has_no_locations() {
     );
 }
 
-#[tokio::test]
-async fn labels_are_numbered_by_first_occurrence() {
-    let sorter = Sorter::new();
-    // Masked, the property assertion sorts before the class assertions, and
-    // gives z the first number. The header comes before every axiom.
-    let text = |x: &str, y: &str, z: &str, w: &str| {
-        format!(
-            r#"{{"owlJson":"1","prefixes":{{"":"http://e/"}},"annotations":[{{"Annotation":[":by","_:{w}"]}}]}}
-{{"ObjectPropertyAssertion":[":p","_:{y}","_:{z}"]}}
-{{"ClassAssertion":[":B","_:{y}"]}}
-{{"ClassAssertion":[":A","_:{z}"]}}
-{{"DifferentIndividuals":["_:{z}",":c","_:{y}"]}}
-{{"ClassAssertion":[":C","_:{x}"]}}
-"#
-        )
-    };
-    let found = sorter.canonical_text(&text("x", "y", "z", "w")).await;
-    let expected = r#"{"annotations":[{"Annotation":["<http://e/by>","_:b0"]}],"owlJson":"1"}
-{"ClassAssertion":["<http://e/A>","_:b1"]}
-{"ClassAssertion":["<http://e/B>","_:b2"]}
-{"ClassAssertion":["<http://e/C>","_:b3"]}
-{"DifferentIndividuals":["<http://e/c>","_:b1","_:b2"]}
-{"ObjectPropertyAssertion":["<http://e/p>","_:b2","_:b1"]}
-"#;
-    assert_eq!(found.expect("canonical"), expected);
-    for names in [
-        ["a", "b", "c", "d"],
-        ["d", "c", "b", "a"],
-        ["b3", "b2", "b1", "b0"],
-    ] {
-        let [x, y, z, w] = names;
-        let found = sorter.canonical_text(&text(x, y, z, w)).await;
-        assert_eq!(found.expect("canonical"), expected, "{names:?}");
-    }
-    // Another connection of the same individuals is another ontology.
-    let other = text("x", "y", "z", "w").replace("_:y\",\"_:z", "_:z\",\"_:y");
-    let found = sorter.canonical_text(&other).await.expect("canonical");
-    assert_ne!(found, expected);
+/// The documents in `examples/canonical`, with their expected canonical form.
+/// An independent script wrote those.
+fn vectors() -> Vec<(String, String)> {
+    let read = |path: &Path| std::fs::read_to_string(path).expect("example");
+    let vectors: Vec<(String, String)> = files("examples/canonical")
+        .iter()
+        .filter_map(|path| {
+            let expected = path.with_extension("canonical.owjl");
+            expected.exists().then(|| (read(path), read(&expected)))
+        })
+        .collect();
+    assert_eq!(vectors.len(), 13, "test vectors");
+    vectors
 }
 
 #[tokio::test]
-async fn individuals_that_cannot_be_told_apart_are_an_error() {
+async fn every_test_vector_has_its_expected_bytes() {
     let sorter = Sorter::new();
-    for lines in [
-        "{\"ClassAssertion\":[\"owl:Thing\",\"_:a\"]}\n{\"ClassAssertion\":[\"owl:Thing\",\"_:b\"]}\n",
-        "{\"SameIndividual\":[\"_:a\",\"_:b\"]}\n",
-    ] {
-        let text = format!("{{\"owlJson\":\"1\"}}\n{lines}");
-        let error = sorter.canonical_text(&text).await.expect_err("ambiguous");
-        assert_eq!(error.code(), Some(ErrorCode::E23), "{error}");
+    for (text, expected) in vectors() {
+        let mut texts = vec![text.clone(), expected.clone()];
+        texts.extend((0..8).map(|seed| renamed(&reordered(&text), seed)));
+        for text in texts {
+            let found = sorter.canonical_text(&text).await.expect("canonical");
+            assert_eq!(found, expected, "{text}");
+        }
     }
-    // One individual twice is no ambiguity.
-    let text = "{\"owlJson\":\"1\"}\n{\"SameIndividual\":[\"_:a\",\"_:a\"]}\n{\"SameIndividual\":[\"_:a\",\"_:a\",\"_:a\"]}\n";
-    let found = sorter.canonical_text(text).await.expect("canonical");
+}
+
+#[tokio::test]
+async fn duplicates_in_a_header_with_individuals_are_dropped() {
+    let sorter = Sorter::new();
+    let text = r#"{"owlJson":"1","annotations":[{"Annotation":["<e:q>","_:x"]},{"Annotation":["<e:q>","_:x"]}]}"#;
     assert_eq!(
-        found,
-        "{\"owlJson\":\"1\"}\n{\"SameIndividual\":[\"_:b0\",\"_:b0\"]}\n"
+        sorter
+            .canonical_text(&format!("{text}\n"))
+            .await
+            .expect("canonical"),
+        "{\"annotations\":[{\"Annotation\":[\"<e:q>\",\"_:b0\"]}],\"owlJson\":\"1\"}\n"
     );
+}
+
+#[tokio::test]
+async fn too_much_work_is_an_error_and_never_another_result() {
+    let sorter = Sorter::new();
+    let estimate = SortSpec::new(100, 10_000);
+    let path = format!(
+        "{}/examples/canonical/poison.owjl",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let poison = std::fs::read_to_string(path).expect("example");
+    let document = read_graphs(&poison).await.expect("valid");
+    let limits = CanonicalLimits {
+        work: 1 << 24,
+        ..CanonicalLimits::default()
+    };
+    let error = sorter
+        .limited(&document, estimate.clone(), limits)
+        .await
+        .expect_err("poison");
+    assert_eq!(error.code(), Some(ErrorCode::E23), "{error}");
+
+    let mut outcomes = [0; 2];
+    for (text, expected) in vectors() {
+        let document = read_graphs(&text).await.expect("valid");
+        for shift in 0..24 {
+            let limits = CanonicalLimits {
+                work: 1 << shift,
+                work_per_byte: 0,
+                ..CanonicalLimits::default()
+            };
+            match sorter.limited(&document, estimate.clone(), limits).await {
+                Ok(found) => {
+                    outcomes[0] += 1;
+                    assert_eq!(found, expected);
+                }
+                Err(WriteError::LabellingLimit(LabellingLimit::Work { limit })) => {
+                    outcomes[1] += 1;
+                    assert_eq!(limit, 1 << shift);
+                }
+                Err(error) => panic!("{error}"),
+            }
+        }
+        let limits = CanonicalLimits {
+            cluster_bytes: 1024,
+            ..CanonicalLimits::default()
+        };
+        match sorter.limited(&document, estimate.clone(), limits).await {
+            Ok(found) => assert_eq!(found, expected),
+            Err(error) => assert_eq!(error.code(), Some(ErrorCode::E23)),
+        }
+    }
+    assert!(outcomes.iter().all(|&count| count > 0), "{outcomes:?}");
+
+    let limits = CanonicalLimits {
+        cluster_bytes: 1,
+        ..CanonicalLimits::default()
+    };
+    let line = "{\"DifferentIndividuals\":[\"_:x\",\"_:y\"]}\n";
+    let document = read_graphs(&format!("{{\"owlJson\":\"1\"}}\n{line}")).await;
+    let found = sorter
+        .limited(&document.expect("valid"), estimate, limits)
+        .await;
+    assert!(matches!(
+        found,
+        Err(WriteError::LabellingLimit(LabellingLimit::ClusterBytes {
+            limit: 1
+        }))
+    ));
+}
+
+/// The two documents that the specification gives only a hash for.
+#[tokio::test]
+async fn a_thousand_contacts_have_the_specified_hash() {
+    let sorter = Sorter::new();
+    let expected = [
+        (
+            1,
+            "7e617d80cade31460bdb128a6e48243c12124c21c8ee394fc9be2e4918ad8b02",
+        ),
+        (
+            3,
+            "29020cad98e6d7521b550f3e20a2aeaa5085dc5f961ad7d2b4d570bd2d87e8b3",
+        ),
+    ];
+    for (cities, expected) in expected {
+        let mut text = String::from(
+            "{\"owlJson\":\"1\",\"prefixes\":{\"\":\"http://example.org/family#\"}}\n",
+        );
+        for contact in 0..1000 {
+            let city = contact % cities;
+            text += &format!(
+                "{{\"ObjectPropertyAssertion\":[\":knows\",\"_:ann\",\"_:c{contact}\"]}}\n\
+                 {{\"ObjectPropertyAssertion\":[\":address\",\"_:c{contact}\",\"_:a{contact}\"]}}\n\
+                 {{\"DataPropertyAssertion\":[\":city\",\"_:a{contact}\",{{\"Literal\":[\"City {city}\"]}}]}}\n"
+            );
+        }
+        for text in [renamed(&reordered(&text), 1), text] {
+            let found = sorter.canonical_text(&text).await.expect("canonical");
+            let hash: String = Sha256::digest(found)
+                .iter()
+                .map(|byte| format!("{byte:02x}"))
+                .collect();
+            assert_eq!(hash, expected, "{cities} cities");
+        }
+    }
+}
+
+/// Look-alikes in every shape without a tangle take little more than one hash
+/// of each line, however many there are.
+#[tokio::test]
+async fn look_alikes_without_a_tangle_need_little_work() {
+    let sorter = Sorter::new();
+    let edge = |one: &str, other: &str| {
+        format!("{{\"ObjectPropertyAssertion\":[\"<e:p>\",\"_:{one}\",\"_:{other}\"]}}\n")
+    };
+    for shape in ["star", "nested", "chain", "parallel", "set"] {
+        let mut text = String::from("{\"owlJson\":\"1\"}\n");
+        // Two of each shape, so that nobody is unique.
+        for root in ["x", "y"] {
+            let name = |index: usize| format!("{root}{index}");
+            for index in 1..1000 {
+                match shape {
+                    "star" => text += &edge(&name(0), &name(index)),
+                    "nested" => text += &edge(&name(index / 10), &name(index)),
+                    "chain" => text += &edge(&name(index - 1), &name(index)),
+                    "parallel" => {
+                        text += &edge(&name(index / 10), &name(index));
+                        text += &edge(&name(index), &name(index / 10));
+                    }
+                    _ => {}
+                }
+            }
+            if shape == "set" {
+                let all: Vec<String> = (0..1000)
+                    .map(|index| format!("\"_:{}\"", name(index)))
+                    .collect();
+                text += &format!("{{\"DifferentIndividuals\":[{}]}}\n", all.join(","));
+                text += &edge(&name(0), &name(0));
+            }
+        }
+        let limits = CanonicalLimits {
+            work: 1 << 20,
+            // Each individual of a set is hashed once with the whole set.
+            work_per_byte: if shape == "set" { 4000 } else { 32 },
+            ..CanonicalLimits::default()
+        };
+        let mut forms = Vec::new();
+        for text in [renamed(&reordered(&text), 1), text] {
+            let document = read_graphs(&text).await.expect("valid");
+            let found = sorter.limited(&document, SortSpec::new(0, 0), limits).await;
+            forms.push(found.unwrap_or_else(|error| panic!("{shape}: {error}")));
+        }
+        assert!(forms[0] == forms[1], "{shape}");
+    }
+}
+
+/// Everybody knows everybody else, and each has an address: a tangle in which
+/// all are interchangeable.
+#[tokio::test]
+async fn interchangeable_members_of_a_tangle_are_tried_once() {
+    let sorter = Sorter::new();
+    let mut text = String::from("{\"owlJson\":\"1\"}\n");
+    for one in 0..20 {
+        text += &format!("{{\"ObjectPropertyAssertion\":[\"<e:q>\",\"_:x{one}\",\"_:a{one}\"]}}\n");
+        for other in (0..20).filter(|&other| other != one) {
+            text += &format!(
+                "{{\"ObjectPropertyAssertion\":[\"<e:p>\",\"_:x{one}\",\"_:x{other}\"]}}\n"
+            );
+        }
+    }
+    let found = sorter.canonical_text(&text).await.expect("canonical");
+    let other = sorter.canonical_text(&renamed(&reordered(&text), 1)).await;
+    assert_eq!(other.expect("canonical"), found);
+}
+
+/// Pairs that only their second member tells apart, enough to spill.
+#[tokio::test]
+async fn clusters_on_disk_give_the_same_bytes() {
+    let sorter = Sorter::new();
+    let mut text = String::from("{\"owlJson\":\"1\"}\n");
+    for index in 0..10_000 {
+        text += &format!(
+            "{{\"ObjectPropertyAssertion\":[\"<e:child>\",\"_:x{index}\",\"_:y{index}\"]}}\n\
+             {{\"DataPropertyAssertion\":[\"<e:name>\",\"_:y{index}\",{{\"Literal\":[\"{}\"]}}]}}\n",
+            index / 2
+        );
+    }
+    let found = sorter.canonical_text(&text).await.expect("canonical");
+    let other = renamed(&reordered(&text), 1);
+    let document = read_graphs(&other).await.expect("valid");
+    let other = sorter.canonical(&document, SortSpec::new(0, 0)).await;
+    assert!(other.expect("canonical") == found, "order matters");
+}
+
+/// Give the anonymous individuals of `text` other labels.
+fn renamed(text: &str, seed: u64) -> String {
+    fn rename(value: &mut Value, names: &mut HashMap<String, String>, seed: u64) {
+        match value {
+            Value::String(text) if text.starts_with("_:") => {
+                let next = names.len() as u64;
+                let name = names.entry(text.clone()).or_insert_with(|| {
+                    // Odd, so that different numbers stay different.
+                    let mixed = (next + 1).wrapping_mul(0x9E37_79B9_7F4A_7C15 ^ (seed << 1));
+                    format!("_:n{mixed}")
+                });
+                text.clone_from(name);
+            }
+            Value::Array(items) => items.iter_mut().for_each(|item| rename(item, names, seed)),
+            Value::Object(members) => {
+                for (name, value) in members {
+                    if name != "Literal" {
+                        rename(value, names, seed);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut names = HashMap::new();
+    let lines = text.lines().map(|line| {
+        let mut value: Value = serde_json::from_str(line).expect("JSON");
+        rename(&mut value, &mut names, seed);
+        format!("{value}\n")
+    });
+    lines.collect()
 }
 
 /// Reverse every array that stands for a set. This works on plain JSON, so
@@ -322,20 +541,57 @@ proptest! {
             };
             let lines = owl_json_codec::DocumentForm::Lines;
             let text = write(&document, lines).await.expect("writable");
-            let one = sorter.canonical_text(&text).await;
-            let other = sorter.canonical_text(&reordered(&text)).await;
-            match (one, other) {
-                (Ok(one), Ok(other)) => {
-                    assert_eq!(one, other, "{text}");
-                    let again = sorter.canonical_text(&one).await.expect("canonical");
-                    assert_eq!(again, one, "{text}");
-                }
-                (Err(one), Err(other)) => {
-                    assert_eq!(one.code(), Some(ErrorCode::E23));
-                    assert_eq!(other.code(), Some(ErrorCode::E23));
-                }
-                (one, other) => panic!("{text}\n{one:?}\n{other:?}"),
+            let one = sorter.canonical_text(&text).await.expect("canonical");
+            for seed in 0..3 {
+                let other = renamed(&reordered(&text), seed);
+                let other = sorter.canonical_text(&other).await.expect("canonical");
+                assert_eq!(other, one, "{text}");
             }
+            let again = sorter.canonical_text(&one).await.expect("canonical");
+            assert_eq!(again, one, "{text}");
+        });
+    }
+}
+
+/// Axioms that connect a few individuals in every way, so that most of them
+/// are tied.
+fn connected() -> impl Strategy<Value = Vec<String>> {
+    let individual = || (0..7_u8).prop_map(|index| format!("\"_:x{index}\""));
+    let axiom = prop_oneof![
+        3 => (individual(), individual())
+            .prop_map(|(a, b)| format!(r#"{{"ObjectPropertyAssertion":["<e:p>",{a},{b}]}}"#)),
+        1 => (individual(), individual(), individual())
+            .prop_map(|(a, b, c)| format!(r#"{{"DifferentIndividuals":[{a},{b},{c}]}}"#)),
+        1 => (individual(), individual(), individual()).prop_map(|(a, b, c)| format!(
+            r#"{{"ClassAssertion":[{{"ObjectOneOf":[{a},{b}]}},{c}],"annotations":[{{"Annotation":["<e:q>",{b}],"annotations":[{{"Annotation":["<e:q>",{a}]}},{{"Annotation":["<e:q>",{c}]}}]}}]}}"#
+        )),
+        1 => individual().prop_map(|a| format!(
+            r#"{{"ClassAssertion":["<e:C>",{a}],"graph":"<e:g>"}}"#
+        )),
+    ];
+    proptest::collection::vec(axiom, 1..12)
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(300))]
+    #[test]
+    fn tied_individuals_have_one_canonical_form(axioms in connected()) {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        runtime.block_on(async {
+            let sorter = Sorter::new();
+            let header = r#"{"owlJson":"1","extensions":["graph"]}"#;
+            let text = format!("{header}\n{}\n", axioms.join("\n"));
+            let one = sorter.canonical_text(&text).await.expect("canonical");
+            for seed in 0..4 {
+                let other = renamed(&reordered(&text), seed);
+                let other = sorter.canonical_text(&other).await.expect("canonical");
+                assert_eq!(other, one, "{text}");
+            }
+            let again = sorter.canonical_text(&one).await.expect("canonical");
+            assert_eq!(again, one, "{text}");
         });
     }
 }

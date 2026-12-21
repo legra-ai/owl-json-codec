@@ -74,7 +74,7 @@ mod reader;
 mod render;
 mod writer;
 
-pub use canonical::CanonicalWriter;
+pub use canonical::{CanonicalLimits, CanonicalWriter, LabellingLimit};
 pub use code::{ErrorCode, NoticeCode};
 pub use construct::{Construct, ConstructFamily};
 pub use entry::{AxiomEntry, AxiomGraph};

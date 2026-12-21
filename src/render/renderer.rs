@@ -26,7 +26,7 @@ pub(crate) struct Renderer<'r> {
     pub(super) out: &'r mut String,
     /// The prefixes to shorten IRIs with. `None` selects the canonical form.
     prefixes: Option<&'r PrefixMap>,
-    pub(super) labels: Labels,
+    pub(super) labels: Labels<'r>,
     /// The one scope of all anonymous individuals in the document.
     scope: &'r mut Option<Iri<String>>,
 }
@@ -49,7 +49,7 @@ impl<'r> Renderer<'r> {
     /// A renderer of the canonical form.
     pub(crate) fn canonical(
         out: &'r mut String,
-        labels: Labels,
+        labels: Labels<'r>,
         scope: &'r mut Option<Iri<String>>,
     ) -> Self {
         Self {
@@ -61,7 +61,7 @@ impl<'r> Renderer<'r> {
     }
 
     /// The label treatment, with what it has remembered.
-    pub(crate) fn into_labels(self) -> Labels {
+    pub(crate) fn into_labels(self) -> Labels<'r> {
         self.labels
     }
 
@@ -162,13 +162,20 @@ impl<'r> Renderer<'r> {
         self.out.push_str("\"_:");
         match &mut self.labels {
             Labels::Keep => self.out.push_str(label),
-            Labels::Mask(occurrences) => occurrences.push(super::Occurrence {
-                label: label.to_owned(),
-                tied: false,
-            }),
-            Labels::Number(numbers) => {
-                let number = numbers.get(label).expect("every label has a number");
-                write!(self.out, "b{number}").expect("a String accepts all text");
+            Labels::Collect(collected) => {
+                collected.push(label, self.out.len());
+                self.out.push_str(label);
+            }
+            Labels::Tokens {
+                labels,
+                tokens,
+                written,
+            } => {
+                let index = labels
+                    .binary_search_by(|known| known.as_str().cmp(label))
+                    .expect("every label of the line has a token");
+                written.push(index);
+                write!(self.out, "{}", tokens[index]).expect("a String accepts all text");
             }
         }
         self.out.push('"');
