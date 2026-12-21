@@ -18,6 +18,7 @@ pub enum Subject {
     WriteLines,
     WritePretty,
     WriteCanonical,
+    WriteCanonicalAnonymous,
 }
 
 /// The values a writer starts from, prepared outside the measurement.
@@ -28,7 +29,7 @@ pub enum Input {
 }
 
 impl Subject {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::ReadFunctional,
         Self::ReadLines,
         Self::ReadPretty,
@@ -36,6 +37,7 @@ impl Subject {
         Self::WriteLines,
         Self::WritePretty,
         Self::WriteCanonical,
+        Self::WriteCanonicalAnonymous,
     ];
 
     /// The subject chosen by its index in `ALL` through `BENCH_SUBJECT`.
@@ -57,6 +59,7 @@ impl Subject {
             Self::ReadLines | Self::WriteLines => "owl-json-codec lines",
             Self::ReadPretty | Self::WritePretty => "owl-json-codec pretty",
             Self::WriteCanonical => "owl-json-codec canonical",
+            Self::WriteCanonicalAnonymous => "... anonymous individuals",
         }
     }
 
@@ -67,6 +70,14 @@ impl Subject {
             Self::ReadFunctional | Self::WriteFunctional => corpus.functional(),
             Self::ReadLines | Self::WriteLines | Self::WriteCanonical => corpus.lines(),
             Self::ReadPretty | Self::WritePretty => corpus.pretty(),
+            Self::WriteCanonicalAnonymous => corpus.anonymous(),
+        }
+    }
+
+    pub fn axioms(self, corpus: &Corpus) -> usize {
+        match self {
+            Self::WriteCanonicalAnonymous => corpus.anonymous_axioms(),
+            _ => corpus.axioms(),
         }
     }
 
@@ -75,6 +86,9 @@ impl Subject {
             Self::WriteFunctional => Input::Events(codec.events(corpus.functional())),
             Self::WriteLines | Self::WritePretty | Self::WriteCanonical => {
                 Input::Document(Box::new(codec.document(corpus.lines())))
+            }
+            Self::WriteCanonicalAnonymous => {
+                Input::Document(Box::new(codec.document(corpus.anonymous())))
             }
             _ => Input::Text,
         }
@@ -95,7 +109,9 @@ impl Subject {
             (Self::WritePretty, Input::Document(document)) => {
                 codec.write(document, DocumentForm::Pretty, tokio::io::sink());
             }
-            (Self::WriteCanonical, Input::Document(document)) => codec.write_canonical(document),
+            (Self::WriteCanonical | Self::WriteCanonicalAnonymous, Input::Document(document)) => {
+                codec.write_canonical(document)
+            }
             _ => unreachable!("prepare supplies the matching input"),
         }
     }

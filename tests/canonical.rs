@@ -3,49 +3,14 @@
 mod strategies;
 mod support;
 
-use std::sync::Arc;
-
-use owl_json_codec::{CanonicalWriter, ErrorCode, WriteError};
+use owl_json_codec::DocumentForm;
 use proptest::prelude::*;
-use serde_json::Value;
-use sort_governor::{SortSpec, SorterConfig, SorterHandle, StaticPressure};
-use support::{Document, files, name, read_graphs, write};
-
-/// A sorter with its own scratch directory.
-struct Sorter {
-    handle: SorterHandle,
-    _scratch: tempfile::TempDir,
-}
-
-impl Sorter {
-    fn new() -> Self {
-        let scratch = tempfile::tempdir().expect("scratch directory");
-        let pressure = Arc::new(StaticPressure::new(256 << 20, 0));
-        let config = SorterConfig::from_fd_limit(256);
-        let handle = SorterHandle::spawn(config, 160, pressure, scratch.path().to_owned());
-        Self {
-            handle,
-            _scratch: scratch,
-        }
-    }
-
-    async fn canonical(
-        &self,
-        document: &Document,
-        estimate: SortSpec,
-    ) -> Result<String, WriteError> {
-        let mut writer = CanonicalWriter::new(&self.handle, &document.header, estimate).await?;
-        for entry in &document.entries {
-            writer.push_entry(entry).await?;
-        }
-        Ok(String::from_utf8(writer.finish(Vec::new()).await?).expect("UTF-8"))
-    }
-
-    async fn canonical_text(&self, text: &str) -> Result<String, WriteError> {
-        let document = read_graphs(text).await.expect("a valid document");
-        self.canonical(&document, SortSpec::new(100, 10_000)).await
-    }
-}
+use sort_governor::SortSpec;
+use support::{
+    Document,
+    canonical::{Sorter, renamed, reordered, vectors},
+    files, name, read_graphs, write,
+};
 
 /// Check each axiom alone: its canonical line, whatever the input order.
 #[tokio::test]
@@ -149,134 +114,29 @@ async fn the_header_is_sorted_and_has_no_locations() {
 }
 
 #[tokio::test]
-async fn labels_are_numbered_by_first_occurrence() {
+async fn every_test_vector_has_its_expected_bytes() {
     let sorter = Sorter::new();
-    // Masked, the property assertion sorts before the class assertions, and
-    // gives z the first number. The header comes before every axiom.
-    let text = |x: &str, y: &str, z: &str, w: &str| {
-        format!(
-            r#"{{"owlJson":"1","prefixes":{{"":"http://e/"}},"annotations":[{{"Annotation":[":by","_:{w}"]}}]}}
-{{"ObjectPropertyAssertion":[":p","_:{y}","_:{z}"]}}
-{{"ClassAssertion":[":B","_:{y}"]}}
-{{"ClassAssertion":[":A","_:{z}"]}}
-{{"DifferentIndividuals":["_:{z}",":c","_:{y}"]}}
-{{"ClassAssertion":[":C","_:{x}"]}}
-"#
-        )
-    };
-    let found = sorter.canonical_text(&text("x", "y", "z", "w")).await;
-    let expected = r#"{"annotations":[{"Annotation":["<http://e/by>","_:b0"]}],"owlJson":"1"}
-{"ClassAssertion":["<http://e/A>","_:b1"]}
-{"ClassAssertion":["<http://e/B>","_:b2"]}
-{"ClassAssertion":["<http://e/C>","_:b3"]}
-{"DifferentIndividuals":["<http://e/c>","_:b1","_:b2"]}
-{"ObjectPropertyAssertion":["<http://e/p>","_:b2","_:b1"]}
-"#;
-    assert_eq!(found.expect("canonical"), expected);
-    for names in [
-        ["a", "b", "c", "d"],
-        ["d", "c", "b", "a"],
-        ["b3", "b2", "b1", "b0"],
-    ] {
-        let [x, y, z, w] = names;
-        let found = sorter.canonical_text(&text(x, y, z, w)).await;
-        assert_eq!(found.expect("canonical"), expected, "{names:?}");
+    for (text, expected) in vectors() {
+        let mut texts = vec![text.clone(), expected.clone()];
+        texts.extend((0..8).map(|seed| renamed(&reordered(&text), seed)));
+        for text in texts {
+            let found = sorter.canonical_text(&text).await.expect("canonical");
+            assert_eq!(found, expected, "{text}");
+        }
     }
-    // Another connection of the same individuals is another ontology.
-    let other = text("x", "y", "z", "w").replace("_:y\",\"_:z", "_:z\",\"_:y");
-    let found = sorter.canonical_text(&other).await.expect("canonical");
-    assert_ne!(found, expected);
 }
 
 #[tokio::test]
-async fn individuals_that_cannot_be_told_apart_are_an_error() {
+async fn duplicates_in_a_header_with_individuals_are_dropped() {
     let sorter = Sorter::new();
-    for lines in [
-        "{\"ClassAssertion\":[\"owl:Thing\",\"_:a\"]}\n{\"ClassAssertion\":[\"owl:Thing\",\"_:b\"]}\n",
-        "{\"SameIndividual\":[\"_:a\",\"_:b\"]}\n",
-    ] {
-        let text = format!("{{\"owlJson\":\"1\"}}\n{lines}");
-        let error = sorter.canonical_text(&text).await.expect_err("ambiguous");
-        assert_eq!(error.code(), Some(ErrorCode::E23), "{error}");
-    }
-    // One individual twice is no ambiguity.
-    let text = "{\"owlJson\":\"1\"}\n{\"SameIndividual\":[\"_:a\",\"_:a\"]}\n{\"SameIndividual\":[\"_:a\",\"_:a\",\"_:a\"]}\n";
-    let found = sorter.canonical_text(text).await.expect("canonical");
+    let text = r#"{"owlJson":"1","annotations":[{"Annotation":["<e:q>","_:x"]},{"Annotation":["<e:q>","_:x"]}]}"#;
     assert_eq!(
-        found,
-        "{\"owlJson\":\"1\"}\n{\"SameIndividual\":[\"_:b0\",\"_:b0\"]}\n"
+        sorter
+            .canonical_text(&format!("{text}\n"))
+            .await
+            .expect("canonical"),
+        "{\"annotations\":[{\"Annotation\":[\"<e:q>\",\"_:b0\"]}],\"owlJson\":\"1\"}\n"
     );
-}
-
-/// Reverse every array that stands for a set. This works on plain JSON, so
-/// that it shares no code with the writer under test.
-fn reverse_sets(value: &mut Value) {
-    const SETS: [&str; 15] = [
-        "EquivalentClasses",
-        "DisjointClasses",
-        "ObjectIntersectionOf",
-        "ObjectUnionOf",
-        "ObjectOneOf",
-        "EquivalentObjectProperties",
-        "DisjointObjectProperties",
-        "EquivalentDataProperties",
-        "DisjointDataProperties",
-        "SameIndividual",
-        "DifferentIndividuals",
-        "DataIntersectionOf",
-        "DataUnionOf",
-        "DataOneOf",
-        "annotations",
-    ];
-    match value {
-        Value::Array(items) => items.iter_mut().for_each(reverse_sets),
-        Value::Object(members) => {
-            for (name, value) in members {
-                reverse_sets(value);
-                let Value::Array(items) = value else { continue };
-                match name.as_str() {
-                    "DisjointUnion" => items[1..].reverse(),
-                    "InverseObjectProperties" => items.reverse(),
-                    "HasKey" => {
-                        for list in &mut items[1..] {
-                            list.as_array_mut().expect("a list").reverse();
-                        }
-                    }
-                    "DatatypeRestriction" => {
-                        items[1..].reverse();
-                        items[1..]
-                            .as_chunks_mut::<2>()
-                            .0
-                            .iter_mut()
-                            .for_each(|pair| pair.reverse());
-                    }
-                    name if SETS.contains(&name) => {
-                        // A repeated element changes nothing either.
-                        items.reverse();
-                        items.extend(items.last().cloned());
-                    }
-                    _ => {}
-                }
-            }
-        }
-        _ => {}
-    }
-}
-
-/// The same ontology in another order.
-fn reordered(text: &str) -> String {
-    let mut lines = text.lines();
-    let header = lines.next().expect("a header");
-    let mut axioms: Vec<String> = lines
-        .map(|line| {
-            let mut value: Value = serde_json::from_str(line).expect("JSON");
-            reverse_sets(&mut value);
-            value.to_string()
-        })
-        .collect();
-    axioms.reverse();
-    axioms.extend(axioms.first().cloned());
-    format!("{header}\n{}\n", axioms.join("\n"))
 }
 
 #[tokio::test]
@@ -320,22 +180,16 @@ proptest! {
                 entries: axioms.into_iter().map(Into::into).collect(),
                 notices: Vec::new(),
             };
-            let lines = owl_json_codec::DocumentForm::Lines;
+            let lines = DocumentForm::Lines;
             let text = write(&document, lines).await.expect("writable");
-            let one = sorter.canonical_text(&text).await;
-            let other = sorter.canonical_text(&reordered(&text)).await;
-            match (one, other) {
-                (Ok(one), Ok(other)) => {
-                    assert_eq!(one, other, "{text}");
-                    let again = sorter.canonical_text(&one).await.expect("canonical");
-                    assert_eq!(again, one, "{text}");
-                }
-                (Err(one), Err(other)) => {
-                    assert_eq!(one.code(), Some(ErrorCode::E23));
-                    assert_eq!(other.code(), Some(ErrorCode::E23));
-                }
-                (one, other) => panic!("{text}\n{one:?}\n{other:?}"),
+            let one = sorter.canonical_text(&text).await.expect("canonical");
+            for seed in 0..3 {
+                let other = renamed(&reordered(&text), seed);
+                let other = sorter.canonical_text(&other).await.expect("canonical");
+                assert_eq!(other, one, "{text}");
             }
+            let again = sorter.canonical_text(&one).await.expect("canonical");
+            assert_eq!(again, one, "{text}");
         });
     }
 }

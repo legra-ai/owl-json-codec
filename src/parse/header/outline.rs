@@ -55,8 +55,11 @@ pub(super) struct Outline {
     /// in document order.
     // bounded: at most one entry per `HeaderMember`.
     pub(super) members: Vec<(HeaderMember, usize, Range<usize>)>,
-    /// The first error of the pass. It ends the pass.
+    /// The first error in the text that the pass found.
     pub(super) fault: Option<Box<Fault>>,
+    /// Whether an error ended the pass early, so that a member that was not
+    /// found may still follow.
+    pub(super) cut_short: bool,
 }
 
 impl Outline {
@@ -70,6 +73,7 @@ impl Outline {
                 Ok(true) => first = false,
                 Ok(false) => return Ok(outline),
                 Err(fault) => {
+                    outline.cut_short = true;
                     outline.record(fault);
                     return Ok(outline);
                 }

@@ -10,6 +10,6 @@ mod renderer;
 mod set;
 mod text;
 
-pub(crate) use labels::{Labels, Occurrence};
+pub(crate) use labels::{Collected, Found};
 pub(crate) use layout::Layout;
-pub(crate) use renderer::Renderer;
+pub(crate) use renderer::{Rendered, Renderer};

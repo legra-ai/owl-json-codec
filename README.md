@@ -26,7 +26,12 @@ values:
 - `CanonicalWriter` writes the canonical form, whose bytes are the same for
   every order, form and choice of prefixes. It sorts on disk through
   [`sort-governor`](https://crates.io/crates/sort-governor) when the axioms do
-  not fit in memory.
+  not fit in memory. Anonymous individuals get labels that follow from what the
+  document says about them. `CanonicalLimits` bounds the time and memory for
+  individuals that are hard to tell apart; beyond it the writer gives error
+  `E23` and never another result. Tied individuals that axioms connect must fit
+  in `CanonicalLimits::cluster_bytes`, 256 MiB by default; that is about
+  200,000 contacts each for two people who know each other.
 
 ```rust
 use iri_rfc3987::Iri;

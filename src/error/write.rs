@@ -3,7 +3,7 @@
 use sort_governor::SorterError;
 use thiserror::Error;
 
-use crate::ErrorCode;
+use crate::{ErrorCode, LabellingLimit};
 
 /// A value that cannot be written, or a destination that failed.
 #[derive(Debug, Error)]
@@ -32,13 +32,10 @@ pub enum WriteError {
     /// extension.
     #[error("the axiom names a graph, but the header does not declare the graph extension")]
     UndeclaredGraph,
-    /// `E23`: the canonical form cannot tell two anonymous individuals apart.
-    #[error("the canonical label of anonymous individual {0:?} is ambiguous")]
-    AmbiguousLabel(Box<str>),
-    /// `E24`: an axiom with anonymous individuals nests deeper than the
-    /// canonical writer supports.
-    #[error("the axiom nests too deeply for the canonical form")]
-    NestingDepth,
+    /// `E23`: labelling the anonymous individuals of the canonical form
+    /// exceeded a limit. The document is valid.
+    #[error("labelling the anonymous individuals takes {0}")]
+    LabellingLimit(#[from] LabellingLimit),
     /// `E25`: a data range whose arity does not fit its position.
     #[error("the data range has arity {found}, but its position requires {required}")]
     DataRangeArity {
@@ -56,8 +53,7 @@ impl WriteError {
         Some(match self {
             Self::AnonymousLabel(_) => ErrorCode::E14,
             Self::UndeclaredGraph => ErrorCode::E20,
-            Self::AmbiguousLabel(_) => ErrorCode::E23,
-            Self::NestingDepth => ErrorCode::E24,
+            Self::LabellingLimit(_) => ErrorCode::E23,
             Self::DataRangeArity { .. } => ErrorCode::E25,
             Self::Io(_) | Self::Sort(_) | Self::Order | Self::Stopped | Self::SeveralScopes(_) => {
                 return None;

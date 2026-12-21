@@ -6,6 +6,7 @@ mod support;
 mod axioms;
 mod documents;
 mod headers;
+mod order;
 
 use support::read;
 

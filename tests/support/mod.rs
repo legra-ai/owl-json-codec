@@ -1,6 +1,8 @@
 //! Helpers shared by the integration tests.
 #![allow(dead_code, reason = "each test binary uses a part")]
 
+pub mod canonical;
+
 use std::{
     path::{Path, PathBuf},
     pin::Pin,

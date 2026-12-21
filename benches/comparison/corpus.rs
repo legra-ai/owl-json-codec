@@ -12,6 +12,9 @@ pub struct Corpus {
     classes: usize,
     functional: String,
     lines: String,
+    /// The line form with anonymous individuals and without declarations of
+    /// individuals.
+    anonymous: String,
     pretty: String,
 }
 
@@ -61,12 +64,22 @@ impl Corpus {
             Self::class(&mut text, class, classes);
         }
         text.push_str(")\n");
+        let lines = codec.convert(&text, DocumentForm::Lines);
         Self {
             classes,
-            lines: codec.convert(&text, DocumentForm::Lines),
+            anonymous: Self::with_anonymous_individuals(&lines),
+            lines,
             pretty: codec.convert(&text, DocumentForm::Pretty),
             functional: text,
         }
+    }
+
+    fn with_anonymous_individuals(lines: &str) -> String {
+        lines
+            .lines()
+            .filter(|line| !line.contains("NamedIndividual"))
+            .flat_map(|line| [line.replace("\"ex:i", "\"_:i"), "\n".to_owned()])
+            .collect()
     }
 
     fn class(text: &mut String, class: usize, classes: usize) {
@@ -102,12 +115,20 @@ impl Corpus {
         self.lines.lines().count() - 1
     }
 
+    pub fn anonymous_axioms(&self) -> usize {
+        self.anonymous.lines().count() - 1
+    }
+
     pub fn functional(&self) -> &str {
         &self.functional
     }
 
     pub fn lines(&self) -> &str {
         &self.lines
+    }
+
+    pub fn anonymous(&self) -> &str {
+        &self.anonymous
     }
 
     pub fn pretty(&self) -> &str {

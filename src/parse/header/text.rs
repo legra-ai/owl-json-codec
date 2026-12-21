@@ -41,7 +41,7 @@ impl HeaderText<'_> {
         let mut outline = Outline::read(&mut cursor)?;
         let Some(version) = outline.value(HeaderMember::Version) else {
             return Err(match outline.fault {
-                Some(fault) if Self::cuts_short(&fault) => fault,
+                Some(fault) if outline.cut_short => fault,
                 _ => Fault::new(start, HeaderFault::MissingVersion),
             });
         };
@@ -88,15 +88,6 @@ impl HeaderText<'_> {
             Fault::new(at, kind)
         })?;
         Ok((header, cursor.position()))
-    }
-
-    /// Whether the fault kept the first pass from seeing the whole object, so
-    /// that a missing member proves nothing.
-    fn cuts_short(fault: &Fault) -> bool {
-        !matches!(
-            fault.kind,
-            ErrorKind::UnexpectedMember(_) | ErrorKind::Graph(_)
-        )
     }
 
     fn version(&self, value: Range<usize>) -> Parsed<()> {
