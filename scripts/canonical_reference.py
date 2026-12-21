@@ -1,26 +1,33 @@
 """Reference implementation of the OWL/JSON canonical form (spec/06-canonical.md).
 
 It follows the text of the specification step by step, without any shortcut, and
-shares no code with the Rust codec. It expects a valid document and is slow on
-purpose: a group of n tied individuals costs up to n! paths.
+shares no code with the Rust codec. It expects a valid document. It does not skip
+interchangeable individuals, so tangled ones can cost a factorial number of tries.
 
-    canonical_reference.py FILE            print the canonical form of FILE
-    canonical_reference.py --check         compare every test vector
-    canonical_reference.py --write         write the expected bytes of the vectors
-    canonical_reference.py --self-test     compare with exhaustive search
+    canonical_reference.py FILE
+
+prints the canonical form of FILE. canonical_vectors.py checks and writes the test
+vectors, and test_canonical_reference.py compares the results with other methods.
 """
 import hashlib
 import itertools
 import json
-import random
+import math
+import re
 import sys
+from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-VECTORS = ROOT / "examples/canonical"
-SUFFIX = ".canonical.owjl"
-# Its number of paths is out of reach on purpose, so no bytes can be given.
-POISON = "poison.owjl"
+# Production Language-Tag of RFC 5646, section 2.1. The regular grandfathered tags
+# match langtag. No variant and no singleton may occur twice (2.2.5 and 2.2.6).
+LANGTAG = re.compile(
+    "(?:[a-z]{2,3}(?:-[a-z]{3}){0,3}|[a-z]{4,8})(?:-[a-z]{4})?(?:-(?:[a-z]{2}|[0-9]{3}))?"
+    "(?P<variants>(?:-(?:[a-z0-9]{5,8}|[0-9][a-z0-9]{3}))*)"
+    "(?P<extensions>(?:-[0-9a-wy-z](?:-[a-z0-9]{2,8})+)*)(?:-x(?:-[a-z0-9]{1,8})+)?")
+PRIVATE_USE = re.compile("x(?:-[a-z0-9]{1,8})+")
+IRREGULAR = set(
+    "en-gb-oed i-ami i-bnn i-default i-enochian i-hak i-klingon i-lux i-mingo i-navajo i-pwn "
+    "i-tao i-tay i-tsu sgn-be-fr sgn-be-nl sgn-ch-de".split())
 RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 XSD = "http://www.w3.org/2001/XMLSchema#"
 RDFS = "http://www.w3.org/2000/01/rdf-schema#"
@@ -38,7 +45,7 @@ CARDINALITIES = {f"{kind}{bound}Cardinality": filler
 
 
 class WorkLimit(Exception):
-    """Error E23: more paths than this program is willing to follow."""
+    """Error E23: more tries than this program is willing to make."""
 
 
 def jcs(value):
@@ -48,6 +55,19 @@ def jcs(value):
 
 def is_label(text):
     return text.startswith("_:")
+
+
+def is_language_tag(tag):
+    """Whether tag is a language tag as spec/03-terms.md defines it."""
+    if not tag.isascii():
+        return False
+    tag = tag.lower()
+    found = LANGTAG.fullmatch(tag)
+    if not found:
+        return tag in IRREGULAR or PRIVATE_USE.fullmatch(tag) is not None
+    variants = found["variants"].split("-")[1:]
+    singletons = re.findall("-([a-z0-9])(?=-)", found["extensions"])
+    return all(len(set(parts)) == len(parts) for parts in (variants, singletons))
 
 
 def as_set(items, minimum, distinct=True):
@@ -97,7 +117,10 @@ class Reader:
             return [lexical]
         if datatype == f"<{RDF}PlainLiteral>" and "@" in lexical:
             text, tag = lexical.rsplit("@", 1)
-            return [text, f"@{tag.lower()}"] if tag else [text]
+            if not tag:
+                return [text]
+            if is_language_tag(tag):
+                return [text, f"@{tag.lower()}"]
         return [lexical, datatype]
 
     def value(self, construct, value):
@@ -133,12 +156,8 @@ class Reader:
         return found
 
 
-def labels_in(node, construct=None):
-    if isinstance(node, dict):
-        return {x for name, value in node.items() for x in labels_in(value, name)}
-    if isinstance(node, list):
-        return set() if construct == "Literal" else {x for item in node for x in labels_in(item)}
-    return {node} if is_label(node) else set()
+def labels_in(node):
+    return set(occurrences(node))
 
 
 def substitute(node, token, construct=None):
@@ -152,6 +171,62 @@ def substitute(node, token, construct=None):
     return token(node) if is_label(node) else node
 
 
+class Token(str):
+    """A token that remembers its label."""
+
+    def __new__(cls, text, label):
+        token = super().__new__(cls, text)
+        token.label = label
+        return token
+
+
+def in_order(node):
+    """The labels behind the tokens, in the order of the canonical JSON."""
+    if isinstance(node, dict):
+        return [x for name in sorted(node) for x in in_order(node[name])]
+    if isinstance(node, list):
+        return [x for item in node for x in in_order(item)]
+    return [node.label] if isinstance(node, Token) else []
+
+
+def in_set(construct, index):
+    """Whether the argument with this index is an element of a set."""
+    return construct in SETS or construct == "annotations" or (
+        construct == "DisjointUnion" and index > 0)
+
+
+def positions(node, construct=None):
+    """The number of tokens in node, and the positions of every label among them.
+
+    Equal elements of a set can stand in any order. For each label on its own, they
+    are put in the order that gives it the least list of positions.
+    """
+    if isinstance(node, Token):
+        return 1, {node.label: [0]}
+    if isinstance(node, dict):
+        runs = [[positions(node[name], name)] for name in sorted(node)]
+    elif isinstance(node, list) and construct != "Literal":
+        equal = itertools.groupby(enumerate(node), key=lambda entry: (
+            jcs(entry[1]) if in_set(construct, entry[0]) else entry[0]))
+        runs = [[positions(item) for _, item in run] for _, run in equal]
+    else:
+        runs = []
+    total, found = 0, {}
+    for run in runs:
+        size = run[0][0]
+        near = {}
+        for _, inside in run:
+            for label, places in inside.items():
+                # The end counts as greater than any position, so {0, 1} is before {0}.
+                near.setdefault(label, []).append([*places, math.inf])
+        for label, elements in near.items():
+            for index, places in enumerate(sorted(elements)):
+                start = total + index * size
+                found.setdefault(label, []).extend(start + place for place in places[:-1])
+        total += size * len(run)
+    return total, found
+
+
 def digest(lines):
     return hashlib.sha256("".join(f"{line}\n" for line in lines).encode()).hexdigest()
 
@@ -163,24 +238,36 @@ def by_bytes(lines):
 class Labelling:
     """Canonical labels for the anonymous individuals of a list of lines."""
 
-    def __init__(self, lines, paths=None):
-        self.paths = paths  # how many more paths may be followed; None is no limit
+    def __init__(self, lines, tries=None):
+        self.tries = tries  # how many more individuals may be tried; None is no limit
         self.mentions = {}
         for line in lines:
             for label in labels_in(line):
                 self.mentions.setdefault(label, []).append(line)
+        self.occurrences = {id(line): Counter(occurrences(line)) for line in lines}
         self.canonical = {}
-        self.first = {x: self.first_degree(x) for x in self.mentions}
+        self.first = self.first_degree(lines)
         self.label_unique()
-        self.label_tied()
+        self.label_tied(lines)
 
-    def first_degree(self, x):
-        return digest(by_bytes(
-            jcs(substitute(line, lambda y: "_:a" if y == x else "_:z"))
-            for line in self.mentions[x]))
+    @staticmethod
+    def views(line, tokens):
+        """How each individual without a token sees the line."""
+        skeleton = substitute(line, lambda y: Token(tokens.get(y, "_:z"), y))
+        whole = digest([jcs(skeleton)])
+        _, found = positions(skeleton)
+        return {x: " ".join([whole, *map(str, places)])
+                for x, places in found.items() if x not in tokens}
+
+    def first_degree(self, lines):
+        seen = {x: [] for x in self.mentions}
+        for line in lines:
+            for x, view in self.views(line, {}).items():
+                seen[x].append(view)
+        return {x: digest(by_bytes(views)) for x, views in seen.items()}
 
     def label(self, x):
-        self.canonical.setdefault(x, f"_:b{len(self.canonical)}")
+        self.canonical[x] = f"_:b{len(self.canonical)}"
 
     def label_unique(self):
         ordered = sorted(self.mentions, key=self.first.get)
@@ -189,72 +276,128 @@ class Labelling:
             if len(group) == 1:
                 self.label(group[0])
 
-    def clusters(self):
-        left = {x for x in self.mentions if x not in self.canonical}
-        while left:
-            cluster, todo = set(), [left.pop()]
-            while todo:
-                x = todo.pop()
-                cluster.add(x)
-                near = {y for line in self.mentions[x] for y in labels_in(line)} & left
-                left -= near
-                todo += near
-            yield cluster
-
-    def label_tied(self):
-        results = []
-        for cluster in self.clusters():
-            least = min(self.first[x] for x in cluster)
-            results.append((least, *min(
-                (self.neighbours(x, {x: "_:t0"}) for x in cluster if self.first[x] == least),
-                key=lambda result: result[0])))
-        for _, _, issued in sorted(results, key=lambda result: result[:2]):
-            for x in issued:
+    def label_tied(self, lines):
+        tied = self.mentions.keys() - self.canonical.keys()
+        empty = {x: [] for x in tied}
+        results = [self.part(members, inside, empty, self.canonical, {}, 0)
+                   for members, inside in parts(tied, lines)]
+        for _, order in sorted(results, key=lambda result: result[0]):
+            for x in order:
                 self.label(x)
 
-    def neighbours(self, x, issued):
-        """The neighbour hash of x, and the temporary labels after it."""
-        def token(marked):
-            def of(y):
-                if y == x:
-                    return "_:a"
-                if y == marked:
-                    return "_:y"
-                return self.canonical.get(y) or issued.get(y) or f"_:h{self.first[y]}"
-            return of
+    def part(self, members, lines, notes, tokens, folded, depth):
+        """The hash of a part, and the order of its individuals.
 
-        data = by_bytes(jcs(substitute(line, token(None))) for line in self.mentions[x])
-        groups = {}
-        for y in {y for line in self.mentions[x] for y in labels_in(line)} - {x}:
-            if y in self.canonical or y in issued:
+        A note is a string with the individuals that it accounts for, in order.
+        For every folded individual, folded has its hash and order.
+        """
+        members, tokens = set(members), dict(tokens)
+        notes = {x: list(notes[x]) for x in members}
+        folded = dict(folded)
+
+        def note(line, x=None):
+            """The digest of the text, and the individuals that were folded into it."""
+            text = substitute(line, lambda y: Token("_:a" if y == x else tokens[y], y))
+            inside = [z for y in in_order(text) if y in folded for z in folded[y][1]]
+            return digest([jcs(text)]), inside
+
+        while True:
+            lines, before = [], lines
+            for line in before:
+                near = self.occurrences[id(line)].keys() & members
+                if not near:
+                    return note(line)
+                if len(near) == 1:
+                    x, = near
+                    notes[x].append(note(line, x))
+                else:
+                    lines.append(line)
+            if len(members) == 1:
+                x, = members
+                return summary(x, notes[x])
+
+            ends = {x for x in members if self.is_end(x, lines)}
+            for x in ends:
+                folded[x] = summary(x, notes[x])
+                tokens[x] = f"_:h{folded[x][0]}"
+            if ends:
+                members -= ends
                 continue
-            shared = [line for line in self.mentions[x] if y in labels_in(line)]
-            related = digest([self.first[y], *by_bytes(
-                jcs(substitute(line, token(y))) for line in shared)])
-            groups.setdefault(related, []).append(y)
-        for related in sorted(groups):
-            path, issued = min(
-                (self.path(order, issued) for order in itertools.permutations(groups[related])),
-                key=lambda result: result[0])
-            data += [related, path]
-        return digest(data), issued
 
-    def path(self, order, issued):
-        if self.paths is not None:
-            self.paths -= 1
-            if self.paths < 0:
+            hanging = leaves(members, lines)
+            for y, leaf, near in hanging:
+                found, order = self.part(leaf, near, notes, {**tokens, y: f"_:p{depth}"},
+                                         folded, depth + 1)
+                notes[y].append((f"+{found}", order))
+                members -= leaf
+                lines = [line for line in lines if line not in near]
+            if hanging:
+                continue
+
+            looks = {}
+            seen = {x: [string for string, _ in notes[x]] for x in members}
+            for line in lines:
+                for x, view in self.views(line, tokens).items():
+                    seen[x].append(view)
+            for x, strings in seen.items():
+                looks.setdefault(digest(by_bytes(strings)), []).append(x)
+            _, _, candidates = min((len(group), look, group) for look, group in looks.items())
+            return min((self.fixed(x, members, lines, notes, tokens, folded, depth)
+                        for x in candidates),
+                       key=lambda result: result[0])
+
+    def fixed(self, x, members, lines, notes, tokens, folded, depth):
+        """The hash and order of a part when x is fixed."""
+        if self.tries is not None:
+            self.tries -= 1
+            if self.tries < 0:
                 raise WorkLimit
-        issued = dict(issued)
-        path, new = "", []
-        for y in order:
-            if y not in issued:
-                issued[y] = f"_:t{len(issued)}"
-                new.append(y)
-            path += issued[y]
-        for y in new:
-            found, issued = self.neighbours(y, issued)
-            path += f"{issued[y]}<{found}>"
-        return path, issued
+        found = list(notes[x])
+        for rest, inside in parts(members - {x}, lines):
+            result, order = self.part(rest, inside, notes, {**tokens, x: f"_:p{depth}"},
+                                      folded, depth + 1)
+            found.append((f"+{result}", order))
+        return summary(x, found)
+
+    def is_end(self, x, lines):
+        near = [found[x] for line in lines if x in (found := self.occurrences[id(line)])]
+        return near == [1]
+
+
+def occurrences(node, construct=None):
+    """The label at every place, in any order."""
+    if isinstance(node, dict):
+        return [x for name, value in node.items() for x in occurrences(value, name)]
+    if isinstance(node, list):
+        return [] if construct == "Literal" else [x for item in node for x in occurrences(item)]
+    return [node] if is_label(node) else []
+
+
+def summary(x, notes):
+    """The hash of an individual with everything that its notes account for."""
+    notes = sorted(notes, key=lambda note: note[0].encode())
+    return digest(string for string, _ in notes), [x, *(y for _, order in notes for y in order)]
+
+
+def parts(members, lines):
+    """Divide members by the lines that connect them. Each part has its lines."""
+    left = set(members)
+    near = [(line, labels_in(line) & left) for line in lines]
+    while left:
+        part, todo = set(), {next(iter(left))}
+        while todo:
+            part |= todo
+            todo = {y for _, found in near if found & todo for y in found} - part
+        left -= part
+        yield part, [line for line, found in near if found & part]
+
+
+def leaves(members, lines):
+    """The leaf parts with their cut individuals; only the single ones if there are any."""
+    divided = {y: list(parts(members - {y}, lines)) for y in members}
+    cuts = {y for y, found in divided.items() if len(found) > 1}
+    found = [(y, part, near) for y in cuts for part, near in divided[y] if not part & cuts]
+    return [leaf for leaf in found if len(leaf[1]) == 1] or found
 
 
 def parse(text):
@@ -271,133 +414,12 @@ def render(header, axioms, names):
                    [jcs(substitute(header, names.__getitem__)), *by_bytes(lines)])
 
 
-def canonical(text, paths=None):
+def canonical(text, tries=None):
     header, axioms = parse(text)
-    return render(header, axioms, Labelling([header, *axioms], paths).canonical)
-
-
-def relabelled(text, seed):
-    """The same ontology with other labels and another order of lines."""
-    choice = random.Random(seed)
-    header, *axioms = [json.loads(line) for line in text.rstrip("\n").split("\n")]
-    old = sorted({x for line in [header, *axioms] for x in labels_in(line)})
-    new = [f"_:n{i}" for i in range(len(old))]
-    choice.shuffle(new)
-    names = dict(zip(old, new))
-
-    def rename(node, construct=None):
-        if isinstance(node, dict):
-            return {name: rename(value, name) for name, value in node.items()}
-        if isinstance(node, list):
-            if construct == "Literal":
-                return node
-            items = [rename(item) for item in node]
-            if construct in SETS or construct == "annotations":
-                choice.shuffle(items)
-            return items
-        return names.get(node, node)
-
-    lines = [rename(line) for line in axioms]
-    choice.shuffle(lines)
-    return "".join(json.dumps(line) + "\n" for line in [rename(header), *lines])
-
-
-def exhaustive(text):
-    """A canonical form by brute force: the least text over all numberings."""
-    header, axioms = parse(text)
-    old = sorted({x for line in [header, *axioms] for x in labels_in(line)})
-    return min(render(header, axioms, dict(zip(old, (f"_:b{i}" for i in order))))
-               for order in itertools.permutations(range(len(old))))
-
-
-def random_document(choice):
-    names = [f"_:x{i}" for i in range(choice.randint(2, 5))]
-
-    def pick(count):
-        return [choice.choice(names) for _ in range(count)]
-
-    def annotation(depth):
-        node = {"Annotation": ["<e:q>", *pick(1)]}
-        if depth and choice.random() < 0.5:
-            node["annotations"] = [annotation(depth - 1) for _ in range(choice.randint(1, 2))]
-        return node
-
-    def axiom():
-        node = choice.choice([
-            lambda: {"ObjectPropertyAssertion": ["<e:p>", *pick(2)]},
-            lambda: {"ObjectPropertyAssertion": ["<e:p>", *pick(2)]},
-            lambda: {"DifferentIndividuals": pick(3)},
-            lambda: {"ClassAssertion": [{"ObjectOneOf": pick(2)}, *pick(1)]},
-            lambda: {"SubClassOf": [{"ObjectUnionOf": [{"ObjectOneOf": pick(2)},
-                                                       {"ObjectOneOf": pick(2)}]}, "<e:C>"]},
-        ])()
-        if choice.random() < 0.2:
-            node["annotations"] = [annotation(1)]
-        if choice.random() < 0.2:
-            node["graph"] = "<e:g>"
-        return node
-
-    header = {"owlJson": "1", "extensions": ["graph"]}
-    if choice.random() < 0.2:
-        header["annotations"] = [annotation(1)]
-    lines = [header, *(axiom() for _ in range(choice.randint(1, 6)))]
-    return "".join(json.dumps(line) + "\n" for line in lines)
-
-
-def self_test(rounds=1500):
-    """Equal bytes exactly when exhaustive search finds the same ontology."""
-    forms = {}
-    for seed in range(rounds):
-        text = random_document(random.Random(seed))
-        found = canonical(text)
-        assert canonical(relabelled(text, seed)) == found, f"seed {seed}: labels matter\n{text}"
-        assert canonical(found) == found, f"seed {seed}: not its own canonical form\n{text}"
-        least = exhaustive(text)
-        assert forms.setdefault(least, found) == found, f"seed {seed}: two forms\n{text}"
-        assert exhaustive(found) == least, f"seed {seed}: another ontology\n{text}"
-    assert len(set(forms.values())) == len(forms), "two ontologies share a form"
-    print(f"{rounds} random documents, {len(forms)} different ontologies")
-
-
-def vectors():
-    return [path for path in sorted(VECTORS.glob("*.owjl")) if not path.name.endswith(SUFFIX)]
-
-
-def check():
-    for path in vectors():
-        text = path.read_text(encoding="utf-8")
-        if path.name == POISON:
-            try:
-                canonical(text, paths=20_000)
-            except WorkLimit:
-                print("E23      ", path.name)
-                continue
-            sys.exit(f"{path.name}: expected more paths than the limit")
-        expected = path.with_name(path.stem + SUFFIX).read_text(encoding="utf-8")
-        for seed in range(3):
-            if canonical(relabelled(text, seed)) != expected:
-                sys.exit(f"{path.name}: differs from its expected bytes")
-        if canonical(text) != expected or canonical(expected) != expected:
-            sys.exit(f"{path.name}: differs from its expected bytes")
-        print("canonical", path.name)
-
-
-def write():
-    for path in vectors():
-        if path.name != POISON:
-            found = canonical(path.read_text(encoding="utf-8"))
-            path.with_name(path.stem + SUFFIX).write_text(found, encoding="utf-8")
-
-
-def main(arguments):
-    commands = {"--check": check, "--write": write, "--self-test": self_test}
-    if len(arguments) != 1:
-        sys.exit(__doc__)
-    if arguments[0] in commands:
-        commands[arguments[0]]()
-    else:
-        sys.stdout.write(canonical(Path(arguments[0]).read_text(encoding="utf-8")))
+    return render(header, axioms, Labelling([header, *axioms], tries).canonical)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    sys.stdout.write(canonical(Path(sys.argv[1]).read_text(encoding="utf-8")))

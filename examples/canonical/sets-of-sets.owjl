@@ -1,0 +1,3 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"DisjointClasses":[{"ObjectOneOf":["_:a","_:b"]},{"ObjectOneOf":["_:a","_:c"]},{"ObjectOneOf":["_:d","_:e"]},{"ObjectOneOf":["_:f","_:g"]}]}
+{"DisjointClasses":[{"ObjectOneOf":["_:p","_:q"]},{"ObjectUnionOf":[{"ObjectOneOf":["_:p","_:r"]},{"ObjectOneOf":["_:r","_:q"]}]},{"ObjectUnionOf":[{"ObjectOneOf":["_:s","_:t"]},{"ObjectOneOf":["_:s","_:t","_:u"]}]}]}

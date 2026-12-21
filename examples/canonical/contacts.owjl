@@ -1,0 +1,37 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c0"]}
+{"ObjectPropertyAssertion":[":address","_:c0","_:a0"]}
+{"DataPropertyAssertion":[":city","_:a0",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c1"]}
+{"ObjectPropertyAssertion":[":address","_:c1","_:a1"]}
+{"DataPropertyAssertion":[":city","_:a1",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c2"]}
+{"ObjectPropertyAssertion":[":address","_:c2","_:a2"]}
+{"DataPropertyAssertion":[":city","_:a2",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c3"]}
+{"ObjectPropertyAssertion":[":address","_:c3","_:a3"]}
+{"DataPropertyAssertion":[":city","_:a3",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c4"]}
+{"ObjectPropertyAssertion":[":address","_:c4","_:a4"]}
+{"DataPropertyAssertion":[":city","_:a4",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c5"]}
+{"ObjectPropertyAssertion":[":address","_:c5","_:a5"]}
+{"DataPropertyAssertion":[":city","_:a5",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c6"]}
+{"ObjectPropertyAssertion":[":address","_:c6","_:a6"]}
+{"DataPropertyAssertion":[":city","_:a6",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c7"]}
+{"ObjectPropertyAssertion":[":address","_:c7","_:a7"]}
+{"DataPropertyAssertion":[":city","_:a7",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c8"]}
+{"ObjectPropertyAssertion":[":address","_:c8","_:a8"]}
+{"DataPropertyAssertion":[":city","_:a8",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c9"]}
+{"ObjectPropertyAssertion":[":address","_:c9","_:a9"]}
+{"DataPropertyAssertion":[":city","_:a9",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c10"]}
+{"ObjectPropertyAssertion":[":address","_:c10","_:a10"]}
+{"DataPropertyAssertion":[":city","_:a10",{"Literal":["City 0"]}]}
+{"ObjectPropertyAssertion":[":knows","_:ann","_:c11"]}
+{"ObjectPropertyAssertion":[":address","_:c11","_:a11"]}
+{"DataPropertyAssertion":[":city","_:a11",{"Literal":["City 0"]}]}

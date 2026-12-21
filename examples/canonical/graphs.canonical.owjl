@@ -1,8 +1,8 @@
 {"extensions":["graph"],"owlJson":"1"}
 {"ClassAssertion":["<http://example.org/family#Person>","_:b0"],"graph":"<urn:g:2>"}
-{"ClassAssertion":["<http://example.org/family#Person>","_:b0"],"graph":"<urn:g:3>"}
 {"ClassAssertion":["<http://example.org/family#Person>","_:b1"],"graph":"<urn:g:2>"}
+{"ClassAssertion":["<http://example.org/family#Person>","_:b1"],"graph":"<urn:g:3>"}
 {"ClassAssertion":["<http://example.org/family#Person>","_:b2"]}
 {"ClassAssertion":["<http://example.org/family#Person>","_:b3"]}
-{"ObjectPropertyAssertion":["<http://example.org/family#knows>","_:b2","_:b0"],"graph":"<urn:g:1>"}
-{"ObjectPropertyAssertion":["<http://example.org/family#knows>","_:b3","_:b1"],"graph":"<urn:g:1>"}
+{"ObjectPropertyAssertion":["<http://example.org/family#knows>","_:b2","_:b1"],"graph":"<urn:g:1>"}
+{"ObjectPropertyAssertion":["<http://example.org/family#knows>","_:b3","_:b0"],"graph":"<urn:g:1>"}

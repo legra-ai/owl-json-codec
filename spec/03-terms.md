@@ -132,8 +132,12 @@ one to three strings, because everything after the first is optional:
    exactly as written: `"007"^^xsd:integer` and `"7"^^xsd:integer` are different
    literals, as they are structurally.
 2. The optional second item is either a **datatype**, as an IRI reference, or a
-   **language tag** in [BCP 47](https://www.rfc-editor.org/info/bcp47) syntax
-   with `@` in front. When it is absent, the datatype is `xsd:string`.
+   **language tag** with `@` in front. When it is absent, the datatype is
+   `xsd:string`. A language tag is a string that matches the production
+   `Language-Tag` of [RFC 5646, §2.1](https://www.rfc-editor.org/rfc/rfc5646#section-2.1),
+   without regard to case, and that repeats no variant subtag (§2.2.5) and no
+   extension singleton (§2.2.6). That can be decided without the registry of
+   subtags: `@en-qq` is allowed although `qq` is no registered region.
 3. The optional third item is the
    [RDF 1.2 base direction](https://www.w3.org/TR/rdf12-concepts/#dfn-base-direction),
    `"ltr"` or `"rtl"`. It is allowed only after a language tag.

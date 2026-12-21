@@ -1,0 +1,23 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"DataPropertyAssertion":[":note",":n00",{"Literal":["a","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n01",{"Literal":["a@","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n02",{"Literal":["a@en","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n03",{"Literal":["a@EN-us","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n04",{"Literal":["a@b@de-CH","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n05",{"Literal":["a@not a tag","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n06",{"Literal":["a@e1","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n07",{"Literal":["a@123","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n08",{"Literal":["a@en-","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n09",{"Literal":["a@x","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n10",{"Literal":["a@x-a","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n11",{"Literal":["a@en-a","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n12",{"Literal":["a@a-b-c","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n13",{"Literal":["a@en-1a-1a","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n14",{"Literal":["a@i-klingon","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n15",{"Literal":["a@en-GB-oed","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n16",{"Literal":["a@en-abcdefghi","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n17",{"Literal":["a@de-1901-1901","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n18",{"Literal":["a@en-a-bb-a-cc","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n19",{"Literal":["a@zh-cmn-Hans-CN-1996-u-co-x-1","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n20",{"Literal":["a@en_US","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n21",{"Literal":["a@é","rdf:PlainLiteral"]}]}
