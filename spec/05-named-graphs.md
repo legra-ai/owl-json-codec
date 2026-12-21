@@ -25,10 +25,12 @@ legra-owl-3. Plain OWL 2 processing is unaffected.
 - A `graph` member in a document whose header does not declare the
   extension is an error (`E20`), whatever kind of reader reads it.
 
-Declaring the extension in the header lets a reader fail on line 1,
-before it has consumed any axioms. A document that declares the extension
-but contains no `graph` member is valid. It reads exactly like the same
-document without the declaration.
+Declaring the extension in the header lets a reader fail on line 1, before it
+has consumed any axioms. A document that declares the extension but contains no
+`graph` member is valid. For a graph-aware reader it has the same axioms as the
+document without the declaration. It is still another document: an OWL 2 reader
+rejects it by default, and its canonical form keeps the `extensions` member and
+therefore has other bytes.
 
 ```json
 {"owlJson":"1","extensions":["graph"],"prefixes":{"":"http://example.org/people#"},"ontology":"<http://example.org/people>"}
@@ -44,14 +46,16 @@ document without the declaration.
 document whose header declares the `graph` extension. It does so on the
 header line, with error `E21`. This is the default.
 
-**Explicit flattening (opt-in).** An OWL 2 reader MAY offer an explicit
-option, such as a `flatten_graphs` read option or a `--flatten-graphs`
-command-line flag. With it, the reader accepts the extension, drops every
-`graph` member, and loads the union of all graphs as one ontology. A reader
-that flattens MUST report a typed notice (`N01`, "named graphs flattened")
-that states it did so. The notice also reports the number of distinct graphs
-that were merged. Flattening is never the default, and it never happens
-without the notice.
+**Explicit flattening (opt-in).** An OWL 2 reader MAY offer an explicit option,
+such as a `flatten_graphs` read option or a `--flatten-graphs` command-line
+flag. With it, the reader accepts the extension, drops every `graph` member,
+and loads the union of all graphs as one ontology. A reader that flattens MUST
+report a typed notice (`N01`, "named graphs flattened") that states it did so.
+The notice also reports the number of distinct graphs that were merged. The
+default graph counts as one of them when it holds at least one axiom. The
+notice is given for every document that declares the extension, also when no
+axiom has a `graph` member, and never for other documents. Flattening is never
+the default, and it never happens without the notice.
 
 **Graph-aware readers** (legra-owl-3) preserve the member, and tag each axiom
 they report with its graph IRI, or with the default graph when it has none.

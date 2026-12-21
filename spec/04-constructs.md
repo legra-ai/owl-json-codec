@@ -32,7 +32,7 @@ without a construct key.
 Arrays preserve order and repetition as written, also where the structural
 specification defines a set. Only the *canonical form* sorts them. `null`,
 `true`, `false` and JSON numbers do not occur anywhere in a document (error
-`E09`).
+`E09`, or `E13` for a number in the place of a cardinality).
 
 ### The construct key comes first
 
@@ -53,6 +53,7 @@ own errors:
 | No construct key, or a member before it | `E07` | `{"annotations": […], "SubClassOf": […]}` |
 | The first member is not a known construct name, or the construct is not allowed in this position | `E06` | `{"SubClassof": […]}` |
 | A second construct key | `E18` | `{"SubClassOf": […], "EquivalentClasses": […]}` |
+| The same construct key again | `E04` | `{"SubClassOf": […], "SubClassOf": […]}` |
 | Any other member after the construct key | `E05` | `{"SubClassOf": […], "comment": "x"}` |
 
 A missing key and a late key share one error on purpose: a streaming reader
@@ -241,7 +242,10 @@ arity is a question for a validator, not for the reader.
 
 Literals take this form wherever they occur: in annotations, facets,
 `DataOneOf`, `DataHasValue` and data property assertions. They occur nowhere
-else (error `E06`) and take no `annotations` or `graph` (error `E05`).
+else (error `E06`) and take no `annotations` or `graph` (error `E05`). `graph`
+on any other expression, or on an `Annotation`, is error `E20`. A literal is a
+value and could never be in a graph, so there it is an unknown member like any
+other.
 
 ## Annotations
 

@@ -9,7 +9,7 @@ OWL/JSON is a JSON serialization of the
 [OWL 2 Structural Specification](https://www.w3.org/TR/owl2-syntax/). Each
 structural construct becomes one JSON object, with the construct
 name as its key and the arguments in Functional-Style Syntax order, as in
-`{"SubClassOf": [":Father", ":Man"]}`. The canonical form is JSON
+`{"SubClassOf": [":Father", ":Man"]}`. The line form is JSON
 Lines: a header line, then one axiom per line.
 
 This repository holds the specification and its implementation, a Rust crate
@@ -55,8 +55,8 @@ not load the imported documents.
 
 | Item | Value |
 | --- | --- |
-| Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (canonical line form) |
-| File extensions | `.owj` (pretty form), `.owjl` (canonical line form) |
+| Media types | `application/owl+json` (pretty form), `application/owl+jsonl` (line form) |
+| File extensions | `.owj` (pretty form), `.owjl` (line form) |
 | Format version | `1` (Editor's Draft) |
 
 ## Memory

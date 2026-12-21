@@ -1,0 +1,6 @@
+{"owlJson":"1"}
+{"ClassAssertion":[{"ObjectOneOf":["_:b5","_:b6"]},"_:b1"]}
+{"DifferentIndividuals":["_:b1","_:b3","_:b4"]}
+{"DifferentIndividuals":["_:b2","_:b3","_:b5"]}
+{"DifferentIndividuals":["_:b2","_:b4","_:b6"]}
+{"SameIndividual":["_:b0","_:b0"]}

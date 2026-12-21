@@ -1,0 +1,4 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"ClassAssertion":[":Person","_:x"]}
+{"ClassAssertion":[":Person","_:y"]}
+{"SameIndividual":["_:w","_:v"]}

@@ -1,0 +1,108 @@
+---
+title: Canonical examples
+nav_order: 3
+---
+
+# Canonical examples
+
+Each document is followed by its canonical form, byte for byte. They are the test vectors for the
+labels of anonymous individuals; the
+[specification](https://legra-ai.github.io/owl-json-codec/spec/owl-json/) defines the
+method in its section *Canonical form*. The files are in `examples/canonical/`, and
+`scripts/canonical_reference.py` generates the canonical forms.
+
+## neighbours
+
+Two parents that differ only through the names of their children.
+
+    {% include-markdown "examples/canonical/neighbours.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/neighbours.canonical.owjl" %}
+
+## chain
+
+Two chains that differ only in the name at their end, four steps away from their start.
+
+    {% include-markdown "examples/canonical/chain.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/chain.canonical.owjl" %}
+
+## cycle-of-six
+
+Six people who know each other in one cycle. Every one of them has the same first-degree hash.
+
+    {% include-markdown "examples/canonical/cycle-of-six.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/cycle-of-six.canonical.owjl" %}
+
+## two-cycles-of-three
+
+Two cycles of three. The first-degree hashes equal those of the cycle of six, but the ontology is another one.
+
+    {% include-markdown "examples/canonical/two-cycles-of-three.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/two-cycles-of-three.canonical.owjl" %}
+
+## twins
+
+Two people of whom nothing else is known, and two names for one individual. Either choice gives the same bytes.
+
+    {% include-markdown "examples/canonical/twins.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/twins.canonical.owjl" %}
+
+## sets
+
+Axioms with three individuals, individuals in a nested expression, and an axiom that names one individual twice.
+
+    {% include-markdown "examples/canonical/sets.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/sets.canonical.owjl" %}
+
+## annotations
+
+Individuals in nested annotations and in the annotations of the header.
+
+    {% include-markdown "examples/canonical/annotations.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/annotations.canonical.owjl" %}
+
+## graphs
+
+Two pairs of people that differ only through the graph of one axiom.
+
+    {% include-markdown "examples/canonical/graphs.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/graphs.canonical.owjl" %}
+
+## petersen
+
+Ten individuals that differ in pairs as the edges of the Petersen graph. All of them are alike, and many orders must be tried.
+
+    {% include-markdown "examples/canonical/petersen.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/petersen.canonical.owjl" %}
+
+## poison
+
+Two people who each know twelve others, each of whom knows one more. The method has to compare 12! orders. A writer gives the canonical form or error `E23`, so no expected bytes are given.
+
+    {% include-markdown "examples/canonical/poison.owjl" %}

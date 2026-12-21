@@ -1,0 +1,8 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"},"extensions":["graph"]}
+{"ClassAssertion":[":Person","_:x"]}
+{"ClassAssertion":[":Person","_:y"]}
+{"ObjectPropertyAssertion":[":knows","_:x","_:u"],"graph":"<urn:g:1>"}
+{"ObjectPropertyAssertion":[":knows","_:y","_:v"],"graph":"<urn:g:1>"}
+{"ClassAssertion":[":Person","_:u"],"graph":"<urn:g:2>"}
+{"ClassAssertion":[":Person","_:v"],"graph":"<urn:g:2>"}
+{"ClassAssertion":[":Person","_:v"],"graph":"<urn:g:3>"}

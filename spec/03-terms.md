@@ -100,7 +100,11 @@ never an IRI reference, because `_` is not a valid `PN_PREFIX`.
 - **Scope.** As in the structural specification, §5.6.2, the scope of a node
   label is the ontology document. Within one document, equal labels denote the
   same anonymous individual, whatever lines they occur on. The same label in
-  two documents denotes two different individuals.
+  two documents denotes two different individuals. The header belongs to the
+  document, and so do the axioms of every graph: a label in an ontology
+  annotation, in the default graph and in a named graph denotes one individual.
+- A writer that is given individuals of several scopes MUST NOT write them under
+  one label. It fails, or gives them different labels.
 - A reader that merges documents, for example to follow imports, MUST keep
   labels from different documents apart. It does this by pairing each label
   with a document scope, as the `owl-functional-codec` reader does with
@@ -162,9 +166,11 @@ position is always an IRI reference, an anonymous individual or a cardinality.
 
 ## Cardinalities
 
-A cardinality (the first argument of the six cardinality restrictions) is a JSON **string** of ASCII decimal digits with no leading
-zeros: `"0"`, `"1"`, `"18446744073709551616"`. JSON numbers are not allowed
-(error `E13`). The structural specification allows any non-negative integer,
-and many JSON implementations read numbers as IEEE 754 doubles, which cannot
-represent large integers exactly. A string also gives cardinalities a single
-canonical spelling.
+A cardinality (the first argument of the six cardinality restrictions) is a
+JSON **string** of ASCII decimal digits with no leading zeros: `"0"`, `"1"`,
+`"18446744073709551616"`. A JSON number in this position is error `E13`, not
+the general `E09`, because the value is a cardinality in the wrong notation.
+`null`, `true` and `false` are `E09` here as well. The structural specification
+allows any non-negative integer, and many JSON implementations read numbers as
+IEEE 754 doubles, which cannot represent large integers exactly. A string also
+gives cardinalities a single canonical spelling.

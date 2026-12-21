@@ -124,6 +124,12 @@ its IRI (see *Import entries*):
 The named-graph example [examples/graph-extension.owjl](https://legra-ai.github.io/owl-json-codec/docs/examples/#named-graphs)
 is shown in *Named-graph extension*.
 
+## Canonical forms
+
+The pairs in [examples/canonical/](https://legra-ai.github.io/owl-json-codec/docs/canonical-examples/)
+are a document and its canonical form. They are the test vectors of
+*Labelling anonymous individuals*.
+
 ## Invalid documents
 
 Each file in [examples/invalid/](https://legra-ai.github.io/owl-json-codec/docs/invalid-examples/) must be rejected. The
