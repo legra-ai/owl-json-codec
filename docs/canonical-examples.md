@@ -5,8 +5,8 @@ nav_order: 3
 
 # Canonical examples
 
-Each document is followed by its canonical form, byte for byte. They are the test vectors for the
-labels of anonymous individuals; the
+Each document is followed by its canonical form, byte for byte. Most of them are test
+vectors for the labels of anonymous individuals; the
 [specification](https://legra-ai.github.io/owl-json-codec/spec/owl-json/) defines the
 method in its section *Canonical form*. The files are in `examples/canonical/`, and
 `scripts/canonical_reference.py` generates the canonical forms.
@@ -111,6 +111,16 @@ Canonical form:
 
     {% include-markdown "examples/canonical/sets.canonical.owjl" %}
 
+## sets-of-sets
+
+Sets inside sets that look alike as long as nobody has a label. Only who occurs in which of them tells the individuals apart.
+
+    {% include-markdown "examples/canonical/sets-of-sets.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/sets-of-sets.canonical.owjl" %}
+
 ## annotations
 
 Individuals in nested annotations and in the annotations of the header.
@@ -140,6 +150,16 @@ Ten individuals that differ in pairs as the edges of the Petersen graph. All of 
 Canonical form:
 
     {% include-markdown "examples/canonical/petersen.canonical.owjl" %}
+
+## plain-literals
+
+Values of `rdf:PlainLiteral` with and without a language tag. What follows the last `@` is often no language tag, and then the literal stays as it is.
+
+    {% include-markdown "examples/canonical/plain-literals.owjl" %}
+
+Canonical form:
+
+    {% include-markdown "examples/canonical/plain-literals.canonical.owjl" %}
 
 ## poison
 

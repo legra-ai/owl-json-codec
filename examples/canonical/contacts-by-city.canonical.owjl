@@ -1,16 +1,16 @@
 {"owlJson":"1"}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b10",{"Literal":["City 2"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b12",{"Literal":["City 2"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b14",{"Literal":["City 2"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b16",{"Literal":["City 2"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b18",{"Literal":["City 0"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b2",{"Literal":["City 1"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b20",{"Literal":["City 0"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b22",{"Literal":["City 0"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b24",{"Literal":["City 0"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b4",{"Literal":["City 1"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b6",{"Literal":["City 1"]}]}
-{"DataPropertyAssertion":["<http://example.org/family#city>","_:b8",{"Literal":["City 1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b10",{"Literal":["City 1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b12",{"Literal":["City 1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b14",{"Literal":["City 1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b16",{"Literal":["City 1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b18",{"Literal":["City 2"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b2",{"Literal":["City 0"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b20",{"Literal":["City 2"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b22",{"Literal":["City 2"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b24",{"Literal":["City 2"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b4",{"Literal":["City 0"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b6",{"Literal":["City 0"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#city>","_:b8",{"Literal":["City 0"]}]}
 {"ObjectPropertyAssertion":["<http://example.org/family#address>","_:b1","_:b2"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#address>","_:b11","_:b12"]}
 {"ObjectPropertyAssertion":["<http://example.org/family#address>","_:b13","_:b14"]}

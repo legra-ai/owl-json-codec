@@ -1,0 +1,23 @@
+{"owlJson":"1"}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n00>",{"Literal":["a","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n01>",{"Literal":["a"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n02>",{"Literal":["a","@en"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n03>",{"Literal":["a","@en-us"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n04>",{"Literal":["a@b","@de-ch"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n05>",{"Literal":["a@not a tag","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n06>",{"Literal":["a@e1","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n07>",{"Literal":["a@123","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n08>",{"Literal":["a@en-","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n09>",{"Literal":["a@x","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n10>",{"Literal":["a","@x-a"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n11>",{"Literal":["a@en-a","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n12>",{"Literal":["a@a-b-c","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n13>",{"Literal":["a@en-1a-1a","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n14>",{"Literal":["a","@i-klingon"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n15>",{"Literal":["a","@en-gb-oed"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n16>",{"Literal":["a@en-abcdefghi","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n17>",{"Literal":["a@de-1901-1901","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n18>",{"Literal":["a@en-a-bb-a-cc","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n19>",{"Literal":["a","@zh-cmn-hans-cn-1996-u-co-x-1"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n20>",{"Literal":["a@en_US","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}
+{"DataPropertyAssertion":["<http://example.org/family#note>","<http://example.org/family#n21>",{"Literal":["a@é","<http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral>"]}]}

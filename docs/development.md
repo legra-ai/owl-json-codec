@@ -34,16 +34,19 @@ datasets.
 
 ## Checks
 
-CI runs five scripts besides the Rust checks:
+CI runs six scripts besides the Rust checks:
 
 - `scripts/test_spec_artifacts.py` validates every example against the
   schemas. It checks that every invalid example is rejected, that JCS order
   puts the construct key first, and that the pretty Primer document is
   equivalent to its line form. It needs `jsonschema` 4.18 or later.
-- `scripts/canonical_reference.py` computes the canonical form as the
-  specification describes it, independently of the Rust crate. `--check` compares
-  every test vector, `--write` generates the expected bytes, and `--self-test`
-  compares random documents with an exhaustive search.
+- `scripts/canonical_vectors.py --check` compares every test vector of the canonical
+  form with `scripts/canonical_reference.py`, which computes it as the
+  specification describes, independently of the Rust crate. `--write` generates the
+  expected bytes.
+- `scripts/test_canonical_reference.py` compares that script with an exhaustive
+  search on random documents, counts the canonical forms of all small graphs, and
+  tries pairs of networks that are hard to tell apart. It takes less than a minute.
 - `scripts/test_documentation.py` checks that the documentation shows every
   example file and that no page links to a file of this repository on GitHub.
 - `scripts/test_grapharch_pages.py` checks the GitHub Pages publication
@@ -54,8 +57,8 @@ CI runs five scripts besides the Rust checks:
 ```sh
 python3 -m pip install --user 'jsonschema>=4.18,<5'
 python3 scripts/test_spec_artifacts.py
-python3 scripts/canonical_reference.py --check
-python3 scripts/canonical_reference.py --self-test
+python3 scripts/canonical_vectors.py --check
+python3 scripts/test_canonical_reference.py
 python3 scripts/test_documentation.py
 python3 scripts/test_grapharch_pages.py
 python3 scripts/test_package.py
