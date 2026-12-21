@@ -438,10 +438,11 @@ Everything but rule 5 takes little time.
   more than one way, or one line holds them in several places. Every candidate
   costs the work for the whole tangle, so a ring of *n* takes a time proportional
   to *n*². So do two axioms that name the same *n* individuals, even when a writer
-  notices that all of them can be exchanged. When a tangle stays tangled after one
-  individual is fixed, the numbers of candidates multiply, up to a factorial.
-  Separate tangles, also those that only share an individual, add up and do not
-  multiply.
+  notices that all of them can be exchanged. A ring whose links are all sets
+  inside one axiom takes *n*³, because fixing one individual does not divide that
+  line. When a tangle stays tangled after one individual is fixed, the numbers of
+  candidates multiply, up to a factorial. Separate tangles, also those that only
+  share an individual, add up and do not multiply.
 
 Such inputs are rare, but an attacker can construct them; RDFC-1.0 [calls them
 poison](https://www.w3.org/TR/rdf-canon/#dataset-poisoning).
