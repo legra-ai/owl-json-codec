@@ -193,7 +193,8 @@ for name, value in OLD_HEADER_NAMES.items():
            f"pretty document accepts {name}")
 
 used = set()
-for path in sorted((ROOT / "examples").glob("*.owj*")):
+examples = [*(ROOT / "examples").glob("*.owj*"), *(ROOT / "examples/canonical").glob("*.owj*")]
+for path in sorted(examples):
     expect(path.suffix in (".owj", ".owjl"), f"{path.name}: unknown extension")
     if path.suffix == ".owj":
         document = load_unique(path.read_text(encoding="utf-8"))

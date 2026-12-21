@@ -1,0 +1,11 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"ObjectPropertyAssertion":[":hasChild","_:x1","_:x2"]}
+{"ObjectPropertyAssertion":[":hasChild","_:x2","_:x3"]}
+{"ObjectPropertyAssertion":[":hasChild","_:x3","_:x4"]}
+{"ObjectPropertyAssertion":[":hasChild","_:x4","_:x5"]}
+{"ObjectPropertyAssertion":[":hasChild","_:y1","_:y2"]}
+{"ObjectPropertyAssertion":[":hasChild","_:y2","_:y3"]}
+{"ObjectPropertyAssertion":[":hasChild","_:y3","_:y4"]}
+{"ObjectPropertyAssertion":[":hasChild","_:y4","_:y5"]}
+{"DataPropertyAssertion":[":name","_:x5",{"Literal":["Ann"]}]}
+{"DataPropertyAssertion":[":name","_:y5",{"Literal":["Bob"]}]}

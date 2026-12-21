@@ -29,7 +29,7 @@ across editorial revisions of this specification.
 | `E20` | A `graph` member in a document whose header does not declare the `graph` extension, or a `graph` member outside an axiom object. |
 | `E21` | An OWL 2 reader, not asked to flatten, reads a header that declares the `graph` extension. |
 | `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal with a base direction, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
-| `E23` | Canonical writer: the canonical labelling of anonymous individuals is ambiguous. |
+| `E23` | Canonical writer: labelling the anonymous individuals exceeded the writer's limit on work or memory. The document is valid (see *Limits on work*). |
 | `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, or number of prefixes. Readers MUST bound all of these, and the limits SHOULD be configurable. |
 | `E25` | `DataOneOf` or `DatatypeRestriction` in a data range whose arity is two or more. |
 | `E26` | An import entry is neither a string nor an array of an import IRI and at least one location, or a location is not a URL reference. Examples are `[]`, an array with only the import IRI, and a location in angle brackets. |

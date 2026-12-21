@@ -1,0 +1,7 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"ObjectPropertyAssertion":[":knows","_:p0","_:p1"]}
+{"ObjectPropertyAssertion":[":knows","_:p1","_:p2"]}
+{"ObjectPropertyAssertion":[":knows","_:p2","_:p3"]}
+{"ObjectPropertyAssertion":[":knows","_:p3","_:p4"]}
+{"ObjectPropertyAssertion":[":knows","_:p4","_:p5"]}
+{"ObjectPropertyAssertion":[":knows","_:p5","_:p0"]}

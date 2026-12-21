@@ -1,0 +1,6 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"DifferentIndividuals":["_:a","_:b","_:c"]}
+{"DifferentIndividuals":["_:c","_:d","_:e"]}
+{"DifferentIndividuals":["_:e","_:f","_:a"]}
+{"ClassAssertion":[{"ObjectOneOf":["_:b","_:d"]},"_:f"]}
+{"SameIndividual":["_:g","_:g"]}

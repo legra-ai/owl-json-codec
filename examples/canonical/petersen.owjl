@@ -1,0 +1,16 @@
+{"owlJson":"1","prefixes":{"":"http://example.org/family#"}}
+{"DifferentIndividuals":["_:n0","_:n1"]}
+{"DifferentIndividuals":["_:n1","_:n2"]}
+{"DifferentIndividuals":["_:n2","_:n3"]}
+{"DifferentIndividuals":["_:n3","_:n4"]}
+{"DifferentIndividuals":["_:n4","_:n0"]}
+{"DifferentIndividuals":["_:n0","_:n5"]}
+{"DifferentIndividuals":["_:n1","_:n6"]}
+{"DifferentIndividuals":["_:n2","_:n7"]}
+{"DifferentIndividuals":["_:n3","_:n8"]}
+{"DifferentIndividuals":["_:n4","_:n9"]}
+{"DifferentIndividuals":["_:n5","_:n7"]}
+{"DifferentIndividuals":["_:n6","_:n8"]}
+{"DifferentIndividuals":["_:n7","_:n9"]}
+{"DifferentIndividuals":["_:n8","_:n5"]}
+{"DifferentIndividuals":["_:n9","_:n6"]}

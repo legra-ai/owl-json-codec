@@ -1,6 +1,6 @@
 ---
 title: Building and checking
-nav_order: 3
+nav_order: 4
 ---
 
 # Building and checking
@@ -13,6 +13,7 @@ nav_order: 3
 | `publication/` | the GraphArch publication definitions of the specification and of this site | the structure of both |
 | `schema/` | JSON Schema 2020-12 for the header line, the axiom line and the pretty form | [Schemas](https://legra-ai.github.io/owl-json-codec/data/schemas/) |
 | `examples/` | valid documents | [Examples](examples.md) |
+| `examples/canonical/` | documents with their canonical forms | [Canonical examples](canonical-examples.md) |
 | `examples/invalid/` | documents a reader must reject | [Invalid examples](invalid-examples.md) |
 | `docs/` | these pages | Documentation |
 | `src/` | the Rust crate | [Code](https://legra-ai.github.io/owl-json-codec/code/) |
@@ -32,12 +33,16 @@ specification sources out of the documentation pages.
 
 ## Checks
 
-CI runs four scripts besides the Rust checks:
+CI runs five scripts besides the Rust checks:
 
 - `scripts/test_spec_artifacts.py` validates every example against the
   schemas. It checks that every invalid example is rejected, that JCS order
   puts the construct key first, and that the pretty Primer document is
   equivalent to its line form. It needs `jsonschema` 4.18 or later.
+- `scripts/canonical_reference.py` computes the canonical form as the
+  specification describes it, independently of the Rust crate. `--check` compares
+  every test vector, `--write` generates the expected bytes, and `--self-test`
+  compares random documents with an exhaustive search.
 - `scripts/test_documentation.py` checks that the documentation shows every
   example file and that no page links to a file of this repository on GitHub.
 - `scripts/test_grapharch_pages.py` checks the GitHub Pages publication
@@ -48,6 +53,8 @@ CI runs four scripts besides the Rust checks:
 ```sh
 python3 -m pip install --user 'jsonschema>=4.18,<5'
 python3 scripts/test_spec_artifacts.py
+python3 scripts/canonical_reference.py --check
+python3 scripts/canonical_reference.py --self-test
 python3 scripts/test_documentation.py
 python3 scripts/test_grapharch_pages.py
 python3 scripts/test_package.py
