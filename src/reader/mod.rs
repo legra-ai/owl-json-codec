@@ -1,5 +1,6 @@
 //! The asynchronous pull reader.
 
+mod graphs;
 mod input;
 mod options;
 mod plan;

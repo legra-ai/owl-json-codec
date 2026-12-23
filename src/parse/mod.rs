@@ -12,6 +12,6 @@ mod parser;
 mod property;
 mod term;
 
-pub(crate) use axiom::AxiomPlace;
+pub(crate) use axiom::{AxiomPlace, Placed};
 pub(crate) use header::HeaderText;
-pub(crate) use parser::{Context, Parser};
+pub(crate) use parser::{Context, GRAPH, Parser};

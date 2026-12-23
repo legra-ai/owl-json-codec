@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, path::Path, sync::Arc};
 
-use owl_json_codec::{CanonicalLimits, CanonicalWriter, WriteError};
+use owl_json_codec::{CanonicalLimits, CanonicalWriter, Header, WriteError};
 use serde_json::Value;
 use sort_governor::{SortSpec, SorterConfig, SorterHandle, StaticPressure};
 
@@ -47,6 +47,11 @@ impl Sorter {
             writer.push_entry(entry).await?;
         }
         Ok(String::from_utf8(writer.finish(Vec::new()).await?).expect("UTF-8"))
+    }
+
+    pub async fn writer(&self, header: &Header, estimate: SortSpec) -> CanonicalWriter {
+        let writer = CanonicalWriter::new(&self.handle, header, estimate).await;
+        writer.expect("a header")
     }
 
     pub async fn canonical_text(&self, text: &str) -> Result<String, WriteError> {

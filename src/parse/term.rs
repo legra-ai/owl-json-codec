@@ -2,15 +2,12 @@
 
 use std::borrow::Cow;
 
-use iri_namespace::{ExpansionError, PrefixLabel};
 use iri_rfc3987::Iri;
 use owl_structural_model::{BlankNodeId, Cardinality, Individual};
 
 use super::Parser;
 use crate::{
-    ArgumentFault, ErrorKind, ForbiddenValue, IriFault, PrefixFault,
-    header::SYNTAX,
-    is_anonymous_label,
+    ArgumentFault, ErrorKind, ForbiddenValue, IriFault, is_anonymous_label,
     json::{Fault, Parsed, ValueKind},
 };
 
@@ -41,33 +38,20 @@ impl<'a> Parser<'a> {
     }
 
     /// The IRI that the IRI reference `text` stands for.
-    pub(super) fn resolve(&self, text: &str) -> Result<Iri<String>, ErrorKind> {
+    pub(super) fn resolve(&mut self, text: &str) -> Result<Iri<String>, ErrorKind> {
         if let Some(rest) = text.strip_prefix('<') {
             let Some(iri) = rest.strip_suffix('>') else {
                 return Err(IriFault::NotAReference(text.into()).into());
             };
             return Self::absolute(iri);
         }
-        self.context.prefixes.expand(text).map_err(|error| {
-            let prefix = text.split(':').next().unwrap_or_default();
-            match error {
-                ExpansionError::UnknownPrefix { .. } if Self::is_label(prefix) => {
-                    PrefixFault::Undeclared(prefix.into()).into()
-                }
-                ExpansionError::InvalidIri { text } => IriFault::NotAbsolute(text.into()).into(),
-                _ => IriFault::NotAReference(text.into()).into(),
-            }
-        })
+        self.expand(text)
     }
 
     /// Parse an IRI written without angle brackets.
     pub(super) fn absolute(text: &str) -> Result<Iri<String>, ErrorKind> {
         Iri::parse_owned(text.to_owned())
             .map_err(|(_, text)| IriFault::NotAbsolute(text.into()).into())
-    }
-
-    fn is_label(text: &str) -> bool {
-        PrefixLabel::try_new(text).is_ok_and(|label| SYNTAX.accepts_prefix(&label))
     }
 
     /// Read a named or anonymous individual.
@@ -78,7 +62,7 @@ impl<'a> Parser<'a> {
     }
 
     /// The individual that `text` names.
-    pub(super) fn named_or_anonymous(&self, text: &str) -> Result<Individual, ErrorKind> {
+    pub(super) fn named_or_anonymous(&mut self, text: &str) -> Result<Individual, ErrorKind> {
         let Some(label) = text.strip_prefix(ANONYMOUS) else {
             return self.resolve(text).map(Individual::named);
         };

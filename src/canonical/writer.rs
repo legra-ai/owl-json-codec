@@ -29,6 +29,11 @@ use crate::{
 /// about them and their neighbours. In rare documents, most of them made on
 /// purpose, that takes more work than [`CanonicalLimits`] allow. `finish` then
 /// fails with error `E23` and writes nothing.
+///
+/// A push whose future is dropped while the sort writes to disk stops the
+/// writer: every later call fails with
+/// [`SorterError::SessionFailed`](sort_governor::SorterError::SessionFailed),
+/// so lines are never missing silently.
 pub struct CanonicalWriter {
     sorter: SorterHandle,
     estimate: SortSpec,
@@ -122,6 +127,9 @@ impl CanonicalWriter {
     }
 
     /// Write the document to `sink`, flush it and return it.
+    ///
+    /// Dropping the pending future gives up the writer. The destination may
+    /// then hold only the start of the document.
     ///
     /// # Errors
     ///

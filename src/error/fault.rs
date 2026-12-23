@@ -256,9 +256,21 @@ pub enum LimitKind {
         /// The configured limit.
         limit: usize,
     },
+    /// Bytes that the prefixed names of one header or axiom stand for.
+    #[error("limit of {limit} bytes of expanded names exceeded")]
+    ExpandedBytes {
+        /// The configured limit.
+        limit: usize,
+    },
     /// Distinct graphs counted while flattening.
     #[error("limit of {limit} graphs exceeded")]
     Graphs {
+        /// The configured limit.
+        limit: usize,
+    },
+    /// Bytes of the names of these graphs.
+    #[error("limit of {limit} bytes of graph names exceeded")]
+    GraphBytes {
         /// The configured limit.
         limit: usize,
     },

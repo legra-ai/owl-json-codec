@@ -31,7 +31,7 @@ this specification.
 | `E21` | An OWL 2 reader, not asked to flatten, reads a header that declares the `graph` extension. |
 | `E22` | Writer: the value cannot be expressed in the target syntax. This covers a literal with a base direction, or a `graph` without flattening, written to Functional-Style Syntax or OWL/XML. |
 | `E23` | Canonical writer: labelling the anonymous individuals exceeded the writer's limit on work or memory. The document is valid (see *Cost and limits*). |
-| `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, or number of prefixes. Readers MUST bound all of these, and the limits SHOULD be configurable. |
+| `E24` | A configured resource limit was exceeded: line length, nesting depth, number of operands, number of prefixes, or the total length of the IRIs that prefixed names stand for. Readers MUST bound all of these, and the limits SHOULD be configurable. |
 | `E25` | `DataOneOf` or `DatatypeRestriction` in a data range whose arity is two or more. |
 | `E26` | An import entry is neither a string nor an array of an import IRI and at least one location, or a location is not a URL reference. Examples are `[]`, an array with only the import IRI, and a location in angle brackets. |
 

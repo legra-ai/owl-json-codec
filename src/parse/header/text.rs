@@ -61,11 +61,11 @@ impl HeaderText<'_> {
             }
         }
         let mut parts = HeaderParts::default();
+        let mut expanded = 0;
         for (member, _, value) in outline.members.clone() {
-            let result = self
-                .parser(&value, &prefixes)
-                .member(member, &mut parts)
-                .at_member(member.name());
+            let mut parser = self.parser(&value, &prefixes).after_names(expanded);
+            let result = parser.member(member, &mut parts).at_member(member.name());
+            expanded = parser.expanded();
             if let Err(fault) = result {
                 let undeclared =
                     matches!(fault.kind, ErrorKind::Prefix(PrefixFault::Undeclared(_)));
