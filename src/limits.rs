@@ -16,8 +16,15 @@ pub struct Limits {
     pub operands: NonZeroUsize,
     /// Prefixes a header declares, not counting the standard ones.
     pub prefixes: usize,
+    /// Bytes of the IRIs that the prefixed names in one header or axiom stand
+    /// for. A short name can stand for an IRI as long as the header, so
+    /// without this limit a small line could take a lot of memory.
+    pub expanded_bytes: NonZeroUsize,
     /// Distinct named graphs a flattening reader counts.
     pub graphs: usize,
+    /// Bytes of the names of these graphs together, which the reader keeps
+    /// until the end of the document.
+    pub graph_bytes: usize,
 }
 
 impl Default for Limits {
@@ -27,7 +34,9 @@ impl Default for Limits {
             nesting_depth: NestingDepth::DEFAULT,
             operands: const { NonZeroUsize::new(1 << 20).unwrap() },
             prefixes: 4096,
+            expanded_bytes: const { NonZeroUsize::new(128 << 20).unwrap() },
             graphs: 1 << 16,
+            graph_bytes: 16 << 20,
         }
     }
 }

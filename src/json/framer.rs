@@ -29,6 +29,10 @@ pub(crate) struct Framer {
 }
 
 impl Framer {
+    /// The longest way to write the name `axioms`: each letter as `\u` and
+    /// four digits, in quotes.
+    const LONGEST_AXIOMS: usize = 6 * "axioms".len() + 2;
+
     /// A framer that starts at `position`, at the object's opening brace.
     pub(crate) fn at(position: usize) -> Self {
         Self {
@@ -96,7 +100,13 @@ impl Framer {
     }
 
     /// Whether the last string, which the colon follows, says `axioms`.
+    ///
+    /// Invalid text can have many colons after one long string, so only a
+    /// string that is short enough is decoded.
     fn names_axioms(&self, bytes: &[u8]) -> bool {
+        if self.string_end.saturating_sub(self.string_start) > Self::LONGEST_AXIOMS {
+            return false;
+        }
         bytes
             .get(self.string_start..self.string_end)
             .and_then(|token| std::str::from_utf8(token).ok())

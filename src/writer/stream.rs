@@ -154,6 +154,9 @@ impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
     /// End the document, pass everything on to the destination, flush it and
     /// return it.
     ///
+    /// Dropping the pending future gives up the writer. The destination may
+    /// then hold only the start of the document.
+    ///
     /// # Errors
     ///
     /// Returns [`WriteError`] when no header was written or the destination

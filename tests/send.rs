@@ -12,7 +12,7 @@ fn require_send<T: Send>(value: T) -> T {
 
 /// Never called: it has to compile.
 #[allow(dead_code, reason = "a compile-time check")]
-fn reader_futures_are_send<R: AsyncRead + Unpin + Send + Sync>(mut reader: OwlJsonReader<R>) {
+fn reader_futures_are_send<R: AsyncRead + Unpin + Send>(mut reader: OwlJsonReader<R>) {
     drop(require_send(reader.header()));
     drop(require_send(reader.next_axiom()));
     require_send(reader);
@@ -20,7 +20,7 @@ fn reader_futures_are_send<R: AsyncRead + Unpin + Send + Sync>(mut reader: OwlJs
 
 /// Never called: it has to compile.
 #[allow(dead_code, reason = "a compile-time check")]
-fn writer_futures_are_send<W: AsyncWrite + Unpin + Send + Sync>(
+fn writer_futures_are_send<W: AsyncWrite + Unpin + Send>(
     mut writer: OwlJsonWriter<W>,
     header: &Header,
     entry: &AxiomEntry,

@@ -7,7 +7,7 @@ use crate::{
     AxiomEntry, JsonFault, PrettyFault, ReadError,
     error::DocumentError,
     json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath},
-    parse::{AxiomPlace, Parser},
+    parse::{AxiomPlace, Parser, Placed},
 };
 
 /// The name of the member that holds the axioms.
@@ -92,21 +92,21 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         let (bytes, end) = self.input.piece(length, self.options().limits());
         let entry = self
             .parse_element(bytes, end)
+            .and_then(|placed| self.settle_graph(placed))
             .at_index(index)
             .at_member(AXIOMS)
             .map_err(|fault| self.input.locate(*fault))?;
-        let entry = self.settle_graph(entry)?;
         self.input.consume(length);
         self.state = State::Pretty(PrettyState::Element { index: index + 1 });
         Ok(Some(entry))
     }
 
-    fn parse_element(&self, bytes: &[u8], end: TextEnd) -> Parsed<AxiomEntry> {
+    fn parse_element(&self, bytes: &[u8], end: TextEnd) -> Parsed<Placed> {
         let context = self.context(self.known_header());
         let mut parser = Parser::new(bytes, end, context);
-        let entry = parser.axiom_entry(AxiomPlace::Element)?;
+        let placed = parser.axiom_entry(AxiomPlace::Element)?;
         match parser.cursor().peek_or_end()? {
-            None => Ok(entry),
+            None => Ok(placed),
             Some(_) => Err(Fault::new(
                 parser.cursor().position(),
                 JsonFault::UnexpectedCharacter,

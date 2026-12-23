@@ -12,6 +12,13 @@ use crate::{
     json::{Fault, Parsed, ValueKind, WithinPath},
 };
 
+/// An axiom that was read, and where it names its graph.
+pub(crate) struct Placed {
+    pub(crate) entry: AxiomEntry,
+    /// The offset of the graph's name, or 0 for the default graph.
+    pub(crate) graph_at: usize,
+}
+
 /// Where an axiom object stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum AxiomPlace {
@@ -23,7 +30,7 @@ pub(crate) enum AxiomPlace {
 
 impl Parser<'_> {
     /// Read one axiom object with its graph.
-    pub(crate) fn axiom_entry(&mut self, place: AxiomPlace) -> Parsed<AxiomEntry> {
+    pub(crate) fn axiom_entry(&mut self, place: AxiomPlace) -> Parsed<Placed> {
         if place == AxiomPlace::Line {
             match self.cursor.value_kind()? {
                 ValueKind::Object => {}
@@ -76,9 +83,10 @@ impl Parser<'_> {
     }
 
     /// The members after the construct key.
-    fn axiom_members(&mut self, construct: Construct, axiom: Axiom) -> Parsed<AxiomEntry> {
+    fn axiom_members(&mut self, construct: Construct, axiom: Axiom) -> Parsed<Placed> {
         let mut annotations = None;
         let mut graph = None;
+        let mut graph_at = 0;
         while let Some(member) = self.cursor.next_member(false)? {
             let kind = match &*member.name {
                 ANNOTATIONS if annotations.is_none() => {
@@ -90,6 +98,7 @@ impl Parser<'_> {
                 GRAPH if graph.is_none() => {
                     self.cursor.colon()?;
                     graph = Some(self.iri().at_member(GRAPH)?);
+                    graph_at = self.cursor.string_start();
                     continue;
                 }
                 name @ (ANNOTATIONS | GRAPH) => JsonFault::DuplicateMember(name.into()).into(),
@@ -102,7 +111,10 @@ impl Parser<'_> {
             None => axiom,
         };
         let graph = graph.map_or(AxiomGraph::Default, AxiomGraph::Named);
-        Ok(AxiomEntry::new(axiom, graph))
+        Ok(Placed {
+            entry: AxiomEntry::new(axiom, graph),
+            graph_at,
+        })
     }
 
     /// Check that nothing follows the object on its line.

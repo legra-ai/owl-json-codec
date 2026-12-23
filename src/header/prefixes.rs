@@ -16,6 +16,8 @@ pub(crate) const SYNTAX: NameSyntax = NameSyntax::OwlJson;
 pub struct Prefixes {
     // bounded: one entry per declaration, limited by `Limits::prefixes`.
     map: PrefixMap,
+    /// The length of the longest IRI.
+    longest: usize,
 }
 
 /// A prefix that cannot be declared.
@@ -32,8 +34,11 @@ pub enum PrefixDeclarationError {
 
 impl Default for Prefixes {
     fn default() -> Self {
+        let map = PrefixMap::with_standard_prefixes(SYNTAX, RedeclarationPolicy::Reject);
+        let lengths = map.iter().map(|binding| binding.namespace().as_str().len());
         Self {
-            map: PrefixMap::with_standard_prefixes(SYNTAX, RedeclarationPolicy::Reject),
+            longest: lengths.max().unwrap_or_default(),
+            map,
         }
     }
 }
@@ -66,10 +71,12 @@ impl Prefixes {
             .filter(|label| SYNTAX.accepts_prefix(label))
             .ok_or_else(|| PrefixDeclarationError::InvalidLabel(label.into()))?;
         let name: Box<str> = label.as_str().into();
+        let length = iri.as_str().len();
         self.map
             .declare(label, iri)
-            .map(drop)
-            .map_err(|_| PrefixDeclarationError::Rebound(name))
+            .map_err(|_| PrefixDeclarationError::Rebound(name))?;
+        self.longest = self.longest.max(length);
+        Ok(())
     }
 
     /// The declared prefixes and their IRIs, without the standard ones.
@@ -91,6 +98,24 @@ impl Prefixes {
         StandardPrefix::of(SYNTAX)
             .iter()
             .any(|prefix| prefix.label() == label)
+    }
+
+    /// The most bytes that the IRIs of all names in a text of `length` bytes
+    /// can have together. A name takes three bytes or more: `":"`.
+    pub(crate) fn most_expanded(&self, length: usize) -> usize {
+        (length / 3)
+            .saturating_mul(self.longest)
+            .saturating_add(length)
+    }
+
+    /// The bytes of the IRI that `name` stands for, or 0 when its prefix is
+    /// unknown.
+    pub(crate) fn expanded_len(&self, name: &str) -> usize {
+        name.split_once(':')
+            .and_then(|(label, local)| Some((self.map.get(label)?, local)))
+            .map_or(0, |(binding, local)| {
+                binding.namespace().as_str().len() + local.len()
+            })
     }
 
     /// Expand a prefixed name.

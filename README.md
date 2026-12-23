@@ -114,8 +114,12 @@ document and come on top of it:
 | --- | --- |
 | A line, or in the pretty form the header or an axiom, that is longer than the input buffer, which grows to hold it and keeps that size | `Limits::line_bytes`, 16 MiB by default; the buffer can be about twice as large |
 | The header with its prefixes | `Limits::line_bytes` and `Limits::prefixes` |
-| The axiom being read | `Limits::line_bytes`, `Limits::operands` and `Limits::nesting_depth` |
-| The distinct graphs a flattening reader counts | `Limits::graphs` |
+| The axiom being read, or the error that rejects it | `Limits::line_bytes`, `Limits::operands`, `Limits::nesting_depth` and `Limits::expanded_bytes`, because a short prefixed name can stand for a long IRI |
+| The names of the distinct graphs a flattening reader counts | `Limits::graphs` and `Limits::graph_bytes` |
+
+The defaults suit documents from unknown senders. Input that crosses a limit,
+like any invalid input, gives a typed error with its position and JSON path,
+and the reader stops there.
 
 ## Documentation
 

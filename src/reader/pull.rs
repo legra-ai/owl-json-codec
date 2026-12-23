@@ -1,16 +1,14 @@
 //! The reader and its line form.
 
-use std::collections::HashSet;
-
 use iri_rfc3987::Iri;
 use tokio::io::AsyncRead;
 
-use super::{GraphHandling, ReadOptions, input::Input, pretty::PrettyState};
+use super::{GraphHandling, ReadOptions, graphs::GraphCount, input::Input, pretty::PrettyState};
 use crate::{
-    AxiomEntry, AxiomGraph, DocumentForm, EncodingFault, ErrorKind, Extension, FlattenedGraphs,
-    Header, HeaderFault, LimitKind, LineFault, Notice, PrettyFault, ReadError,
+    AxiomEntry, DocumentForm, EncodingFault, ErrorKind, Extension, Header, HeaderFault, LineFault,
+    Notice, PrettyFault, ReadError,
     json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath},
-    parse::{AxiomPlace, Context, HeaderText, Parser},
+    parse::{AxiomPlace, Context, GRAPH, HeaderText, Parser, Placed},
 };
 
 /// The byte order mark, which a document must not have.
@@ -20,6 +18,8 @@ const BYTE_ORDER_MARK: &[u8] = b"\xEF\xBB\xBF";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum State {
     Header,
+    /// After the header object, before the end of its line.
+    HeaderLine,
     Lines,
     Pretty(PrettyState),
     Done,
@@ -30,7 +30,7 @@ pub(super) enum State {
 ///
 /// It reads from the source only when the caller asks for the next axiom and
 /// the buffered bytes do not hold it. Its memory is bounded by
-/// [`Limits::line_bytes`](crate::Limits::line_bytes), not by the document.
+/// its [`Limits`](crate::Limits), not by the document.
 ///
 /// The first error stops the reader. Later calls return
 /// [`ReadError::Stopped`]. Dropping a pending future loses nothing: the next
@@ -41,9 +41,7 @@ pub struct OwlJsonReader<R> {
     options: ReadOptions,
     header: Option<Header>,
     pub(super) state: State,
-    // bounded: limited by `Limits::graphs`.
-    graphs: HashSet<Iri<String>>,
-    default_graph: bool,
+    graphs: GraphCount,
     // bounded: at most one notice, `N01`.
     notices: Vec<Notice>,
 }
@@ -59,8 +57,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             options,
             header: None,
             state: State::Header,
-            graphs: HashSet::new(),
-            default_graph: false,
+            graphs: GraphCount::default(),
             notices: Vec::new(),
         }
     }
@@ -75,6 +72,13 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             let result = self.read_header().await;
             self.stop_on_error(result)?;
         }
+        if self.state == State::HeaderLine {
+            let result = self.end_header_line().await;
+            if result.is_err() {
+                self.header = None;
+            }
+            self.stop_on_error(result)?;
+        }
         self.header.as_ref().ok_or(ReadError::Stopped)
     }
 
@@ -87,7 +91,9 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         self.header().await?;
         let result = match self.state {
             State::Done => return Ok(None),
-            State::Header | State::Stopped => return Err(ReadError::Stopped),
+            State::Header | State::HeaderLine | State::Stopped => {
+                return Err(ReadError::Stopped);
+            }
             State::Lines => self.next_line().await,
             State::Pretty(state) => self.next_element(state).await,
         };
@@ -101,7 +107,9 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
     /// The form of the document, once the header is read.
     #[must_use]
     pub fn form(&self) -> Option<DocumentForm> {
-        self.header.as_ref()?;
+        if self.header.is_none() || self.state == State::HeaderLine {
+            return None;
+        }
         Some(if self.input.counts_lines() {
             DocumentForm::Lines
         } else {
@@ -130,10 +138,8 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             .as_ref()
             .is_some_and(|header| header.declares(Extension::Graph));
         if declared && self.options.graphs() == GraphHandling::Flatten {
-            self.notices.push(Notice::GraphsFlattened(FlattenedGraphs {
-                named: self.graphs.len(),
-                default: self.default_graph,
-            }));
+            let graphs = self.graphs.flattened();
+            self.notices.push(Notice::GraphsFlattened(graphs));
         }
     }
 
@@ -167,8 +173,9 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
                 self.state = State::Pretty(PrettyState::Open);
             }
             None => {
-                self.end_header_line(after).await?;
-                self.state = State::Lines;
+                // The object is read. A dropped future must not read it again.
+                self.input.consume(after);
+                self.state = State::HeaderLine;
             }
         }
         self.header = Some(header);
@@ -252,14 +259,15 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
     }
 
     /// Read what follows the header on line 1.
-    async fn end_header_line(&mut self, after: usize) -> Result<(), ReadError> {
-        self.input.consume(after);
+    async fn end_header_line(&mut self) -> Result<(), ReadError> {
         let (length, fed) = self.frame_line().await?;
         let (bytes, end) = self.input.piece(length, self.options.limits());
         Parser::new(bytes, end, self.context(&Header::default()))
             .end_of_line()
             .map_err(|fault| self.input.locate(*fault))?;
-        self.end_line(length, fed)
+        self.end_line(length, fed)?;
+        self.state = State::Lines;
+        Ok(())
     }
 
     /// Buffer one line: its length without the line feed, and whether there
@@ -297,20 +305,21 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         let (bytes, end) = self.input.piece(length, self.options.limits());
         let entry = self
             .parse_line(bytes, end)
+            .and_then(|placed| self.settle_graph(placed))
             .map_err(|fault| self.input.locate(*fault))?;
         self.end_line(length, fed)?;
-        self.settle_graph(entry).map(Some)
+        Ok(Some(entry))
     }
 
-    fn parse_line(&self, bytes: &[u8], end: TextEnd) -> Parsed<AxiomEntry> {
+    fn parse_line(&self, bytes: &[u8], end: TextEnd) -> Parsed<Placed> {
         let header = self.header.as_ref().expect("the header comes first");
         let mut parser = Parser::new(bytes, end, self.context(header));
         if parser.cursor().peek_or_end()?.is_none() {
             return Err(Fault::new(0, LineFault::Empty));
         }
-        let entry = parser.axiom_entry(AxiomPlace::Line)?;
+        let placed = parser.axiom_entry(AxiomPlace::Line)?;
         parser.end_of_line()?;
-        Ok(entry)
+        Ok(placed)
     }
 
     pub(super) fn context<'c>(&'c self, header: &'c Header) -> Context<'c> {
@@ -331,19 +340,16 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
     }
 
     /// Keep or count the axiom's graph, as the options say.
-    pub(super) fn settle_graph(&mut self, mut entry: AxiomEntry) -> Result<AxiomEntry, ReadError> {
-        if self.options.graphs() != GraphHandling::Flatten {
-            return Ok(entry);
-        }
-        match entry.take_graph() {
-            AxiomGraph::Default => self.default_graph = true,
-            AxiomGraph::Named(graph) => {
-                let limit = self.options.limits().graphs;
-                if self.graphs.len() >= limit && !self.graphs.contains(&graph) {
-                    return Err(self.input.reject(LimitKind::Graphs { limit }).into());
-                }
-                self.graphs.insert(graph);
-            }
+    pub(super) fn settle_graph(&mut self, placed: Placed) -> Parsed<AxiomEntry> {
+        let Placed {
+            mut entry,
+            graph_at,
+        } = placed;
+        if self.options.graphs() == GraphHandling::Flatten {
+            self.graphs
+                .add(entry.take_graph(), self.options.limits())
+                .map_err(|kind| Fault::new(graph_at, kind))
+                .at_member(GRAPH)?;
         }
         Ok(entry)
     }

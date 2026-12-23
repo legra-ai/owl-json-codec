@@ -58,7 +58,11 @@ impl Parser<'_> {
     }
 
     /// The literal `lexical` of the datatype that `reference` names.
-    fn datatype(&self, lexical: Cow<'_, str>, reference: &str) -> Result<OwlLiteral, ErrorKind> {
+    fn datatype(
+        &mut self,
+        lexical: Cow<'_, str>,
+        reference: &str,
+    ) -> Result<OwlLiteral, ErrorKind> {
         let datatype: Iri<String> = self.resolve(reference)?;
         let name: Box<str> = datatype.as_str().into();
         OwlLiteral::typed(lexical, datatype).map_err(|_| LiteralFault::ImpliedDatatype(name).into())
