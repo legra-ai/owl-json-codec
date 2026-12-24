@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "async-fs-io"
-version = "0.2.21"
+version = "0.2.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8925762ce1081661b85db6f44b95f2bcbb4f04335245118dded2e9f335fa6c88"
+checksum = "bc14dd749f27bc9895ebf0f7b98555051a5868b6c8d2bac101574c7e34cf7866"
 dependencies = [
  "fs2",
  "tempfile",
@@ -270,9 +270,9 @@ dependencies = [
 
 [[package]]
 name = "iri-rfc3987"
-version = "0.3.25"
+version = "0.3.26"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b915c29dbe4ea010066bda8affc442e5a66496d9832742b97b42a6a260a4bdfd"
+checksum = "b3686161b8149d5d934892ccf3974154217fa15c55517a6d95de6a2979f0498d"
 dependencies = [
  "borrow-or-share",
  "ref-cast",
@@ -299,9 +299,9 @@ dependencies = [
 
 [[package]]
 name = "libc"
-version = "0.2.191"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "linux-raw-sys"
@@ -378,9 +378,9 @@ dependencies = [
 
 [[package]]
 name = "owl-structural-model"
-version = "2.3.36"
+version = "2.3.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bd7f3338ef9b6a02bd0fe8957218a039e19aa0c7940076838b298120fcfdec40"
+checksum = "5dccfc6c066599947f3c7a0b7bd7374707406bf7f5f062b2ee2f69626ca69b2c"
 dependencies = [
  "futures-core",
  "iri-rfc3987",
@@ -515,9 +515,9 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "rhusky"
-version = "2.0.21"
+version = "2.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "947a27b5865a255f2eda5b24f03acf9d8876280237104c572bd931db12e1bfa5"
+checksum = "7d98a7cae4fafc6ab960a20611a1d9272318ca9385df31a32654974616ee8516"
 dependencies = [
  "async-fs-io",
  "tokio",
@@ -612,9 +612,9 @@ checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
 name = "sort-governor"
-version = "0.4.18"
+version = "0.4.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eb5b56c70bd30c6693c0c997cb0cc4dc7cb4a3c65bbf713d2cea29c49480e6a3"
+checksum = "8d8be8d12adcfe94438dbf40efd6379d53ccbcfa285ded404fa647e0d0e02b77"
 dependencies = [
  "async-fs-io",
  "ciborium",
@@ -684,9 +684,9 @@ dependencies = [
 
 [[package]]
 name = "tokio"
-version = "1.54.2"
+version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
  "bytes",
  "pin-project-lite",
