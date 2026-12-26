@@ -35,7 +35,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["io-util"] }
 
 [dev-dependencies]
-owl-functional-codec = "0.0.10"
+owl-functional-codec = "0.0.14"
 proptest = { version = "1", default-features = false, features = ["std"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "io-util", "time"] }
