@@ -93,6 +93,7 @@ pub use memory_budget::reader::{MemoryBudget, MemoryBudgetError};
 pub use notice::{FlattenedGraphs, ImportLocations, Notice};
 pub use path::{JsonPath, PathSegment};
 pub use position::Position;
+pub use rdf_structural_model::DocumentPosition;
 pub use reader::{GraphHandling, OwlJsonReader, ReadOptions};
 pub use writer::OwlJsonWriter;
 

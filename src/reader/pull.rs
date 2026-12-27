@@ -1,6 +1,7 @@
 //! The reader and its line form.
 
 use iri_rfc3987::Iri;
+use rdf_structural_model::DocumentPosition;
 use tokio::io::AsyncRead;
 
 use super::{GraphHandling, ReadOptions, graphs::GraphCount, input::Input, pretty::PrettyState};
@@ -104,6 +105,21 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         Ok(entry)
     }
 
+    /// Where the last event starts: the byte offset and line of the opening
+    /// brace of the axiom that [`next_axiom`](Self::next_axiom) returned last,
+    /// or of the header before the first axiom. In a pretty document it has a
+    /// line too.
+    ///
+    /// `None` before the header was read, and after reading failed. When
+    /// [`next_axiom`](Self::next_axiom) has returned `None`, it is still that
+    /// of the last event. The bytes and lines are counted once for all calls.
+    pub fn event_position(&mut self) -> Option<DocumentPosition> {
+        match self.state {
+            State::Header | State::HeaderLine | State::Stopped => None,
+            State::Lines | State::Pretty(_) | State::Done => self.input.event_position(),
+        }
+    }
+
     /// The form of the document, once the header is read.
     #[must_use]
     pub fn form(&self) -> Option<DocumentForm> {
@@ -166,6 +182,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
                     .map(|()| (header, after))
             })
             .map_err(|fault| self.input.locate(*fault))?;
+        self.input.mark_event();
         match colon {
             Some(colon) => {
                 self.input.forget_lines();
@@ -307,6 +324,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             .parse_line(bytes, end)
             .and_then(|placed| self.settle_graph(placed))
             .map_err(|fault| self.input.locate(*fault))?;
+        self.input.mark_event();
         self.end_line(length, fed)?;
         Ok(Some(entry))
     }

@@ -2,9 +2,10 @@
 
 use std::{io, num::NonZeroU64};
 
+use rdf_structural_model::DocumentPosition;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
-use super::plan::MemoryPlan;
+use super::{event_start::EventStart, plan::MemoryPlan};
 use crate::{
     EncodingFault, JsonFault, JsonPath, LimitKind, Limits, Position,
     error::{DocumentError, ErrorKind},
@@ -26,6 +27,8 @@ pub(super) struct Input<R> {
     offset: u64,
     /// The current line, until the document is known to be pretty.
     line: Option<NonZeroU64>,
+    /// Where the last event starts, also in a pretty document.
+    event: EventStart,
 }
 
 impl<R: AsyncRead + Unpin> Input<R> {
@@ -40,6 +43,7 @@ impl<R: AsyncRead + Unpin> Input<R> {
             ended: false,
             offset: 0,
             line: Some(NonZeroU64::MIN),
+            event: EventStart::new(),
         }
     }
 
@@ -54,6 +58,7 @@ impl<R: AsyncRead + Unpin> Input<R> {
             return Ok(false);
         }
         if self.start > 0 {
+            self.event.pass(&self.buffer, self.start);
             self.buffer.drain(..self.start);
             self.start = 0;
         }
@@ -95,6 +100,18 @@ impl<R: AsyncRead + Unpin> Input<R> {
     pub(super) fn consume(&mut self, length: usize) {
         self.start += length;
         self.offset += length as u64;
+    }
+
+    /// An event starts at the first `{` of the window. The caller consumes it
+    /// before anything else.
+    pub(super) fn mark_event(&mut self) {
+        let brace = memchr::memchr(b'{', self.window()).unwrap_or(0);
+        self.event.mark(self.start + brace);
+    }
+
+    /// Where the last event starts.
+    pub(super) fn event_position(&mut self) -> Option<DocumentPosition> {
+        self.event.position(&self.buffer)
     }
 
     /// Drop a line of `length` bytes and its line feed.

@@ -96,6 +96,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             .at_index(index)
             .at_member(AXIOMS)
             .map_err(|fault| self.input.locate(*fault))?;
+        self.input.mark_event();
         self.input.consume(length);
         self.state = State::Pretty(PrettyState::Element { index: index + 1 });
         Ok(Some(entry))
