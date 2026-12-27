@@ -10,4 +10,4 @@ owj:scope a ga:Scope .
 owj:profile a ga:Profile .
 owj:website a ga:Target ; ga:scope owj:scope ; ga:profile owj:profile ;
     ga:renderer ga:WebsiteRenderer ; ga:destination "site" ;
-    ga:latestVersion <https://legra-ai.github.io/owl-json-codec/> .
+    ga:publicationUrl <https://legra-ai.github.io/owl-json-codec/> .
