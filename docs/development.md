@@ -28,7 +28,7 @@ locally, install [GraphArch](https://ekgf.github.io/grapharch/) and run:
 grapharch build --offline --output target/grapharch -- .
 ```
 
-`.grapharch/project.ttl` names the publication definitions and keeps the
+`.grapharch/grapharch.ttl` names the publication definitions and keeps the
 specification sources and the example files out of the published pages and
 datasets.
 
