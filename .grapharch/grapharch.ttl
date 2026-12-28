@@ -4,7 +4,12 @@
 # as documentation pages. The examples are shown by the pages in docs/ and are
 # test files, not datasets to publish.
 @prefix ga: <https://ekgf.org/ontology/grapharch#> .
+@prefix artgov: <https://ekgf.org/ontology/artifact-governance#> .
 
 <urn:owl-json:overlay> a ga:SiteOverlay ;
     ga:definitions "publication/definitions/develop.ttl", "publication/site.ttl" ;
     ga:excludeSourcePath "spec", "examples" .
+
+# Family "Codecs", described in https://github.com/legra-ai/.github/blob/main/.grapharch/families.ttl
+<https://github.com/legra-ai/owl-json-codec> a artgov:Repository ;
+    artgov:inFamily <urn:uuid:839e92eb-ba74-4aaa-b291-defb34f9586d> .
