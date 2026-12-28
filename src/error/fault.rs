@@ -22,7 +22,8 @@ pub enum HeaderFault {
 /// `E02`: the bytes are not the encoding the format requires.
 #[derive(Clone, Debug, PartialEq, Eq, Error)]
 pub enum EncodingFault {
-    /// The document starts with a byte order mark.
+    /// U+FEFF outside a string, other than one at the start of the document,
+    /// which a reader skips.
     #[error("byte order mark")]
     ByteOrderMark,
     /// The bytes are not UTF-8.

@@ -12,6 +12,9 @@ use crate::{
     json::{Fault, TextEnd},
 };
 
+/// U+FEFF in UTF-8.
+const BYTE_ORDER_MARK: &[u8] = "\u{FEFF}".as_bytes();
+
 /// The bytes read but not yet consumed, and where they are in the document.
 pub(super) struct Input<R> {
     source: R,
@@ -159,6 +162,18 @@ impl<R: AsyncRead + Unpin> Input<R> {
         Ok(())
     }
 
+    /// Skip a byte order mark at the very start of the source.
+    pub(super) async fn skip_byte_order_mark(&mut self) -> io::Result<()> {
+        // After a dropped call the first mark may be consumed already.
+        if self.offset == 0 {
+            self.require(BYTE_ORDER_MARK.len()).await?;
+            if self.window().starts_with(BYTE_ORDER_MARK) {
+                self.consume(BYTE_ORDER_MARK.len());
+            }
+        }
+        Ok(())
+    }
+
     /// Skip whitespace and return the next byte, without consuming it.
     /// `None` at the end of the source.
     pub(super) async fn next_token(&mut self) -> io::Result<Result<Option<u8>, Fault>> {
@@ -175,6 +190,12 @@ impl<R: AsyncRead + Unpin> Input<R> {
                 }
                 Some(byte) => {
                     self.consume(blank);
+                    if byte == BYTE_ORDER_MARK[0] {
+                        self.require(BYTE_ORDER_MARK.len()).await?;
+                        if self.window().starts_with(BYTE_ORDER_MARK) {
+                            return Ok(Err(*Fault::new(0, EncodingFault::ByteOrderMark)));
+                        }
+                    }
                     return Ok(Ok(Some(byte)));
                 }
                 None => {

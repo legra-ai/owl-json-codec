@@ -9,7 +9,7 @@ this specification.
 | Code | Invalid input |
 | --- | --- |
 | `E01` | The first JSON value is not a header object (it has no `owlJson` member), or the document is empty. |
-| `E02` | Encoding: a byte order mark, invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
+| `E02` | Encoding: a byte order mark outside a string (a reader skips one at the start), invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
 | `E03` | `owlJson` names a version the reader does not implement. |
 | `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
 | `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type` or `ontologyIRI`. |
@@ -39,8 +39,8 @@ this specification.
 
 A reader reports the errors of a header in this order:
 
-1. `E02` for a byte order mark, and `E01` when the document is empty or its
-   first JSON value is not an object.
+1. `E01` when the document is empty or its first JSON value is not an object,
+   and `E02` when a second byte order mark comes before that value.
 2. When the JSON itself has an error before any `owlJson` member: the first
    error in the byte stream. Such errors are syntax and repeated members
    (`E04`), encoding (`E02`), forbidden values (`E09`) and exceeded limits

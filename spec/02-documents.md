@@ -4,7 +4,8 @@
   specification that applies to documents.
 - An **OWL/JSON reader** accepts every conforming document. It rejects every
   non-conforming input with one of the typed errors in *Errors*.
-  It MUST NOT repair or skip invalid input.
+  It MUST NOT repair or skip invalid input. A byte order mark at the start is
+  the one exception (see *Encoding*).
 - An **OWL/JSON writer** produces only conforming documents. A **canonical
   writer** produces the *canonical form*.
 - A **graph-aware reader** additionally implements the
@@ -17,6 +18,13 @@ NOT contain invalid UTF-8, and its JSON strings MUST NOT contain escaped lone
 surrogates (`\ud800` to `\udfff` without a pair). A document contains no
 U+000D CARRIAGE RETURN outside JSON strings. Inside JSON strings every control
 character is escaped, as JSON requires.
+
+A writer MUST NOT write a byte order mark (U+FEFF at the start). A reader skips
+one byte order mark at the very start of its input instead of reporting an
+error, as [RFC 8259 §8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1)
+allows. The mark is no part of the document, but it counts in the positions of
+errors. U+FEFF anywhere else outside a JSON string is an error (`E02`), and so
+is a second one at the start. Inside a string it is a character like any other.
 
 ## Line form
 

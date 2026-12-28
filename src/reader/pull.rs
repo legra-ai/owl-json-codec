@@ -12,9 +12,6 @@ use crate::{
     parse::{AxiomPlace, Context, GRAPH, HeaderText, Parser, Placed},
 };
 
-/// The byte order mark, which a document must not have.
-const BYTE_ORDER_MARK: &[u8] = b"\xEF\xBB\xBF";
-
 /// What comes next in the document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum State {
@@ -32,6 +29,9 @@ pub(super) enum State {
 /// It reads from the source only when the caller asks for the next axiom and
 /// the buffered bytes do not hold it. Its memory is bounded by
 /// its [`Limits`](crate::Limits), not by the document.
+///
+/// One byte order mark at the very start of the source is skipped. It counts
+/// in positions, which are those in the source.
 ///
 /// The first error stops the reader. Later calls return
 /// [`ReadError::Stopped`]. Dropping a pending future loses nothing: the next
@@ -160,10 +160,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
     }
 
     async fn read_header(&mut self) -> Result<(), ReadError> {
-        self.input.require(BYTE_ORDER_MARK.len()).await?;
-        if self.input.window().starts_with(BYTE_ORDER_MARK) {
-            return Err(self.input.reject(EncodingFault::ByteOrderMark).into());
-        }
+        self.input.skip_byte_order_mark().await?;
         let (length, colon) = self.frame_header().await?;
         let (bytes, mut end) = self.input.piece(length, self.options.limits());
         if colon.is_some() && end == TextEnd::Complete {

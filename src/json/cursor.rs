@@ -110,6 +110,9 @@ impl<'a> Cursor<'a> {
             match bytes.get(self.position) {
                 Some(b' ' | b'\t' | b'\n') => self.position += 1,
                 Some(b'\r') => return Err(self.fault(EncodingFault::CarriageReturn)),
+                Some(0xEF) if self.text[self.position..].starts_with('\u{FEFF}') => {
+                    return Err(self.fault(EncodingFault::ByteOrderMark));
+                }
                 Some(&byte) => return Ok(Some(byte)),
                 None if matches!(self.end, TextEnd::Complete | TextEnd::Axioms) => return Ok(None),
                 None => return Err(self.end_fault()),
