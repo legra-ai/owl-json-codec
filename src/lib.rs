@@ -62,6 +62,8 @@ mod construct;
 mod entry;
 mod error;
 mod form;
+#[cfg(feature = "format")]
+mod format;
 mod header;
 mod json;
 mod label;
@@ -84,6 +86,8 @@ pub use error::{
     LineFault, LiteralFault, PrefixFault, PrettyFault, ReadError, WriteError,
 };
 pub use form::DocumentForm;
+#[cfg(feature = "format")]
+pub use format::{OwlJsonFormat, PlacedError};
 pub use header::{
     Extension, FORMAT_VERSION, Header, ImportEntry, ImportLocation, LocationError,
     PrefixDeclarationError, Prefixes,

@@ -360,6 +360,7 @@ dependencies = [
 name = "owl-json-codec"
 version = "0.0.11"
 dependencies = [
+ "futures-core",
  "futures-util",
  "iri-namespace",
  "iri-rfc3987",
@@ -380,9 +381,9 @@ dependencies = [
 
 [[package]]
 name = "owl-structural-model"
-version = "2.3.49"
+version = "2.3.54"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cd844a1272d09357b83ef0dc3f415d12949d35dac3a05684cc2a44e579dbd75d"
+checksum = "d181c2fcbbc8ffc27812afb1c4aab55b1ee87ca8a5dd1ac914134117e2528611"
 dependencies = [
  "futures-core",
  "iri-rfc3987",
@@ -390,6 +391,7 @@ dependencies = [
  "rhusky",
  "serde",
  "thiserror",
+ "tokio",
 ]
 
 [[package]]
