@@ -10,14 +10,17 @@ use rdf_structural_model::DocumentPosition;
 use thiserror::Error;
 use tokio::io::AsyncRead;
 
-use crate::{DocumentError, ErrorKind, Header, OwlJsonReader, ReadError, ReadOptions};
+use crate::{
+    DocumentError, ErrorKind, Header, ImportEntry, ImportLocation, OwlJsonReader, ReadError,
+    ReadOptions,
+};
 
 /// Reads OWL/JSON, in the pretty form and the line form, for a loader or a tool
 /// that takes any [`OntologyFormat`].
 ///
 /// Blank nodes are scoped to their document. The options are the default ones,
-/// so a document with named graphs is an error (`E21`). An import is its IRI:
-/// the locations that a document may state for it are not passed on.
+/// so a document with named graphs is an error (`E21`). An import keeps the
+/// locations that the document states for it; nothing opens them.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct OwlJsonFormat;
 
@@ -48,13 +51,19 @@ impl OntologyFormat for OwlJsonFormat {
     }
 }
 
+impl From<&ImportEntry> for ImportIri {
+    fn from(entry: &ImportEntry) -> Self {
+        let locations = entry.locations().iter().map(ImportLocation::reference);
+        Self::new(entry.iri().clone()).with_stated_locations(locations.cloned())
+    }
+}
+
 /// What `header` says, as events.
 fn events(header: &Header) -> VecDeque<DocumentEvent> {
     // bounded: the header of one document, within the limits of the reader.
     let mut events = VecDeque::from([DocumentEvent::Ontology(header.ontology_id().clone())]);
-    let imports = header.imports().iter();
-    events
-        .extend(imports.map(|import| DocumentEvent::Import(ImportIri::new(import.iri().clone()))));
+    let imports = header.imports().iter().map(ImportIri::from);
+    events.extend(imports.map(DocumentEvent::Import));
     let annotations = header.annotations().iter().cloned().map(Box::new);
     events.extend(
         annotations

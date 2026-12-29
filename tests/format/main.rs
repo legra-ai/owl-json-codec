@@ -47,6 +47,25 @@ where
 }
 
 #[tokio::test]
+async fn an_import_keeps_the_locations_that_the_document_states() {
+    let stated =
+        r#"["<https://example.com/sales>","copies/sales.owjl","https://example.org/sales.owjl"]"#;
+    let text = SHOP.replace(r#""<https://example.com/sales>""#, stated);
+    let location = shop();
+    let opened = OwlJsonFormat
+        .open(input(&text, &location), NoDeclarations)
+        .await
+        .unwrap();
+    let import = opened.header().imports().next().unwrap();
+    assert_eq!(import.iri().as_str(), "https://example.com/sales");
+    let locations: Vec<_> = import.stated_locations().map(|it| it.as_str()).collect();
+    assert_eq!(
+        locations,
+        ["copies/sales.owjl", "https://example.org/sales.owjl"]
+    );
+}
+
+#[tokio::test]
 async fn a_document_opens_with_its_header_and_its_items() {
     let location = shop();
     assert!(OwlJsonFormat.reads(SYNTAX));

@@ -48,7 +48,7 @@ impl ImportEntry {
 ///
 /// This crate does not resolve or fetch locations.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub struct ImportLocation(Box<str>);
+pub struct ImportLocation(IriRef<String>);
 
 /// A location that is not a URL reference.
 #[derive(Clone, Debug, PartialEq, Eq, Error)]
@@ -63,24 +63,27 @@ impl ImportLocation {
     /// Returns [`LocationError`] when it is empty, is not a URL reference, or
     /// has characters that must be percent-encoded.
     pub fn try_new(reference: &str) -> Result<Self, LocationError> {
-        let valid =
-            !reference.is_empty() && reference.is_ascii() && IriRef::parse(reference).is_ok();
-        if valid {
-            Ok(Self(reference.into()))
-        } else {
-            Err(LocationError(reference.into()))
+        match IriRef::parse(reference) {
+            Ok(valid) if !reference.is_empty() && reference.is_ascii() => Ok(Self(valid.into())),
+            _ => Err(LocationError(reference.into())),
         }
     }
 
     /// The reference as written.
     #[must_use]
     pub fn as_str(&self) -> &str {
+        self.0.as_str()
+    }
+
+    /// The reference.
+    #[must_use]
+    pub const fn reference(&self) -> &IriRef<String> {
         &self.0
     }
 }
 
 impl fmt::Display for ImportLocation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(self.as_str())
     }
 }
