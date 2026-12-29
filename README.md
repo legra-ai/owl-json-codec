@@ -122,6 +122,20 @@ The defaults suit documents from unknown senders. Input that crosses a limit,
 like any invalid input, gives a typed error with its position and JSON path,
 and the reader stops there.
 
+## As a format for any program
+
+A loader or a validator that takes any `OntologyFormat` of `owl-structural-model`
+needs no codec of its own. With the feature `format`, `OwlJsonFormat` is that
+format for OWL/JSON, in both forms:
+
+```toml
+owl-json-codec = { version = "0.0", features = ["format"] }
+```
+
+It gives the header first and then the annotations and axioms as a stream with
+back-pressure. An error has its code, its JSON path and its place; a document that
+is too large for the limits is an error of the kind `Limit`.
+
 ## Documentation
 
 | Topic | Where |

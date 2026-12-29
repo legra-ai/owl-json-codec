@@ -20,13 +20,20 @@ include = [
   "/LICENSE",
 ]
 
+[features]
+# `OwlJsonFormat`: OWL/JSON for a program that takes any `OntologyFormat`.
+format = ["owl-structural-model/format"]
+
+[package.metadata.docs.rs]
+all-features = true
+
 [dependencies]
 futures-util = { version = "0.3", default-features = false }
 iri-namespace = "0.2.39"
 iri-rfc3987 = "0.3.24"
 memchr = "2"
 memory-budget = { version = "0.1.35", default-features = false }
-owl-structural-model = "2.3.36"
+owl-structural-model = "2.3.53"
 rdf-structural-model = "0.7.36"
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.11"
@@ -35,6 +42,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["io-util"] }
 
 [dev-dependencies]
+futures-core = { version = "0.3", default-features = false }
 owl-functional-codec = "0.0.23"
 proptest = { version = "1", default-features = false, features = ["std"] }
 serde_json = { version = "1", features = ["preserve_order"] }
