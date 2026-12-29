@@ -6,7 +6,6 @@ use owl_structural_model::{
     DeclarationContext, DocumentBytes, DocumentEvent, DocumentItem, DocumentSyntax, EventItems,
     EventReader, FormatError, FormatInput, ImportIri, OntologyFormat, OpenedDocument, Pulled,
 };
-use rdf_structural_model::DocumentPosition;
 use thiserror::Error;
 use tokio::io::AsyncRead;
 
@@ -118,10 +117,6 @@ impl From<ReadError> for FormatError {
             }
         };
         let place = error.position();
-        match place.line() {
-            Some(line) => of_its_kind(PlacedError(error).into())
-                .at(Some(DocumentPosition::new(place.offset(), line))),
-            None => of_its_kind(ReadError::Document(error).into()),
-        }
+        of_its_kind(PlacedError(error).into()).at(Some(place))
     }
 }

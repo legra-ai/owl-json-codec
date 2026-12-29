@@ -174,13 +174,13 @@ async fn long_and_short_events() {
 }
 
 #[tokio::test]
-async fn a_reader_that_failed_has_no_event() {
+async fn a_reader_that_failed_keeps_its_last_event() {
     let document = "{\"owlJson\":\"1\"}\n{\"SubClassOf\":[\"owl:Nothing\",\"owl:Thing\"]}\n{}\n";
     let mut reader = reader(document, 7, 512);
     assert!(reader.next_axiom().await.expect("an axiom").is_some());
     assert_eq!(reader.event_position().expect("an event").line().get(), 2);
     assert!(reader.next_axiom().await.is_err());
-    assert_eq!(reader.event_position(), None);
+    assert_eq!(reader.event_position().expect("an event").line().get(), 2);
 }
 
 /// A dropped call loses nothing, so the last event is still known.

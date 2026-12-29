@@ -19,7 +19,7 @@ async fn limit_of(text: &str, limits: Limits) -> Option<(LimitKind, u64)> {
     let ErrorKind::Limit(kind) = found.kind() else {
         panic!("{error}");
     };
-    Some((*kind, found.position().offset()))
+    Some((*kind, found.position().byte_offset()))
 }
 
 #[tokio::test]

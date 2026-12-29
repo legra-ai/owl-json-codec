@@ -1,4 +1,5 @@
-//! The place of the last event, counted once for the whole document.
+//! The places of the last event and of an error. The bytes of the document
+//! are counted once.
 
 use rdf_structural_model::DocumentPosition;
 
@@ -11,8 +12,8 @@ enum Start {
     Passed(DocumentPosition),
 }
 
-/// Finds the line and offset of the last event, whose bytes may have left the
-/// input buffer.
+/// Counts the lines and bytes that leave the input buffer. So it finds the last
+/// event, also when its bytes have left, and an error in the buffer.
 pub(super) struct EventStart {
     start: Option<Start>,
     /// An index of the input buffer and its place, up to which the bytes are
@@ -50,9 +51,15 @@ impl EventStart {
         self.counted = (0, front);
     }
 
-    fn count(&mut self, buffer: &[u8], index: usize) -> DocumentPosition {
+    /// The place of `index` of the input buffer, which is not before the last
+    /// event. Only an error asks for it, so nothing is kept.
+    pub(super) fn place(&self, buffer: &[u8], index: usize) -> DocumentPosition {
         let (from, position) = self.counted;
-        let position = position.after(&buffer[from..index]);
+        position.after(&buffer[from..index])
+    }
+
+    fn count(&mut self, buffer: &[u8], index: usize) -> DocumentPosition {
+        let position = self.place(buffer, index);
         self.counted = (index, position);
         position
     }

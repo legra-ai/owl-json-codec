@@ -1,5 +1,5 @@
-A reader stops at the first error and reports its code, the line number (line
-form) or byte offset (pretty form), and the JSON path of the offending value.
+A reader stops at the first error and reports its code, the line number, the
+byte offset or both, and the JSON path of the offending value.
 "First" means first in the byte stream, so a reader never looks ahead to choose
 between two codes. The header is the one exception, because its members may
 come in any order (see *Errors in the header*). A reader MUST NOT skip an

@@ -238,6 +238,6 @@ async fn json_syntax_and_encoding() {
             .expect_err("E02");
         assert_eq!(error.code(), Some(ErrorCode::E02), "{error}");
         let found = error.document().expect("document error");
-        assert_eq!(found.position().offset(), offset, "{error}");
+        assert_eq!(found.position().byte_offset(), offset, "{error}");
     }
 }

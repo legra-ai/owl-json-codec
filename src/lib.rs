@@ -7,7 +7,7 @@
 //!
 //! The format is defined by the specification in this repository's `spec/`
 //! directory. Every rejected input carries the specification's
-//! [`ErrorCode`], a [`Position`] and a [`JsonPath`].
+//! [`ErrorCode`], a [`DocumentPosition`] and a [`JsonPath`].
 //!
 //! ```
 //! use iri_rfc3987::Iri;
@@ -71,7 +71,6 @@ mod limits;
 mod notice;
 mod parse;
 mod path;
-mod position;
 mod reader;
 mod render;
 mod writer;
@@ -96,7 +95,6 @@ pub use limits::{Limits, NestingDepth, NestingDepthError};
 pub use memory_budget::reader::{MemoryBudget, MemoryBudgetError};
 pub use notice::{FlattenedGraphs, ImportLocations, Notice};
 pub use path::{JsonPath, PathSegment};
-pub use position::Position;
 pub use rdf_structural_model::DocumentPosition;
 pub use reader::{GraphHandling, OwlJsonReader, ReadOptions};
 pub use writer::OwlJsonWriter;

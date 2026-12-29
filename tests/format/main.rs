@@ -131,6 +131,22 @@ async fn an_error_has_its_line_its_code_and_its_path() {
     assert_eq!(cause.document().code(), ErrorCode::E06);
 }
 
+#[tokio::test]
+async fn an_error_in_the_pretty_form_has_its_line_too() {
+    let location = shop();
+    let broken = "{\n\"owlJson\": \"1\",\n\"axioms\": [\n{\"Class\": \"owl:Thing\"},\n{\"Clas\": \"owl:Thing\"}]}";
+    let opened = OwlJsonFormat
+        .open(input(broken, &location), NoDeclarations)
+        .await
+        .unwrap();
+    let items = items(opened).await;
+    let error = items.last().unwrap().as_ref().unwrap_err();
+    assert!(
+        error.to_string().starts_with("line 5: E06, $.axioms[1]: "),
+        "{error}"
+    );
+}
+
 /// An error in the header comes before the document is open.
 #[tokio::test]
 async fn a_broken_header_is_an_error_of_open() {

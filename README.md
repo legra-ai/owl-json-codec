@@ -19,9 +19,9 @@ values:
 
 - `OwlJsonReader` pulls the header and then one axiom at a time from any Tokio
   `AsyncRead`, in either form. Memory follows the largest axiom, not the
-  document. Every rejected document gives the specification's error code, a
-  position and a JSON path. `event_position` tells the byte and line at which the
-  last axiom starts, for a message about one that could be read.
+  document. Every rejected document gives the specification's error code, the
+  line and byte, and a JSON path. `event_position` tells the line and byte at
+  which the last axiom starts, for a message about one that could be read.
 - `OwlJsonWriter` writes either form, one axiom at a time, and waits when the
   destination is slow.
   The pretty form can be laid out as you like: `with_line_width`,

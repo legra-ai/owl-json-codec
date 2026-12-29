@@ -68,7 +68,7 @@ async fn pretty_documents() {
         let found = error.document().expect("document error");
         assert_eq!(found.code().as_str(), code, "{text}\n{error}");
         assert_eq!(found.path().to_string(), path, "{text}\n{error}");
-        assert_eq!(found.position().offset(), at, "{text}\n{error}");
+        assert_eq!(found.position().byte_offset(), at, "{text}\n{error}");
     }
     let empty = "{\"owlJson\" : \"1\",\n \"\\u0061xioms\" : [ ] } \n\n";
     assert!(read(empty).await.expect("valid").entries.is_empty());

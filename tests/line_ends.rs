@@ -23,7 +23,7 @@ async fn fails(marked: &str, code: &str) {
     let error = read(&marked.replace('§', "")).await.expect_err(marked);
     let found = error.document().expect("a document error");
     assert_eq!(found.code().as_str(), code, "{marked:?}: {error}");
-    assert_eq!(found.position().offset(), at, "{marked:?}: {error}");
+    assert_eq!(found.position().byte_offset(), at, "{marked:?}: {error}");
 }
 
 /// Git writes such files on Windows.
