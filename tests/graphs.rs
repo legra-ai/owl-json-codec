@@ -37,7 +37,7 @@ async fn graphs_are_rejected_at_the_header_by_default() {
     let error = read(GRAPHS).await.expect_err("E21");
     assert_eq!(error.code(), Some(ErrorCode::E21));
     let position = error.document().expect("document error").position();
-    assert_eq!(position.line().map(u64::from), Some(1));
+    assert_eq!(position.line().get(), 1);
 }
 
 #[tokio::test]

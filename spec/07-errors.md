@@ -1,5 +1,5 @@
-A reader stops at the first error and reports its code, the line number (line
-form) or byte offset (pretty form), and the JSON path of the offending value.
+A reader stops at the first error and reports its code, the line number, the
+byte offset or both, and the JSON path of the offending value.
 "First" means first in the byte stream, so a reader never looks ahead to choose
 between two codes. The header is the one exception, because its members may
 come in any order (see *Errors in the header*). A reader MUST NOT skip an
@@ -9,9 +9,9 @@ this specification.
 | Code | Invalid input |
 | --- | --- |
 | `E01` | The first JSON value is not a header object (it has no `owlJson` member), or the document is empty. |
-| `E02` | Encoding: a byte order mark outside a string (a reader skips one at the start), invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed in the line form. |
+| `E02` | Encoding: a byte order mark outside a string (a reader skips one at the start), invalid UTF-8, an escaped lone surrogate, or a missing final line feed in the line form. |
 | `E03` | `owlJson` names a version the reader does not implement. |
-| `E04` | JSON syntax error, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
+| `E04` | JSON syntax error, such as an unescaped control character in a string, or an object with two members of the same name. RFC 8259 leaves duplicate names undefined; OWL/JSON forbids them. |
 | `E05` | An object has a member that is not allowed there: any member other than `annotations` and `graph` after a construct key, `annotations` on an expression, or an undefined header member such as `type` or `ontologyIRI`. |
 | `E06` | The first member of a construct object is not a known construct name, or the construct is not allowed in this position. Examples are a data range where a class expression is required, `{"Class": …}` inside an expression, and an object that starts with the unknown name `lexicalForm`. |
 | `E07` | The construct key is missing or late: the object is empty, or its first member is `annotations` or `graph`. |
@@ -22,7 +22,7 @@ this specification.
 | `E12` | A literal has an empty or invalid language tag, such as `"@"`; a direction without a language tag; a direction other than `ltr` or `rtl`; or the datatype `rdf:langString` or `rdf:dirLangString`. |
 | `E13` | A cardinality is a JSON number, or a string other than decimal digits without leading zeros. |
 | `E14` | An anonymous individual label does not match `BLANK_NODE_LABEL`. |
-| `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line, or a header line with an `axioms` member. |
+| `E15` | Line form: an empty or whitespace-only line, a second header line, more than one JSON value on a line (a carriage return alone does not end a line), or a header line with an `axioms` member. |
 | `E16` | Pretty form: `axioms` is not the last member, or there is content after the closing brace. |
 | `E17` | `version` without `ontology` in the header. |
 | `E18` | A second construct key in one object. |

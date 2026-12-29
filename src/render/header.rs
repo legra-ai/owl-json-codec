@@ -20,11 +20,11 @@ impl Renderer<'_> {
         self.prefixes(header.prefixes());
         if let Some(iri) = header.ontology_id().ontology_iri() {
             self.out.push_str(",\"ontology\":");
-            self.iri(iri);
+            self.address(iri);
         }
         if let Some(iri) = header.ontology_id().version_iri() {
             self.out.push_str(",\"version\":");
-            self.iri(iri);
+            self.address(iri);
         }
         self.imports(header.imports())?;
         self.annotations_member(header.annotations())?;
@@ -75,10 +75,10 @@ impl Renderer<'_> {
     /// An import with its locations. The canonical form leaves them out.
     fn import(&mut self, import: &ImportEntry) {
         if import.locations().is_empty() || self.is_canonical() {
-            return self.iri(import.iri());
+            return self.address(import.iri());
         }
         self.out.push('[');
-        self.iri(import.iri());
+        self.address(import.iri());
         for location in import.locations() {
             self.comma();
             self.string(location.as_str());
@@ -97,14 +97,14 @@ impl Renderer<'_> {
         self.imports(header.imports())?;
         if let Some(iri) = header.ontology_id().ontology_iri() {
             self.out.push_str(",\"ontology\":");
-            self.iri(iri);
+            self.address(iri);
         }
         self.out.push_str(",\"owlJson\":\"");
         self.out.push_str(FORMAT_VERSION);
         self.out.push('"');
         if let Some(iri) = header.ontology_id().version_iri() {
             self.out.push_str(",\"version\":");
-            self.iri(iri);
+            self.address(iri);
         }
         self.out.push('}');
         // Every member starts with a comma. The first one opens the object.

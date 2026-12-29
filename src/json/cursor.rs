@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 
 use super::{
-    Fault, Parsed, WithinPath,
+    Fault, Parsed, WithinPath, is_whitespace,
     string::{StringFault, StringToken},
 };
 use crate::{
@@ -108,8 +108,7 @@ impl<'a> Cursor<'a> {
         let bytes = self.text.as_bytes();
         loop {
             match bytes.get(self.position) {
-                Some(b' ' | b'\t' | b'\n') => self.position += 1,
-                Some(b'\r') => return Err(self.fault(EncodingFault::CarriageReturn)),
+                Some(&byte) if is_whitespace(byte) => self.position += 1,
                 Some(0xEF) if self.text[self.position..].starts_with('\u{FEFF}') => {
                     return Err(self.fault(EncodingFault::ByteOrderMark));
                 }

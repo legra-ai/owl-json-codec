@@ -60,8 +60,6 @@ async fn pretty_documents() {
             "$",
         ),
         (r#"{"owlJson":"1","axioms":[]} ${}"#, "E16", "$"),
-        ("{\"owlJson\":\"1\",$\r\"axioms\":[]}", "E02", "$"),
-        ("{\"owlJson\":\"1\",\"axioms\":[$\r]}", "E02", "$"),
         (r#"{"owlJson":"1"$"axioms":[]}"#, "E04", "$"),
     ] {
         let at = text.find('$').expect("a marked byte") as u64;
@@ -70,7 +68,7 @@ async fn pretty_documents() {
         let found = error.document().expect("document error");
         assert_eq!(found.code().as_str(), code, "{text}\n{error}");
         assert_eq!(found.path().to_string(), path, "{text}\n{error}");
-        assert_eq!(found.position().offset(), at, "{text}\n{error}");
+        assert_eq!(found.position().byte_offset(), at, "{text}\n{error}");
     }
     let empty = "{\"owlJson\" : \"1\",\n \"\\u0061xioms\" : [ ] } \n\n";
     assert!(read(empty).await.expect("valid").entries.is_empty());

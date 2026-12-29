@@ -28,7 +28,7 @@ async fn failure(document: &[u8]) -> (ErrorCode, u64) {
     };
     let [whole, divided] = [whole.expect_err("an error"), divided].map(|error| {
         let at = error.document().expect("a document error").position();
-        (error.code().expect("a code"), at.offset())
+        (error.code().expect("a code"), at.byte_offset())
     });
     assert_eq!(whole, divided, "{document:?}");
     whole
@@ -50,7 +50,7 @@ fn read_dropping(document: &str) -> (usize, u64) {
             Poll::Ready(Ok(None)) => return (axioms, 0),
             Poll::Ready(Err(error)) => {
                 let at = error.document().expect("a document error").position();
-                return (axioms, at.offset());
+                return (axioms, at.byte_offset());
             }
         }
     }

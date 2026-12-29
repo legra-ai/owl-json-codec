@@ -1,5 +1,7 @@
 //! The writer.
 
+use std::num::NonZeroUsize;
+
 use iri_rfc3987::Iri;
 use owl_structural_model::Axiom;
 use tokio::io::AsyncWrite;
@@ -7,7 +9,7 @@ use tokio::io::AsyncWrite;
 use super::Output;
 use crate::{
     AxiomEntry, AxiomGraph, DocumentForm, Extension, Header, Prefixes, WriteError,
-    render::{Layout, Renderer},
+    render::{Codes, Layout, Renderer},
 };
 
 /// What the writer has written.
@@ -36,6 +38,12 @@ pub struct OwlJsonWriter<W> {
     progress: Progress,
     prefixes: Prefixes,
     graphs: bool,
+    /// The characters that a line of the pretty form aims at.
+    width: NonZeroUsize,
+    full_addresses: bool,
+    codes: Option<Codes>,
+    /// Whether an empty line comes before the next axiom.
+    empty_line: bool,
     /// The one scope of the document's anonymous individuals.
     scope: Option<Iri<String>>,
     /// The compact text of one value, before it is laid out.
@@ -44,6 +52,10 @@ pub struct OwlJsonWriter<W> {
 }
 
 impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
+    /// The width of a line of the pretty form, unless
+    /// [`with_line_width`](Self::with_line_width) gives another.
+    const LINE_WIDTH: NonZeroUsize = NonZeroUsize::new(88).unwrap();
+
     /// Write a document of `form` to `sink`.
     #[must_use]
     pub fn new(sink: W, form: DocumentForm) -> Self {
@@ -53,9 +65,64 @@ impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
             progress: Progress::Nothing,
             prefixes: Prefixes::default(),
             graphs: false,
+            width: Self::LINE_WIDTH,
+            full_addresses: false,
+            codes: None,
+            empty_line: false,
             scope: None,
             compact: String::new(),
         }
+    }
+
+    /// In the pretty form, put an array or object on one line if that has at
+    /// most `characters`, and otherwise each of its parts on a line of its
+    /// own. The default is 88.
+    ///
+    /// Characters are counted as they are written, with the indentation: `é`
+    /// is one, and the code `\u200B` is six. A line can be longer: a string is
+    /// never divided, and the comma and the brackets that close what is around
+    /// an array do not count.
+    #[must_use]
+    pub fn with_line_width(mut self, characters: NonZeroUsize) -> Self {
+        self.width = characters;
+        self
+    }
+
+    /// Write the addresses of the ontology, its version and its imports in
+    /// full, as in `"<http://example.org/shop>"`, also if a prefix fits. They
+    /// name documents and no entity of the ontology. Off by default.
+    #[must_use]
+    pub fn with_full_addresses(mut self) -> Self {
+        self.full_addresses = true;
+        self
+    }
+
+    /// Write a code such as `\u200B` for each character that `chosen` says
+    /// yes to, in every string: texts, IRIs, names and prefixes. A reader gets
+    /// the same values. Off by default.
+    ///
+    /// The usual choice is `InvisibleCharacters::contains` of
+    /// [rdf-canonical-form](https://crates.io/crates/rdf-canonical-form), for
+    /// the characters that nobody sees. Please use that rather than a list of
+    /// your own.
+    ///
+    /// `chosen` is not asked about printable ASCII, from the space to `~`,
+    /// which never gets a code. What JSON requires to be escaped is escaped
+    /// whatever it says. A character above U+FFFF becomes two codes, as JSON
+    /// requires.
+    #[must_use]
+    pub fn with_codes_for(mut self, chosen: fn(char) -> bool) -> Self {
+        self.codes = Some(Codes::new(chosen));
+        self
+    }
+
+    /// Put one empty line between the last axiom and the next one, to show
+    /// where a group starts.
+    ///
+    /// It does nothing before the first axiom, after the last one, and in the
+    /// line form, where an empty line is an error.
+    pub const fn write_empty_line(&mut self) {
+        self.empty_line = true;
     }
 
     /// Write the header, once and before any axiom.
@@ -73,7 +140,12 @@ impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
         let mut scope = self.scope.clone();
         self.compact.clear();
         let prefixes = header.prefixes().as_map();
-        Renderer::plain(&mut self.compact, prefixes, &mut scope).header(header)?;
+        Renderer::plain(&mut self.compact, prefixes, &mut scope)
+            .with_full_addresses(self.full_addresses)
+            .header(header)?;
+        if let Some(codes) = self.codes {
+            codes.put(&mut self.compact, 0);
+        }
         let text = self.output.text();
         match self.form {
             DocumentForm::Lines => {
@@ -82,7 +154,7 @@ impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
             }
             DocumentForm::Pretty => {
                 text.push_str("{\n  ");
-                Layout::append_members(text, &self.compact, 1);
+                Layout::append_members(text, &self.compact, self.width.get(), 1);
                 text.push_str(",\n  \"axioms\": [");
             }
         }
@@ -133,21 +205,32 @@ impl<W: AsyncWrite + Unpin> OwlJsonWriter<W> {
                     self.output.text().truncate(start);
                     return rendered;
                 }
-                self.output.text().push('\n');
+                let text = self.output.text();
+                if let Some(codes) = self.codes {
+                    codes.put(text, start);
+                }
+                text.push('\n');
             }
             DocumentForm::Pretty => {
                 self.compact.clear();
                 Renderer::plain(&mut self.compact, self.prefixes.as_map(), &mut self.scope)
                     .axiom(axiom, graph)?;
+                if let Some(codes) = self.codes {
+                    codes.put(&mut self.compact, 0);
+                }
                 let text = self.output.text();
                 if self.progress == Progress::Axioms {
                     text.push(',');
+                    if self.empty_line {
+                        text.push('\n');
+                    }
                 }
                 text.push_str("\n    ");
-                Layout::append(text, &self.compact, 2, 4);
+                Layout::append(text, &self.compact, self.width.get(), 2, 4);
             }
         }
         self.progress = Progress::Axioms;
+        self.empty_line = false;
         Ok(())
     }
 

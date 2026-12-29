@@ -8,7 +8,7 @@ use super::{GraphHandling, ReadOptions, graphs::GraphCount, input::Input, pretty
 use crate::{
     AxiomEntry, DocumentForm, EncodingFault, ErrorKind, Extension, Header, HeaderFault, LineFault,
     Notice, PrettyFault, ReadError,
-    json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath},
+    json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath, is_whitespace},
     parse::{AxiomPlace, Context, GRAPH, HeaderText, Parser, Placed},
 };
 
@@ -41,6 +41,8 @@ pub struct OwlJsonReader<R> {
     scope: Iri<String>,
     options: ReadOptions,
     header: Option<Header>,
+    /// The form that the header shows.
+    found: DocumentForm,
     pub(super) state: State,
     graphs: GraphCount,
     // bounded: at most one notice, `N01`.
@@ -57,6 +59,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             scope,
             options,
             header: None,
+            found: DocumentForm::Lines,
             state: State::Header,
             graphs: GraphCount::default(),
             notices: Vec::new(),
@@ -107,30 +110,29 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
 
     /// Where the last event starts: the byte offset and line of the opening
     /// brace of the axiom that [`next_axiom`](Self::next_axiom) returned last,
-    /// or of the header before the first axiom. In a pretty document it has a
-    /// line too.
+    /// or of the header before the first axiom.
     ///
-    /// `None` before the header was read, and after reading failed. When
-    /// [`next_axiom`](Self::next_axiom) has returned `None`, it is still that
-    /// of the last event. The bytes and lines are counted once for all calls.
+    /// `None` until the header is read. When [`next_axiom`](Self::next_axiom)
+    /// has returned `None` or an error, it is still that of the last event;
+    /// [`DocumentError::position`](crate::DocumentError::position) is that of
+    /// the error. The bytes and lines are counted once for all calls.
     pub fn event_position(&mut self) -> Option<DocumentPosition> {
-        match self.state {
-            State::Header | State::HeaderLine | State::Stopped => None,
-            State::Lines | State::Pretty(_) | State::Done => self.input.event_position(),
+        if self.has_header() {
+            self.input.event_position()
+        } else {
+            None
         }
     }
 
     /// The form of the document, once the header is read.
     #[must_use]
     pub fn form(&self) -> Option<DocumentForm> {
-        if self.header.is_none() || self.state == State::HeaderLine {
-            return None;
-        }
-        Some(if self.input.counts_lines() {
-            DocumentForm::Lines
-        } else {
-            DocumentForm::Pretty
-        })
+        self.has_header().then_some(self.found)
+    }
+
+    /// Whether the header is read, with the end of its line.
+    fn has_header(&self) -> bool {
+        self.header.is_some() && self.state != State::HeaderLine
     }
 
     /// The notices so far. They are complete once
@@ -182,7 +184,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         self.input.mark_event();
         match colon {
             Some(colon) => {
-                self.input.forget_lines();
+                self.found = DocumentForm::Pretty;
                 self.input.consume(colon + 1);
                 self.state = State::Pretty(PrettyState::Open);
             }
@@ -205,7 +207,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             let window = self.input.window();
             blank += window[blank..]
                 .iter()
-                .take_while(|byte| matches!(byte, b' ' | b'\t' | b'\n'))
+                .take_while(|&&byte| is_whitespace(byte))
                 .count();
             match window.get(blank) {
                 Some(b'{') => break,
@@ -279,7 +281,8 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         Parser::new(bytes, end, self.context(&Header::default()))
             .end_of_line()
             .map_err(|fault| self.input.locate(*fault))?;
-        self.end_line(length, fed)?;
+        self.require_line_feed(length, fed)?;
+        self.input.consume(length + 1);
         self.state = State::Lines;
         Ok(())
     }
@@ -301,14 +304,13 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
         }
     }
 
-    /// Consume a valid line, which must have had a line feed.
-    fn end_line(&mut self, length: usize, fed: bool) -> Result<(), ReadError> {
-        if !fed {
-            let fault = Fault::new(length, EncodingFault::MissingFinalLineFeed);
-            return Err(self.input.locate(*fault).into());
+    /// Reject a valid line of `length` bytes that has no line feed.
+    fn require_line_feed(&self, length: usize, fed: bool) -> Result<(), ReadError> {
+        if fed {
+            return Ok(());
         }
-        self.input.consume_line(length);
-        Ok(())
+        let fault = Fault::new(length, EncodingFault::MissingFinalLineFeed);
+        Err(self.input.locate(*fault).into())
     }
 
     async fn next_line(&mut self) -> Result<Option<AxiomEntry>, ReadError> {
@@ -321,8 +323,9 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             .parse_line(bytes, end)
             .and_then(|placed| self.settle_graph(placed))
             .map_err(|fault| self.input.locate(*fault))?;
+        self.require_line_feed(length, fed)?;
         self.input.mark_event();
-        self.end_line(length, fed)?;
+        self.input.consume(length + 1);
         Ok(Some(entry))
     }
 

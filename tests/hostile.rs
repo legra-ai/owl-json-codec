@@ -49,7 +49,10 @@ async fn outcome(bytes: &[u8]) -> Result<usize, ErrorCode> {
         Ok(document) => Ok(document.entries.len()),
         Err(error) => {
             let found = error.document().expect("the source never fails");
-            assert!(found.position().offset() <= bytes.len() as u64, "{error}");
+            assert!(
+                found.position().byte_offset() <= bytes.len() as u64,
+                "{error}"
+            );
             Err(found.code())
         }
     }
@@ -181,7 +184,7 @@ async fn limit_of(text: &str, limits: Limits) -> Result<(), (LimitKind, u64, Str
         panic!("{error}");
     };
     let path = found.path().to_string();
-    Err((*kind, found.position().offset(), path))
+    Err((*kind, found.position().byte_offset(), path))
 }
 
 /// A short name can stand for a long IRI, so a small line can ask for a lot

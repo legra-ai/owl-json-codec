@@ -1,15 +1,15 @@
 //! A sliding window over the source.
 
-use std::{io, num::NonZeroU64};
+use std::io;
 
 use rdf_structural_model::DocumentPosition;
 use tokio::io::{AsyncRead, AsyncReadExt};
 
 use super::{event_start::EventStart, plan::MemoryPlan};
 use crate::{
-    EncodingFault, JsonFault, JsonPath, LimitKind, Limits, Position,
+    EncodingFault, JsonFault, JsonPath, LimitKind, Limits,
     error::{DocumentError, ErrorKind},
-    json::{Fault, TextEnd},
+    json::{Fault, TextEnd, is_whitespace},
 };
 
 /// U+FEFF in UTF-8.
@@ -27,10 +27,9 @@ pub(super) struct Input<R> {
     max_size: usize,
     start: usize,
     ended: bool,
-    offset: u64,
-    /// The current line, until the document is known to be pretty.
-    line: Option<NonZeroU64>,
-    /// Where the last event starts, also in a pretty document.
+    /// Whether anything is consumed yet.
+    begun: bool,
+    /// Where the last event starts, and the lines and bytes so far.
     event: EventStart,
 }
 
@@ -44,8 +43,7 @@ impl<R: AsyncRead + Unpin> Input<R> {
             max_size: memory.max_input(),
             start: 0,
             ended: false,
-            offset: 0,
-            line: Some(NonZeroU64::MIN),
+            begun: false,
             event: EventStart::new(),
         }
     }
@@ -102,7 +100,7 @@ impl<R: AsyncRead + Unpin> Input<R> {
     /// Drop the first `length` bytes of the window.
     pub(super) fn consume(&mut self, length: usize) {
         self.start += length;
-        self.offset += length as u64;
+        self.begun |= length > 0;
     }
 
     /// An event starts at the first `{` of the window. The caller consumes it
@@ -117,41 +115,12 @@ impl<R: AsyncRead + Unpin> Input<R> {
         self.event.position(&self.buffer)
     }
 
-    /// Drop a line of `length` bytes and its line feed.
-    pub(super) fn consume_line(&mut self, length: usize) {
-        self.consume(length + 1);
-        self.line = self.line.and_then(|line| line.checked_add(1));
-    }
-
-    /// Lines have no meaning from here on.
-    pub(super) fn forget_lines(&mut self) {
-        self.line = None;
-    }
-
-    /// Whether lines still have a meaning.
-    pub(super) fn counts_lines(&self) -> bool {
-        self.line.is_some()
-    }
-
-    /// The document position of a byte in the window.
-    fn position(&self, at: usize) -> Position {
-        let offset = self.offset + at as u64;
-        match self.line {
-            None => Position::at_offset(offset),
-            Some(line) => {
-                let window = self.window();
-                let before = &window[..at.min(window.len())];
-                let passed = memchr::memchr_iter(b'\n', before).count() as u64;
-                Position::in_line(line.saturating_add(passed), offset)
-            }
-        }
-    }
-
     /// Give a fault in the window its place in the document.
     pub(super) fn locate(&self, fault: Fault) -> DocumentError {
+        let index = (self.start + fault.offset).min(self.buffer.len());
         DocumentError::new(
             fault.kind,
-            self.position(fault.offset),
+            self.event.place(&self.buffer, index),
             JsonPath::from_inner_first(fault.path),
         )
     }
@@ -165,7 +134,7 @@ impl<R: AsyncRead + Unpin> Input<R> {
     /// Skip a byte order mark at the very start of the source.
     pub(super) async fn skip_byte_order_mark(&mut self) -> io::Result<()> {
         // After a dropped call the first mark may be consumed already.
-        if self.offset == 0 {
+        if !self.begun {
             self.require(BYTE_ORDER_MARK.len()).await?;
             if self.window().starts_with(BYTE_ORDER_MARK) {
                 self.consume(BYTE_ORDER_MARK.len());
@@ -181,13 +150,10 @@ impl<R: AsyncRead + Unpin> Input<R> {
             let window = self.window();
             let blank = window
                 .iter()
-                .position(|byte| !matches!(byte, b' ' | b'\t' | b'\n'))
+                .position(|&byte| !is_whitespace(byte))
                 .unwrap_or(window.len());
             let next = window.get(blank).copied();
             match next {
-                Some(b'\r') => {
-                    return Ok(Err(*Fault::new(blank, EncodingFault::CarriageReturn)));
-                }
                 Some(byte) => {
                     self.consume(blank);
                     if byte == BYTE_ORDER_MARK[0] {

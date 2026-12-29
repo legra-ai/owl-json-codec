@@ -15,9 +15,14 @@
 
 A document is a sequence of bytes in UTF-8 without a byte order mark. It MUST
 NOT contain invalid UTF-8, and its JSON strings MUST NOT contain escaped lone
-surrogates (`\ud800` to `\udfff` without a pair). A document contains no
-U+000D CARRIAGE RETURN outside JSON strings. Inside JSON strings every control
-character is escaped, as JSON requires.
+surrogates (`\ud800` to `\udfff` without a pair). Inside JSON strings every
+control character is escaped, as JSON requires. That includes U+000D CARRIAGE
+RETURN: an unescaped one in a string is an error (`E04`). Between tokens it is
+insignificant whitespace, as RFC 8259 §2 says. A document can therefore have
+Windows line ends, as Git writes them on Windows when it checks out a text file.
+
+A writer SHOULD end lines with U+000A LINE FEED alone. The canonical form has no
+U+000D outside strings.
 
 A writer MUST NOT write a byte order mark (U+FEFF at the start). A reader skips
 one byte order mark at the very start of its input instead of reporting an
@@ -35,8 +40,10 @@ the axioms in any order.
 
 1. The document is a sequence of lines. Each line is exactly one JSON object
    followed by one U+000A LINE FEED, including the last line. A line contains
-   no unescaped U+000A. Spaces and tabs are allowed before and after the object
-   and between its tokens. The canonical form has none.
+   no unescaped U+000A. Spaces, tabs and U+000D CARRIAGE RETURN are allowed before
+   and after the object and between its tokens, so a line can end with U+000D
+   U+000A. U+000D alone does not end a line. The canonical form has no
+   whitespace between tokens.
 2. Line 1 is the **header line**: an object with an
    `owlJson` member. See
    *Header*.
@@ -65,9 +72,8 @@ member, `axioms`, whose value is an array of axiom objects.
 - `axioms` MUST be the last member of the object, so that a streaming reader
   has read the whole header before the first axiom. An object in which
   `axioms` is not last is an error.
-- Insignificant whitespace (RFC 8259 §2) is allowed anywhere, except U+000D (see
-  *Encoding*). None is required: a pretty document may stand on one line, and the
-  final line feed is optional.
+- Insignificant whitespace (RFC 8259 §2) is allowed anywhere. None is required: a
+  pretty document may stand on one line, and the final line feed is optional.
 - Nothing but whitespace may follow the closing brace.
 
 **Equivalence.** A pretty document *P* and a line document *L* are

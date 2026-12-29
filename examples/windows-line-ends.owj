@@ -1,0 +1,14 @@
+{
+  "owlJson": "1",
+  "prefixes": {"": "http://example.org/shop#"},
+  "ontology": "<http://example.org/shop>",
+  "axioms": [
+    {"Class": ":Teapot"},
+    {"AnnotationAssertion": [
+      "rdfs:label",
+      ":Teapot",
+      {"Literal": ["A pot for tea.\r\nIt has a lid.", "@en"]}
+    ]},
+    {"SubClassOf": [":Teapot", ":Pot"]}
+  ]
+}

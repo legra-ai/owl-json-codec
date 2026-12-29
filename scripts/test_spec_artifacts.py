@@ -125,6 +125,11 @@ def key_errors(node):
     return errors + [e for child in node.values() for e in key_errors(child)]
 
 
+def read(path):
+    """The text with its line ends as they are, which `read_text` would change."""
+    return path.read_bytes().decode("utf-8")
+
+
 def load_unique(text):
     def pairs(items):
         if len({k for k, _ in items}) != len(items):
@@ -133,11 +138,20 @@ def load_unique(text):
     return json.loads(text, object_pairs_hook=pairs)
 
 
+def is_one_value(text):
+    return json.JSONDecoder().raw_decode(text)[1] == len(text)
+
+
 def check_lines(path):
     """Return the parsed lines, the schema messages and the named error codes."""
-    lines = path.read_text(encoding="utf-8").split("\n")
+    lines = read(path).split("\n")
     assert lines.pop() == "", f"{path.name} must end with LF"
-    header, *axioms = [load_unique(line) for line in lines]
+    # JSON whitespace can follow a value, and with it a carriage return. Alone
+    # it does not end a line, so another value after it is one too many.
+    values = [line.strip(" \t\r") for line in lines]
+    if any("\r" in value and not is_one_value(value) for value in values):
+        return [], [], ["E15"]
+    header, *axioms = [load_unique(value) for value in values]
     messages = [e.message[:90] for e in HEADER.iter_errors(header)]
     # The pretty form has the same header, so its schema must agree.
     pretty = DOCUMENT.is_valid({**header, "axioms": []})
@@ -197,7 +211,7 @@ examples = [*(ROOT / "examples").glob("*.owj*"), *(ROOT / "examples/canonical").
 for path in sorted(examples):
     expect(path.suffix in (".owj", ".owjl"), f"{path.name}: unknown extension")
     if path.suffix == ".owj":
-        document = load_unique(path.read_text(encoding="utf-8"))
+        document = load_unique(read(path))
         messages, codes = [e.message[:90] for e in DOCUMENT.iter_errors(document)], []
         header = {k: v for k, v in document.items() if k != "axioms"}
         lines = check_lines(path.with_suffix(".owjl"))[0]

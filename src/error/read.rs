@@ -1,21 +1,22 @@
 //! A failed read.
 
+use rdf_structural_model::DocumentPosition;
 use thiserror::Error;
 
 use super::kind::ErrorKind;
-use crate::{ErrorCode, JsonPath, Position};
+use crate::{ErrorCode, JsonPath};
 
 /// A rejected document: the first error in its byte stream.
 #[derive(Clone, Debug, PartialEq, Eq, Error)]
 #[error("{code} at {position}, {path}: {kind}", code = kind.code())]
 pub struct DocumentError {
     kind: ErrorKind,
-    position: Position,
+    position: DocumentPosition,
     path: JsonPath,
 }
 
 impl DocumentError {
-    pub(crate) fn new(kind: ErrorKind, position: Position, path: JsonPath) -> Self {
+    pub(crate) fn new(kind: ErrorKind, position: DocumentPosition, path: JsonPath) -> Self {
         Self {
             kind,
             position,
@@ -35,9 +36,9 @@ impl DocumentError {
         &self.kind
     }
 
-    /// Where it is in the document.
+    /// Where it is in the document: its line and byte.
     #[must_use]
-    pub fn position(&self) -> Position {
+    pub fn position(&self) -> DocumentPosition {
         self.position
     }
 

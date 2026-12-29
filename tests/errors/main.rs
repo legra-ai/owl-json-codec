@@ -21,11 +21,7 @@ pub(crate) async fn check(text: &str, code: &str, line: u64, path: &str) {
     assert_eq!(found.code().as_str(), code, "{text}\n{error}");
     assert_eq!(found.path().to_string(), path, "{text}\n{error}");
     let position = found.position();
-    assert_eq!(
-        position.line().map(u64::from),
-        Some(line),
-        "{text}\n{error}"
-    );
+    assert_eq!(position.line().get(), line, "{text}\n{error}");
 }
 
 /// Check an axiom line. `$` marks the byte the error must point at.
@@ -39,7 +35,7 @@ pub(crate) async fn check_line(marked: &str, code: &str, path: &str) {
         .document()
         .expect("document error")
         .position()
-        .offset();
+        .byte_offset();
     let start = text.find('\n').expect("header line") + 1;
     assert_eq!(offset, (start + at) as u64, "{marked}\n{error}");
 }

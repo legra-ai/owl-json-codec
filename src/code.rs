@@ -7,7 +7,7 @@ use std::fmt;
 pub enum ErrorCode {
     /// The first JSON value is not a header object, or the document is empty.
     E01,
-    /// Encoding: a byte order mark outside a string (a reader skips one at the start), invalid UTF-8, an escaped lone surrogate, a carriage return outside a string, or a missing final line feed.
+    /// Encoding: a byte order mark outside a string (a reader skips one at the start), invalid UTF-8, an escaped lone surrogate, or a missing final line feed.
     E02,
     /// `owlJson` names a version the reader does not implement.
     E03,

@@ -5,7 +5,9 @@ mod cursor;
 mod fault;
 mod framer;
 mod string;
+mod whitespace;
 
 pub(crate) use cursor::{Cursor, TextEnd, ValueKind};
 pub(crate) use fault::{Fault, Parsed, WithinPath};
 pub(crate) use framer::{Framer, Framing};
+pub(crate) use whitespace::is_whitespace;
