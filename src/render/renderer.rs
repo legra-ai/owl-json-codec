@@ -24,6 +24,8 @@ pub(crate) struct Renderer<'r> {
     pub(super) out: &'r mut String,
     /// The prefixes to shorten IRIs with. `None` selects the canonical form.
     prefixes: Option<&'r PrefixMap>,
+    /// Whether the addresses of ontologies are never shortened.
+    full_addresses: bool,
     /// The labels and their sets. Only the canonical form collects them.
     pub(super) collected: Collected,
     /// The one scope of all anonymous individuals in the document.
@@ -40,6 +42,7 @@ impl<'r> Renderer<'r> {
         Self {
             out,
             prefixes: Some(prefixes),
+            full_addresses: false,
             collected: Collected::default(),
             scope,
         }
@@ -50,9 +53,17 @@ impl<'r> Renderer<'r> {
         Self {
             out,
             prefixes: None,
+            full_addresses: true,
             collected: Collected::default(),
             scope,
         }
+    }
+
+    /// The same renderer, which writes the addresses of the ontology, its
+    /// version and its imports in full if `full` says so.
+    pub(crate) fn with_full_addresses(mut self, full: bool) -> Self {
+        self.full_addresses = full;
+        self
     }
 
     /// The labels that were written, and the sets that they are part of.
@@ -98,18 +109,30 @@ impl<'r> Renderer<'r> {
 
     /// Write an IRI reference. An IRI has no character that JSON escapes.
     pub(super) fn iri(&mut self, iri: &Iri<String>) {
+        let Some(prefixes) = self.prefixes else {
+            return self.full_iri(iri);
+        };
         self.out.push('"');
-        if let Some(prefixes) = self.prefixes {
-            prefixes
-                .abbreviate_str(iri.as_str(), SYNTAX)
-                .write_to(SYNTAX, self.out)
-                .expect("a String accepts all text");
+        prefixes
+            .abbreviate_str(iri.as_str(), SYNTAX)
+            .write_to(SYNTAX, self.out)
+            .expect("a String accepts all text");
+        self.out.push('"');
+    }
+
+    /// Write the address of an ontology: an IRI that names no entity.
+    pub(super) fn address(&mut self, iri: &Iri<String>) {
+        if self.full_addresses {
+            self.full_iri(iri);
         } else {
-            self.out.push('<');
-            self.out.push_str(iri.as_str());
-            self.out.push('>');
+            self.iri(iri);
         }
-        self.out.push('"');
+    }
+
+    fn full_iri(&mut self, iri: &Iri<String>) {
+        self.out.push_str("\"<");
+        self.out.push_str(iri.as_str());
+        self.out.push_str(">\"");
     }
 
     pub(super) fn string(&mut self, text: &str) {

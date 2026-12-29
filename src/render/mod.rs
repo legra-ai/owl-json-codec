@@ -2,6 +2,7 @@
 
 mod axiom;
 mod class_expression;
+mod codes;
 mod data_range;
 mod header;
 mod labels;
@@ -10,6 +11,7 @@ mod renderer;
 mod set;
 mod text;
 
+pub(crate) use codes::Codes;
 pub(crate) use labels::{Collected, Found};
 pub(crate) use layout::Layout;
 pub(crate) use renderer::{Rendered, Renderer};

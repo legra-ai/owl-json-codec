@@ -24,6 +24,9 @@ values:
   last axiom starts, for a message about one that could be read.
 - `OwlJsonWriter` writes either form, one axiom at a time, and waits when the
   destination is slow.
+  The pretty form can be laid out as you like: `with_line_width`,
+  `write_empty_line` between two axioms, `with_full_addresses` for the ontology
+  and its imports, and `with_codes_for` for characters that nobody sees.
 - `CanonicalWriter` writes the canonical form, whose bytes are the same for
   every order, form and choice of prefixes. It sorts on disk through
   [`sort-governor`](https://crates.io/crates/sort-governor) when the axioms do
