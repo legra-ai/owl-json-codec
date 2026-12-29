@@ -115,12 +115,13 @@ class Reader:
         datatype = self.reference(rest[0])
         if datatype == f"<{XSD}string>":
             return [lexical]
-        if datatype == f"<{RDF}PlainLiteral>" and "@" in lexical:
-            text, tag = lexical.rsplit("@", 1)
-            if not tag:
+        if datatype == f"<{RDF}PlainLiteral>":
+            text, at, tag = lexical.rpartition("@")
+            if at and not tag:
                 return [text]
-            if is_language_tag(tag):
+            if at and is_language_tag(tag):
                 return [text, f"@{tag.lower()}"]
+            return [lexical]
         return [lexical, datatype]
 
     def value(self, construct, value):

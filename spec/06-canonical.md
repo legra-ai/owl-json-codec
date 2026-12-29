@@ -16,15 +16,15 @@ A canonical writer produces the line form with these rules applied, in order:
    moving a file does not change the hash.
 2. **Literals.** Leave out the second item when it is the datatype `xsd:string`:
    `["abc", "xsd:string"]` becomes `["abc"]`. Write a `rdf:PlainLiteral` value
-   as the corresponding lexical form and language tag, or as the lexical form
-   alone when it has no language tag. Write the language tag in lower case:
-   language tags compare without regard to case. The lexical form is not
-   changed. An invalid `rdf:PlainLiteral`, whose lexical form has no `@` or has
-   something other than a language tag after the last `@`, has no corresponding
-   form. It is written unchanged, with its datatype. *Literals* defines what a
-   language tag is: a well-formed tag, whether or not its subtags are
+   as the literal that a reader takes it for, by the rules in *Literals*:
+   `"tea@en"` becomes `["tea", "@en"]`, and `"tea@"` and `"tea"` both become `["tea"]`.
+   So the canonical form never has a literal with this datatype. *Literals* defines
+   what a language tag is: a well-formed tag, whether or not its subtags are
    registered. So `"a@x-a"` becomes `["a", "@x-a"]`, but `"a@x"`, `"a@en-"` and
-   `"a@not a tag"` are not changed.
+   `"a@not a tag"` become plain strings, with all of their text. Write the language tag
+   in lower case: language tags compare without regard to case. A value of any other
+   datatype is written with its lexical form and datatype unchanged, also when the
+   lexical form is not valid for that datatype, such as `["tea", "xsd:integer"]`.
 3. **Defaults.** Leave out the filler of an object cardinality when it is
    `owl:Thing`, and of a data cardinality when it is `rdfs:Literal`.
 4. **Sets.** Sort the arguments that form a set in the structural

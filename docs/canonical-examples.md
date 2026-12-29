@@ -153,7 +153,7 @@ Canonical form:
 
 ## plain-literals
 
-Values of `rdf:PlainLiteral` with and without a language tag. What follows the last `@` is often no language tag, and then the literal stays as it is.
+Values of `rdf:PlainLiteral` with and without a language tag. What follows the last `@` is often no language tag, as in an email address, and then all of it is plain text.
 
     {% include-markdown "examples/canonical/plain-literals.owjl" %}
 

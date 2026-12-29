@@ -4,7 +4,7 @@ use std::borrow::Cow;
 
 use iri_rfc3987::Iri;
 use owl_structural_model::OwlLiteral;
-use rdf_structural_model::{BaseDirection, LanguageTag};
+use rdf_structural_model::{BaseDirection, LanguageTag, RDF_PLAIN_LITERAL};
 
 use super::{Parser, arguments::Arguments};
 use crate::{
@@ -64,6 +64,9 @@ impl Parser<'_> {
         reference: &str,
     ) -> Result<OwlLiteral, ErrorKind> {
         let datatype: Iri<String> = self.resolve(reference)?;
+        if datatype.as_str() == RDF_PLAIN_LITERAL {
+            return Ok(OwlLiteral::from_plain_literal(lexical));
+        }
         let name: Box<str> = datatype.as_str().into();
         OwlLiteral::typed(lexical, datatype).map_err(|_| LiteralFault::ImpliedDatatype(name).into())
     }

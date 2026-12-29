@@ -155,6 +155,21 @@ A literal's datatype follows from its items:
   when there is also a direction. OWL 2 writes these literals as
   `rdf:PlainLiteral` values; the codec maps between the two as the structural
   specification, §5.7, describes.
+- `rdf:PlainLiteral` as the second item is another way to write a plain string, or a
+  string with a language. A reader MUST take it as that literal: `["tea@en", "rdf:PlainLiteral"]` is
+  `["tea", "@en"]`, and `["tea@", "rdf:PlainLiteral"]` is `["tea"]`. The last `@`
+  counts, so `["a@b@en", "rdf:PlainLiteral"]` is `["a@b", "@en"]`. A writer MUST NOT
+  write this datatype for a literal.
+- The lexical form of an `rdf:PlainLiteral` without an `@`, or with something other
+  than a language tag after the last one, is
+  [not valid](https://www.w3.org/TR/rdf-plain-literal/#Definition_of_the_rdf:PlainLiteral_Datatype).
+  W3C gives it no meaning. A reader MUST take it as the plain string that it is:
+  `["tea", "rdf:PlainLiteral"]` is `["tea"]`, and `jane.doe@example.com` stays whole.
+  This repairs an error that is common: older versions of the OWL API wrote plain
+  strings with this datatype and without the `@`. Kept as it was, such a string would
+  not be equal to the same string written correctly, and could not be mapped to RDF.
+- These rules are for literals only. `rdf:PlainLiteral` as a datatype, such as the
+  range of a property, stays.
 - `rdf:langString` and `rdf:dirLangString` MUST NOT be written as the second
   item (error `E12`). Such a literal needs a language tag, and with one the
   datatype is implied.
