@@ -34,7 +34,7 @@ async fn every_valid_example_is_read() {
 #[tokio::test]
 async fn every_invalid_example_has_the_code_in_its_name() {
     let files = files("examples/invalid");
-    assert!(files.len() >= 34, "{}", files.len());
+    assert!(files.len() >= 35, "{}", files.len());
     for path in files {
         let name = name(&path);
         let bytes = std::fs::read(&path).expect("example");

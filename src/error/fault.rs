@@ -32,9 +32,6 @@ pub enum EncodingFault {
     /// A `\u` escape of half a surrogate pair.
     #[error("escaped lone surrogate")]
     LoneSurrogate,
-    /// U+000D outside a string.
-    #[error("carriage return outside a string")]
-    CarriageReturn,
     /// The last line of the line form does not end with a line feed.
     #[error("the last line has no final line feed")]
     MissingFinalLineFeed,

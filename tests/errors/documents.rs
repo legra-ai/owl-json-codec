@@ -60,8 +60,6 @@ async fn pretty_documents() {
             "$",
         ),
         (r#"{"owlJson":"1","axioms":[]} ${}"#, "E16", "$"),
-        ("{\"owlJson\":\"1\",$\r\"axioms\":[]}", "E02", "$"),
-        ("{\"owlJson\":\"1\",\"axioms\":[$\r]}", "E02", "$"),
         (r#"{"owlJson":"1"$"axioms":[]}"#, "E04", "$"),
     ] {
         let at = text.find('$').expect("a marked byte") as u64;

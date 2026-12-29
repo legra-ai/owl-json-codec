@@ -52,6 +52,16 @@ an `https:` location, and one import with only its IRI:
 
     {% include-markdown "examples/import-locations.owjl" %}
 
+## Windows line ends
+
+`examples/windows-line-ends.owjl` and `examples/windows-line-ends.owj` hold the
+same ontology. Every line ends with a carriage return and a line feed, as Git
+writes text files on Windows. A reader accepts that in both forms:
+
+    {% include-markdown "examples/windows-line-ends.owjl" %}
+
+    {% include-markdown "examples/windows-line-ends.owj" %}
+
 ## Named graphs
 
 `examples/graph-extension.owjl` declares the named-graph extension in its

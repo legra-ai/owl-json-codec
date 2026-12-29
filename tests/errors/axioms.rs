@@ -216,8 +216,7 @@ async fn json_syntax_and_encoding() {
         (r#"{"Class":":$\ud800"}"#, "E02", "$.Class"),
         (r#"{"Class":":$\udc00"}"#, "E02", "$.Class"),
         (r#"{"Class":":$\ud800\u0041"}"#, "E02", "$.Class"),
-        ("{\"Class\":\":A\"}$\r", "E02", "$"),
-        ("{\"Class\":$\r\":A\"}", "E02", "$.Class"),
+        ("{\"Class\":\":A$\r\"}", "E04", "$.Class"),
     ] {
         check_line(line, code, path).await;
     }
@@ -228,7 +227,6 @@ async fn json_syntax_and_encoding() {
             26,
         ),
         ([header.clone(), b"{\"Class\":\"\xc3".to_vec()].concat(), 26),
-        (b"{\"owlJson\":\"1\"}\r\n".to_vec(), 15),
         (b"{\"owlJson\":\"1\"}".to_vec(), 15),
         (
             [header.clone(), b"{\"Class\":\"owl:Thing\"}".to_vec()].concat(),

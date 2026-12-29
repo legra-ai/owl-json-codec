@@ -40,6 +40,7 @@ shown in full, included when the site is built. Valid documents are on the
 | [`E12-empty-language-tag.owjl`](#e12-empty-language-tagowjl) | `E12` |
 | [`E12-lang-string-without-language.owjl`](#e12-lang-string-without-languageowjl) | `E12` |
 | [`E13-numeric-cardinality.owjl`](#e13-numeric-cardinalityowjl) | `E13` |
+| [`E15-carriage-return-between-axioms.owjl`](#e15-carriage-return-between-axiomsowjl) | `E15` |
 | [`E18-second-construct-key.owjl`](#e18-second-construct-keyowjl) | `E18` |
 | [`E20-undeclared-graph.owjl`](#e20-undeclared-graphowjl) | `E20` |
 | [`E25-data-range-arity.owjl`](#e25-data-range-arityowjl) | `E25` |
@@ -209,6 +210,14 @@ Expected error: `E12`.
 Expected error: `E13`.
 
     {% include-markdown "examples/invalid/E13-numeric-cardinality.owjl" %}
+
+## E15-carriage-return-between-axioms.owjl
+
+Expected error: `E15`.
+
+A carriage return alone does not end a line, so the second line has two axioms:
+
+    {% include-markdown "examples/invalid/E15-carriage-return-between-axioms.owjl" %}
 
 ## E18-second-construct-key.owjl
 

@@ -8,7 +8,7 @@ use super::{GraphHandling, ReadOptions, graphs::GraphCount, input::Input, pretty
 use crate::{
     AxiomEntry, DocumentForm, EncodingFault, ErrorKind, Extension, Header, HeaderFault, LineFault,
     Notice, PrettyFault, ReadError,
-    json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath},
+    json::{Fault, Framer, Framing, Parsed, TextEnd, WithinPath, is_whitespace},
     parse::{AxiomPlace, Context, GRAPH, HeaderText, Parser, Placed},
 };
 
@@ -205,7 +205,7 @@ impl<R: AsyncRead + Unpin> OwlJsonReader<R> {
             let window = self.input.window();
             blank += window[blank..]
                 .iter()
-                .take_while(|byte| matches!(byte, b' ' | b'\t' | b'\n'))
+                .take_while(|&&byte| is_whitespace(byte))
                 .count();
             match window.get(blank) {
                 Some(b'{') => break,

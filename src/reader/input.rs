@@ -9,7 +9,7 @@ use super::{event_start::EventStart, plan::MemoryPlan};
 use crate::{
     EncodingFault, JsonFault, JsonPath, LimitKind, Limits, Position,
     error::{DocumentError, ErrorKind},
-    json::{Fault, TextEnd},
+    json::{Fault, TextEnd, is_whitespace},
 };
 
 /// U+FEFF in UTF-8.
@@ -181,13 +181,10 @@ impl<R: AsyncRead + Unpin> Input<R> {
             let window = self.window();
             let blank = window
                 .iter()
-                .position(|byte| !matches!(byte, b' ' | b'\t' | b'\n'))
+                .position(|&byte| !is_whitespace(byte))
                 .unwrap_or(window.len());
             let next = window.get(blank).copied();
             match next {
-                Some(b'\r') => {
-                    return Ok(Err(*Fault::new(blank, EncodingFault::CarriageReturn)));
-                }
                 Some(byte) => {
                     self.consume(blank);
                     if byte == BYTE_ORDER_MARK[0] {
