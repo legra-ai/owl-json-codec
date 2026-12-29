@@ -1,6 +1,8 @@
 //! The codec as a format for a program that takes any.
 #![cfg(feature = "format")]
 
+mod unreliable;
+
 use std::{future::poll_fn, num::NonZeroU64, pin::Pin, sync::Arc};
 
 use futures_core::Stream;
@@ -10,6 +12,7 @@ use owl_structural_model::{
     AxiomKind, DocumentItem, DocumentLocation, DocumentSyntax, EntityKind, FormatError,
     FormatErrorKind, FormatInput, NoDeclarations, OntologyFormat, OpenedDocument, Passes,
 };
+use unreliable::Unreliable;
 
 const SYNTAX: DocumentSyntax = DocumentSyntax::OwlJson;
 
@@ -158,10 +161,27 @@ async fn a_document_can_be_read_on_another_task() {
 #[tokio::test]
 async fn named_graphs_are_an_error() {
     let location = shop();
-    let text = include_str!("../examples/graph-extension.owjl");
+    let text = include_str!("../../examples/graph-extension.owjl");
     let error = OwlJsonFormat
         .open(input(text, &location), NoDeclarations)
         .await
         .unwrap_err();
     assert!(error.to_string().starts_with("line 1: E21"), "{error}");
+}
+
+/// A connection that breaks after the header is not the fault of the document.
+#[tokio::test]
+async fn a_source_that_fails_halfway_is_not_a_broken_document() {
+    let location = shop();
+    let source = Unreliable {
+        text: SHOP.to_owned(),
+        whole: 0,
+    };
+    let opened = OwlJsonFormat
+        .open(FormatInput::new(source, &location, SYNTAX), NoDeclarations)
+        .await
+        .unwrap();
+    let items = items(opened).await;
+    let error = items.last().unwrap().as_ref().unwrap_err();
+    assert_eq!(error.kind(), FormatErrorKind::Source, "{error}");
 }

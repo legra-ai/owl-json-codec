@@ -95,8 +95,10 @@ impl PlacedError {
 
 impl From<ReadError> for FormatError {
     fn from(error: ReadError) -> Self {
-        let ReadError::Document(error) = error else {
-            return Self::decode(error);
+        let error = match error {
+            ReadError::Document(error) => error,
+            ReadError::Io(error) => return Self::read_failed(error),
+            ReadError::Stopped => return Self::decode(error),
         };
         let limit = matches!(error.kind(), ErrorKind::Limit(_));
         let of_its_kind = |cause: Box<dyn std::error::Error + Send + Sync>| {
