@@ -32,6 +32,15 @@ async fn each_rule_has_its_effect() {
             r#"{"DataPropertyAssertion":["<http://e/p>","<http://e/a>",{"Literal":["a"]}]}"#,
         ),
         (
+            r#"{"DataPropertyAssertion":[":p",":a",{"Literal":["jane.doe@example.com","rdf:PlainLiteral"]}]}"#,
+            r#"{"DataPropertyAssertion":["<http://e/p>","<http://e/a>",{"Literal":["jane.doe@example.com"]}]}"#,
+        ),
+        // Not valid, but of another datatype: unchanged.
+        (
+            r#"{"DataPropertyAssertion":[":p",":a",{"Literal":["tea","xsd:integer"]}]}"#,
+            r#"{"DataPropertyAssertion":["<http://e/p>","<http://e/a>",{"Literal":["tea","<http://www.w3.org/2001/XMLSchema#integer>"]}]}"#,
+        ),
+        (
             r#"{"DataPropertyAssertion":[":p",":a",{"Literal":["X","@EN-us","rtl"]}]}"#,
             r#"{"DataPropertyAssertion":["<http://e/p>","<http://e/a>",{"Literal":["X","@en-us","rtl"]}]}"#,
         ),

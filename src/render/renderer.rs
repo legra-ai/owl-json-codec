@@ -6,15 +6,13 @@ use owl_structural_model::{
     Annotation, AnnotationSubject, AnnotationValue, BlankNodeId, Cardinality, Individual,
     ObjectPropertyExpression, OwlLiteral,
 };
-use rdf_structural_model::{LanguageTag, LiteralFacets};
+use rdf_structural_model::{LiteralFacets, RDF_PLAIN_LITERAL};
 
 use super::{Collected, Found, text::push_string};
 use crate::{Construct, WriteError, header::SYNTAX, is_anonymous_label};
 
 /// The datatype that is never written, because it is the default.
 const XSD_STRING: &str = "http://www.w3.org/2001/XMLSchema#string";
-/// The OWL 2 datatype whose lexical forms hold a language tag.
-const PLAIN_LITERAL: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral";
 
 /// The result of rendering: nothing, or why the value has no OWL/JSON form.
 pub(crate) type Rendered = Result<(), WriteError>;
@@ -190,6 +188,14 @@ impl<'r> Renderer<'r> {
     }
 
     pub(super) fn literal(&mut self, literal: &OwlLiteral) {
+        // Such a literal has a form of its own: its text and language tag.
+        let plain;
+        let literal = if literal.metadata().datatype().as_str() == RDF_PLAIN_LITERAL {
+            plain = OwlLiteral::from_plain_literal(literal.lexical());
+            &plain
+        } else {
+            literal
+        };
         self.open_array(Construct::Literal);
         let datatype = literal.metadata().datatype();
         match literal.metadata().facets() {
@@ -197,11 +203,9 @@ impl<'r> Renderer<'r> {
                 self.string(literal.lexical());
             }
             LiteralFacets::None => {
-                if !self.is_canonical() || !self.plain_literal(literal) {
-                    self.string(literal.lexical());
-                    self.comma();
-                    self.iri(datatype);
-                }
+                self.string(literal.lexical());
+                self.comma();
+                self.iri(datatype);
             }
             LiteralFacets::Language(language) => {
                 self.string(literal.lexical());
@@ -219,27 +223,6 @@ impl<'r> Renderer<'r> {
             }
         }
         self.out.push_str("]}");
-    }
-
-    /// Write an `rdf:PlainLiteral` as its string and language tag. `false`
-    /// when the literal is not one, or its lexical form is invalid.
-    fn plain_literal(&mut self, literal: &OwlLiteral) -> bool {
-        if literal.metadata().datatype().as_str() != PLAIN_LITERAL {
-            return false;
-        }
-        let Some((text, language)) = literal.lexical().rsplit_once('@') else {
-            return false;
-        };
-        if language.is_empty() {
-            self.string(text);
-            return true;
-        }
-        if LanguageTag::try_new(language).is_err() {
-            return false;
-        }
-        self.string(text);
-        self.language(language);
-        true
     }
 
     fn language(&mut self, tag: &str) {

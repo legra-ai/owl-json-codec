@@ -7,7 +7,7 @@ use owl_structural_model::{
 };
 use proptest::prelude::*;
 use proptest::sample::select;
-use rdf_structural_model::{BaseDirection, BlankNodeId, LanguageTag};
+use rdf_structural_model::{BaseDirection, BlankNodeId, LanguageTag, RDF_PLAIN_LITERAL};
 
 pub type Annotation = owl_structural_model::Annotation;
 pub type AnnotationValue = owl_structural_model::AnnotationValue;
@@ -87,8 +87,13 @@ pub fn literal() -> impl Strategy<Value = OwlLiteral> {
                 let tag = LanguageTag::try_new("ar-EG".to_owned()).unwrap();
                 OwlLiteral::directional(lexical, tag, direction)
             }),
-        ("[0-9]{1,4}", select(OwlDatatype::ALL.as_slice()))
-            .prop_map(|(lexical, datatype)| OwlLiteral::typed(lexical, datatype.iri()).unwrap()),
+        ("[0-9]{1,4}", select(OwlDatatype::ALL.as_slice())).prop_map(|(lexical, datatype)| {
+            match datatype.as_str() {
+                // No reader gives a literal with this datatype.
+                RDF_PLAIN_LITERAL => OwlLiteral::from_plain_literal(lexical),
+                _ => OwlLiteral::typed(lexical, datatype.iri()).unwrap(),
+            }
+        }),
         (
             "[a-z]{0,6}",
             select(["en", "fr", "de-CH", "nl-BE"].as_slice())

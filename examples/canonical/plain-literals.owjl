@@ -21,3 +21,9 @@
 {"DataPropertyAssertion":[":note",":n19",{"Literal":["a@zh-cmn-Hans-CN-1996-u-co-x-1","rdf:PlainLiteral"]}]}
 {"DataPropertyAssertion":[":note",":n20",{"Literal":["a@en_US","rdf:PlainLiteral"]}]}
 {"DataPropertyAssertion":[":note",":n21",{"Literal":["a@é","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n22",{"Literal":["tea","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n23",{"Literal":["tea@","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n24",{"Literal":["tea@en","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n25",{"Literal":["a@b@en","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n26",{"Literal":["jane.doe@example.com","rdf:PlainLiteral"]}]}
+{"DataPropertyAssertion":[":note",":n27",{"Literal":["tea","xsd:integer"]}]}
