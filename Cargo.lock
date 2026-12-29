@@ -381,9 +381,9 @@ dependencies = [
 
 [[package]]
 name = "owl-structural-model"
-version = "2.3.54"
+version = "2.3.57"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d181c2fcbbc8ffc27812afb1c4aab55b1ee87ca8a5dd1ac914134117e2528611"
+checksum = "df60d1be9264175d8be30ea933f0614eb6e6cf8ceb5a190adb3a052d1eb93663"
 dependencies = [
  "futures-core",
  "iri-rfc3987",
