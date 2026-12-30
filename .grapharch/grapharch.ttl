@@ -10,6 +10,6 @@
     ga:definitions "publication/definitions/develop.ttl", "publication/site.ttl" ;
     ga:excludeSourcePath "spec", "examples" .
 
-# Family "Codecs", described in https://github.com/legra-ai/.github/blob/main/.grapharch/families.ttl
+# Module "OWL formats", described in https://github.com/legra-ai/.github/blob/main/.grapharch/families.ttl
 <https://github.com/legra-ai/owl-json-codec> a artgov:Repository ;
-    artgov:inFamily <urn:uuid:839e92eb-ba74-4aaa-b291-defb34f9586d> .
+    artgov:inModule <urn:uuid:311cd8c6-b697-48df-b019-f1dd63d29421> .
