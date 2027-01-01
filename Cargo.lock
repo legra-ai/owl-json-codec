@@ -395,9 +395,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "owl-functional-codec"
-version = "0.0.32"
+version = "0.0.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac82be67bc2f5362dcf614435b0c0a30f030810d91fcf09870e8e0776050b5a2"
+checksum = "6ae98ec2fff24bed2884eea1ce8299376b89dad4e7c14de75909c6aaa6285fae"
 dependencies = [
  "iri-namespace",
  "iri-rfc3987",
