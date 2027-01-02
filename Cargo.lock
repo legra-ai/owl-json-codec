@@ -395,9 +395,9 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "owl-functional-codec"
-version = "0.0.32"
+version = "0.0.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac82be67bc2f5362dcf614435b0c0a30f030810d91fcf09870e8e0776050b5a2"
+checksum = "6ae98ec2fff24bed2884eea1ce8299376b89dad4e7c14de75909c6aaa6285fae"
 dependencies = [
  "iri-namespace",
  "iri-rfc3987",
@@ -546,9 +546,9 @@ dependencies = [
 
 [[package]]
 name = "rdf-winnow"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b78ac6db4cf355c05811a50eeb785a1f309c18d10d9e30e2fce9caa24f8729e4"
+checksum = "5c952e4dde8456e44c4740ee2241767f128d76b33ac8a820f7054e442c0855a3"
 dependencies = [
  "iri-namespace",
  "iri-rfc3987",
